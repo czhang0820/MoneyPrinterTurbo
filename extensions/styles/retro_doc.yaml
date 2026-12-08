@@ -1,0 +1,52 @@
+id: retro_doc
+name: 复古纪录
+description: 旧胶片棕褐色调 + 宋体 + 暗角颗粒，沉稳叙事，适合历史/人物/纪录片式讲述
+palette:
+  bg: "#211912"
+  bg2: "#3d2c1c"
+  ink: "#f1e3c6"
+  muted: "#c4ad86"
+  accent: "#d9a441"
+  accent2: "#a3542c"
+  card: "rgba(241,227,198,0.08)"
+fonts:
+  display: '"SimSun", "STSong", "Noto Serif SC", serif'
+  body: '"SimSun", "STSong", "Noto Serif SC", serif'
+  kicker: '"KaiTi", "STKaiti", serif'
+  display_weight: 700
+  body_weight: 400
+motion:
+  tempo: calm
+  enter: blur
+  ease: "sine.out"
+  stagger: 0.5
+  ambient: grain
+decor: [vignette]
+transition:
+  type: fade
+  duration: 0.6
+captions:
+  mode: plain
+  font: '"SimSun", "STSong", serif'
+  font_size: 60
+  weight: 700
+  color: "#f1e3c6"
+  active_color: "#211912"
+  active_bg: "#d9a441"
+  stroke: "rgba(0,0,0,0.85)"
+  position_pct: 80
+  max_chars: 14
+bgm:
+  mood: nostalgic
+  volume_db: -21
+css: |
+  .orb { opacity: .20 !important; filter: blur(120px) !important; }
+  .amb-grain { opacity: .22 !important; }
+  .heading, .quote { letter-spacing: .04em; }
+  .kicker { font-size: 46px; letter-spacing: .2em; }
+  .item { border: 1px solid rgba(217,164,65,.4); border-radius: 4px; }
+  .num { border-radius: 50%; background: transparent; border: 2px solid var(--accent); color: var(--accent); }
+  .cta { background: transparent; border: 2px solid var(--accent); color: var(--accent); border-radius: 4px; }
+hyperframes_brief: |
+  复古纪录片风：老胶片棕褐色调、强暗角与颗粒；宋体标题字距略宽，小标题楷体像旁注；
+  动效慢、柔焦淡入，转场长交叉溶解；可配老照片质感素材；克制不花哨，像历史纪录片字幕卡。

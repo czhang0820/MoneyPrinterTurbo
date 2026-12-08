@@ -1,0 +1,25 @@
+{% extends "panel.html.j2" %}
+{#- three.js 3D 镜头：风格面板 + WebGL 画布 + HTML 标签层；scene.js 由大模型写，kit3d.js 负责逐帧渲染 -#}
+{% block extra_css %}
+  #stage { position: absolute; inset: 0; border-radius: 28px; overflow: hidden; }
+  #stage canvas { position: absolute; left: 0; top: 0; width: {{ body_w }}px; height: {{ body_h }}px; display: block; }
+  #labels { position: absolute; inset: 0; pointer-events: none; }
+  .k3label { position: absolute; left: 0; top: 0; white-space: nowrap; font-weight: 700; line-height: 1.15;
+    font-family: var(--font-body); color: var(--lc, var(--ink)); padding: 8px 18px; border-radius: 14px;
+    background: color-mix(in srgb, var(--card) 88%, transparent); box-shadow: 0 6px 18px rgba(0,0,0,.14); opacity: 0; }
+  .k3label.plain { background: none; box-shadow: none; padding: 0;
+    text-shadow: 0 0 6px var(--bg), 0 0 12px var(--bg); }
+{% endblock %}
+{% block content %}
+  <div id="stage"><canvas id="c3" width="{{ body_w }}" height="{{ body_h }}"></canvas><div id="labels"></div></div>
+  <script type="importmap">{ "imports": { "three": "./three.module.js", "three/addons/": "./addons/" } }</script>
+  <script type="module">
+    import { run } from "./kit3d.js";
+    import build from "./scene.js";
+    run(build, { w: {{ body_w }}, h: {{ body_h }}, duration: {{ D }}, palette: {{ palette_json }} });
+  </script>
+{% endblock %}
+{% block script %}
+  window.__panelTl = tl;
+  tl.fromTo("#stage", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 0.05);
+{% endblock %}

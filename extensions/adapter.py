@@ -1,0 +1,70 @@
+"""对 MoneyPrinterTurbo 原项目代码的唯一调用入口。
+
+扩展的其他模块不得直接 import app.*，统一经过这里，便于原项目升级时只改一处。
+"""
+from __future__ import annotations
+
+from pathlib import Path
+
+from loguru import logger
+
+from extensions import settings
+
+MPT_ROOT = settings.ROOT
+
+
+def _config():
+    from app.config import config  # 延迟导入：首次导入会加载/生成 config.toml
+    return config
+
+
+# ---------- 素材（Pexels / Pixabay / Coverr） ----------
+
+def stock_providers() -> list[str]:
+    """返回已配置 key 的素材源，按优先级排序。"""
+    app_cfg = _config().app
+    out = []
+    for name, key in (("pexels", "pexels_api_keys"), ("pixabay", "pixabay_api_keys"),
+                      ("coverr", "coverr_api_keys")):
+        v = app_cfg.get(key)
+        if (isinstance(v, list) and any(str(x).strip() for x in v)) or (isinstance(v, str) and v.strip()):
+            out.append(name)
+    return out
+
+
+def search_stock(term: str, min_duration: int = 3, aspect: str = "9:16",
+                 provider: str | None = None) -> list[dict]:
+    from app.models.schema import VideoAspect
+    from app.services import material
+
+    providers = [provider] if provider else stock_providers()
+    va = VideoAspect(aspect)
+    for p in providers:
+        fn = {"pexels": material.search_videos_pexels, "pixabay": material.search_videos_pixabay,
+              "coverr": material.search_videos_coverr}.get(p)
+        if not fn:
+            continue
+        try:
+            items = fn(term, min_duration, va) or []
+        except Exception as e:  # 单个素材源失败不影响其他源
+            logger.warning(f"[adapter] {p} 搜索失败：{e}")
+            continue
+        if items:
+            return [{"provider": p, "url": i.url, "duration": float(i.duration or 0)} for i in items]
+    return []
+
+
+def download_stock(url: str, save_dir: Path) -> str:
+    from app.services import material
+    return material.save_video(url, str(save_dir))
+
+
+# ---------- 资源 ----------
+
+def bgm_files() -> list[Path]:
+    return sorted((MPT_ROOT / "resource" / "songs").glob("*.mp3"))
+
+
+def font_file(name: str) -> Path | None:
+    p = MPT_ROOT / "resource" / "fonts" / name
+    return p if p.exists() else None

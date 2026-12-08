@@ -1,0 +1,11 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["severity", "issues", "suggestions", "score"],
+  "properties": {
+    "severity": {"type": "string", "enum": ["none", "minor", "major"]},
+    "issues": {"type": "array", "items": {"type": "string"}},
+    "suggestions": {"type": "array", "items": {"type": "string"}},
+    "score": {"type": "integer", "minimum": 0, "maximum": 100}
+  }
+}

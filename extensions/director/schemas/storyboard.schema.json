@@ -1,0 +1,106 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "title",
+    "genre",
+    "style",
+    "hook",
+    "segments",
+    "sources",
+    "cover_text",
+    "hashtags"
+  ],
+  "properties": {
+    "title": {
+      "type": "string"
+    },
+    "genre": {
+      "type": "string"
+    },
+    "style": {
+      "type": "string"
+    },
+    "hook": {
+      "type": "string"
+    },
+    "segments": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "role",
+          "narration",
+          "visual_tool",
+          "visual_spec_json",
+          "on_screen_text",
+          "duration_hint",
+          "speaker"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "narration": {
+            "type": "string"
+          },
+          "visual_tool": {
+            "type": "string"
+          },
+          "visual_spec_json": {
+            "type": "string",
+            "description": "visual_spec 对象序列化后的 JSON 字符串"
+          },
+          "on_screen_text": {
+            "type": "string"
+          },
+          "duration_hint": {
+            "type": "number"
+          },
+          "speaker": {
+            "type": "string",
+            "description": "说这句台词的角色 id；没有角色组时填空字符串"
+          }
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "title",
+          "url",
+          "published"
+        ],
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "published": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "cover_text": {
+      "type": "string"
+    },
+    "hashtags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

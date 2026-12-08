@@ -1,0 +1,53 @@
+id: minimal_data
+name: 极简数据
+description: 纯白底 + 黑字 + 单一红色强调，大数字和图表为主，克制理性，适合专业/数据类
+palette:
+  bg: "#ffffff"
+  bg2: "#f3f3f1"
+  ink: "#111111"
+  muted: "#6b6b6b"
+  accent: "#ff3b30"
+  accent2: "#111111"
+  card: "#f3f3f1"
+fonts:
+  display: '"Microsoft YaHei", "PingFang SC", sans-serif'
+  body: '"Microsoft YaHei", "PingFang SC", sans-serif'
+  display_weight: 700
+  body_weight: 400
+motion:
+  tempo: calm
+  enter: rise
+  ease: "power2.out"
+  stagger: 0.3
+  ambient: none
+decor: []
+transition:
+  type: fade
+  duration: 0.25
+captions:
+  mode: karaoke
+  font_size: 58
+  weight: 700
+  color: "#111111"
+  active_color: "#ffffff"
+  active_bg: "#ff3b30"
+  stroke: "rgba(255,255,255,0.9)"
+  position_pct: 80
+  max_chars: 14
+bgm:
+  mood: minimal
+  volume_db: -26
+css: |
+  .orb { display: none; }
+  #root { background: var(--bg) !important; }
+  .kicker { color: var(--muted); font-weight: 500; letter-spacing: .2em; }
+  .kicker::before { background: var(--accent); width: 24px; height: 24px; border-radius: 50%; }
+  .item { border-radius: 0; border-left: 6px solid #111; background: transparent; padding: 18px 30px; font-weight: 500; }
+  .num { background: transparent; color: var(--accent); width: auto; font-size: 52px; }
+  .stat { color: var(--ink); font-weight: 800; }
+  .stat small { color: var(--accent); }
+  .bar { background: var(--accent); width: 80px; }
+  .cta { background: #111; color: #fff; border-radius: 0; }
+hyperframes_brief: |
+  极简数据风（瑞士平面）：纯白底、黑色无衬线字、唯一强调色红色；大量留白，左对齐网格；
+  大数字是主角，单位用红色；图表只用黑/灰/红三色，无阴影无渐变；动效短促克制，像财报 PPT。

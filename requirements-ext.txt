@@ -1,0 +1,10 @@
+# 扩展额外依赖（在 MoneyPrinterTurbo requirements.txt 之上）
+# 安装：.\.venv\Scripts\python.exe -m pip install -r requirements-ext.txt
+feedparser>=6.0
+playwright>=1.50     # 无需 playwright install：自动复用 HyperFrames 下载的 chrome-headless-shell
+jsonschema>=4.20
+jinja2>=3.1
+pyyaml>=6.0
+manim==0.22.1          # math 工具（Manim 动画）
+matplotlib>=3.9        # math 工具的公式排版（本机无 LaTeX）
+opencv-python-headless>=4.9  # 角色动画（头部背景补画、旋转）

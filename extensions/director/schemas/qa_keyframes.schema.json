@@ -1,0 +1,23 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["shots", "summary"],
+  "properties": {
+    "summary": {"type": "string"},
+    "shots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["index", "severity", "issues", "fix", "visual_spec_json"],
+        "properties": {
+          "index": {"type": "integer"},
+          "severity": {"type": "string", "enum": ["none", "minor", "major"]},
+          "issues": {"type": "array", "items": {"type": "string"}},
+          "fix": {"type": "string", "enum": ["none", "respec", "fallback"]},
+          "visual_spec_json": {"type": "string"}
+        }
+      }
+    }
+  }
+}

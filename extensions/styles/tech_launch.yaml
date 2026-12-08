@@ -1,0 +1,56 @@
+id: tech_launch
+name: 科技发布
+description: 纯黑舞台 + 紫青霓虹光晕，大字号发布会节奏，适合产品/科技/AI 话题
+palette:
+  bg: "#04050a"
+  bg2: "#14112b"
+  ink: "#f5f7ff"
+  muted: "#9aa3c7"
+  accent: "#8b7bff"
+  accent2: "#00e5ff"
+  card: "rgba(139,123,255,0.10)"
+fonts:
+  display: '"Microsoft YaHei", "PingFang SC", sans-serif'
+  body: '"Microsoft YaHei", "PingFang SC", sans-serif'
+  display_weight: 900
+  body_weight: 400
+motion:
+  tempo: brisk
+  enter: blur
+  ease: "expo.out"
+  stagger: 0.3
+  ambient: dots
+decor: []
+transition:
+  type: zoom
+  duration: 0.4
+captions:
+  mode: karaoke
+  font_size: 64
+  color: "#ffffff"
+  active_color: "#04050a"
+  active_bg: "#00e5ff"
+  stroke: "rgba(0,0,0,0.8)"
+  position_pct: 78
+  max_chars: 12
+bgm:
+  mood: epic
+  volume_db: -22
+css: |
+  .orb.a { background: var(--accent) !important; opacity: .45 !important; }
+  .orb.b { background: var(--accent2) !important; opacity: .25 !important; }
+  .heading, .quote { text-align: center; background: linear-gradient(180deg, #ffffff 30%, #b8b0ff 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .heading em, .quote em { color: var(--accent2); -webkit-text-fill-color: var(--accent2); }
+  .stage { align-items: center; text-align: center; }
+  .kicker { color: var(--accent2); letter-spacing: .3em; }
+  .kicker::before { display: none; }
+  .item { border: 1.5px solid rgba(139,123,255,.45); text-align: left; width: 100%; }
+  .num { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; }
+  .stat { background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text;
+    background-clip: text; color: transparent; }
+  .cta { align-self: center; background: linear-gradient(90deg, var(--accent), var(--accent2)); color: #fff; }
+  .bar { margin: 0 auto; }
+hyperframes_brief: |
+  科技发布会风：纯黑舞台，紫/青霓虹光晕缓慢漂移；标题居中、超大、白到淡紫渐变字；
+  关键数字用紫青渐变；动效从模糊到清晰，转场轻推镜放大；画面极简，一屏一个结论，像 keynote 大屏。

@@ -1,0 +1,29 @@
+id: expert
+name: 专业知识展示
+description: 结论 → 证据和数据 → 方法 → 局限；以图表、代码高亮、页面截图为主，语气克制，必须查证
+classify_hint: 论文/研究结论、行业数据、技术方案对比、代码/工程实践、需要证据支撑的专业判断
+needs_research: true
+duration: {min: 45, max: 90, target: 65}
+speech:
+  zh_chars_per_sec: 3.8
+  en_words_per_sec: 2.3
+  rate: "+0%"
+tone: 克制、准确，不用夸张词；数据必须带出处；不确定就说不确定
+pacing:
+  shot_seconds: {min: 4, max: 10}
+  hook_max_seconds: 3
+structure:
+  - {role: hook, desc: "结论先行：一句话给出核心结论", count: 1}
+  - {role: evidence, desc: "证据和数据：每镜一条证据，带来源", count: 2}
+  - {role: method, desc: "方法：怎么得到/怎么做，可配代码或流程图", count: 2}
+  - {role: limitation, desc: "局限与适用边界", count: 1}
+  - {role: source, desc: "来源卡", count: 1}
+visual_mix: {chart: 0.3, code: 0.2, webpage: 0.25, motion: 0.25}
+visual_tools_allowed: [chart, code, webpage, diagram, math, scene3d, machine, motion]
+default_style: minimal_data
+alt_styles: [tech_launch, news_flash]
+caption_style: karaoke
+bgm_style: minimal
+title_rule: "标题 ≤ 18 字，陈述结论，不用问号和感叹号"
+cover_rule: "封面 ≤ 10 字，核心结论或关键数字"
+hashtags_count: 4

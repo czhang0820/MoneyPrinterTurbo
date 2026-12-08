@@ -1,0 +1,38 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["summary", "facts", "sources", "unknowns", "timeline", "screenshot_urls"],
+  "properties": {
+    "summary": {"type": "string"},
+    "facts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["claim", "source_ids", "confidence"],
+        "properties": {
+          "claim": {"type": "string"},
+          "source_ids": {"type": "array", "items": {"type": "integer"}},
+          "confidence": {"type": "string", "enum": ["high", "medium", "low"]}
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title", "publisher", "url", "published"],
+        "properties": {
+          "title": {"type": "string"},
+          "publisher": {"type": "string"},
+          "url": {"type": "string"},
+          "published": {"type": "string"}
+        }
+      }
+    },
+    "unknowns": {"type": "array", "items": {"type": "string"}},
+    "timeline": {"type": "array", "items": {"type": "string"}},
+    "screenshot_urls": {"type": "array", "items": {"type": "string"}}
+  }
+}

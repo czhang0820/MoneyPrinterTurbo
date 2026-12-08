@@ -1,0 +1,45 @@
+<!doctype html>
+{#- 单张插图 + 推拉镜头（ai_image）：全屏铺满、缓慢推近平移，顶部可选标题，底部渐变给字幕 -#}
+<html lang="zh" data-resolution="custom">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width={{ W }}, height={{ H }}" />
+<script src="gsap.min.js"></script>
+<style>
+  :root { --bg: {{ s.palette.bg }}; --ink: {{ s.palette.ink }}; --accent: {{ s.palette.accent }};
+          --font-display: {{ s.fonts.display }}; --font-body: {{ s.fonts.body }}; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: {{ W }}px; height: {{ H }}px; overflow: hidden; background: var(--bg); }
+  #root { position: relative; width: 100%; height: 100%; overflow: hidden; }
+  #img { position: absolute; left: 50%; top: 50%; width: {{ iw }}px; height: {{ ih }}px;
+    margin-left: -{{ iw // 2 }}px; margin-top: -{{ ih // 2 }}px; object-fit: cover; }
+  #shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,{{ top_dim }}) 0%, rgba(0,0,0,0) 28%,
+    rgba(0,0,0,0) 62%, rgba(0,0,0,.55) 100%); }
+  #head { position: absolute; left: 70px; right: 70px; top: {{ (H * 0.08)|int }}px; color: #fff;
+    text-shadow: 0 4px 24px rgba(0,0,0,.6); }
+  .kicker { font: 700 38px var(--font-body); letter-spacing: .12em; color: var(--accent); margin-bottom: 18px; }
+  .heading { font-family: var(--font-display); font-weight: 900; font-size: {{ heading_size }}px; line-height: 1.2; }
+  .heading em { font-style: normal; color: var(--accent); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="kb" data-start="0" data-duration="{{ D }}" data-width="{{ W }}" data-height="{{ H }}" data-fps="{{ FPS }}">
+  <img id="img" src="img.png" />
+  <div id="shade"></div>
+  {% if heading or kicker %}<div id="head">
+    {% if kicker %}<div class="kicker" id="kicker">{{ kicker }}</div>{% endif %}
+    {% if heading %}<div class="heading" id="heading">{{ heading | hl(highlight) }}</div>{% endif %}
+  </div>{% endif %}
+</div>
+<script>
+  window.__timelines = window.__timelines || {};
+  const D = {{ D }}, MOVE = {{ move_json }};
+  const tl = gsap.timeline({ paused: true });
+  tl.fromTo("#img", { scale: MOVE.s0, x: MOVE.x0, y: MOVE.y0 }, { scale: MOVE.s1, x: MOVE.x1, y: MOVE.y1, duration: D, ease: "sine.inOut" }, 0);
+  tl.fromTo("#img", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0);
+  if (document.getElementById("kicker")) tl.fromTo("#kicker", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.4 }, 0.2);
+  if (document.getElementById("heading")) tl.fromTo("#heading", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.5 }, 0.35);
+  window.__timelines["kb"] = tl;
+</script>
+</body>
+</html>

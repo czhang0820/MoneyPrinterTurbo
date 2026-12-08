@@ -1,0 +1,141 @@
+{% extends "panel.html.j2" %}
+{#- 动画图表：bar（柱）/ hbar（横向排行）/ line（折线，可多条）/ donut（环形占比） -#}
+{% block extra_css %}
+  #chart { position: absolute; inset: 0; }
+  #chart svg { width: 100%; height: 100%; overflow: visible; }
+  .lbl { font-family: var(--font-body); fill: var(--muted); font-size: 34px; font-weight: 600; }
+  .val { font-family: var(--font-display); fill: var(--ink); font-size: 44px; font-weight: 900; }
+  .val.hot { fill: var(--accent); }
+  .axis { stroke: var(--muted); stroke-opacity: .35; stroke-width: 2; }
+  .grid { stroke: var(--muted); stroke-opacity: .14; stroke-width: 2; }
+  .legend { font-family: var(--font-body); font-size: 32px; fill: var(--ink); font-weight: 700; }
+  .center-num { font-family: var(--font-display); font-weight: 900; font-size: 120px; fill: var(--accent); }
+  .center-lbl { font-family: var(--font-body); font-size: 36px; fill: var(--muted); font-weight: 600; }
+{% endblock %}
+{% block content %}<div id="chart"></div>{% endblock %}
+{% block script %}
+  const C = {{ chart_json }};
+  const BW = {{ body_w }}, BH = {{ body_h }};
+  const NS = "http://www.w3.org/2000/svg";
+  const css = getComputedStyle(document.documentElement);
+  const ACC = css.getPropertyValue("--accent").trim(), ACC2 = css.getPropertyValue("--accent2").trim(),
+        INK = css.getPropertyValue("--ink").trim(), MUT = css.getPropertyValue("--muted").trim();
+  const PAL = [ACC, ACC2, INK, MUT];
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", `0 0 ${BW} ${BH}`);
+  document.getElementById("chart").appendChild(svg);
+  function el(tag, attrs, parent) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    (parent || svg).appendChild(e);
+    return e;
+  }
+  function txt(s, attrs, parent) { const e = el("text", attrs, parent); e.textContent = s; return e; }
+  const dec = C.decimals ?? (C.values.concat(...(C.series || []).map(s => s.values)).some(v => Math.abs(v % 1) > 1e-9) ? 1 : 0);
+  const fmt = v => (+v).toLocaleString("zh-CN", { minimumFractionDigits: dec, maximumFractionDigits: dec }) + (C.unit || "");
+  function countUp(node, to, at, dur) {
+    const o = { v: 0 };
+    node.textContent = fmt(0);
+    tl.to(o, { v: to, duration: dur, ease: "power2.out", onUpdate: () => { node.textContent = fmt(o.v); } }, at);
+  }
+  const T0 = 0.5, SPAN = Math.max(1.2, Math.min(D * 0.55, 3.2));
+  const vals = C.values || [], labels = C.labels || [];
+  const n = Math.max(vals.length, labels.length);
+  const vmax = Math.max(...vals, ...(C.series || []).flatMap(s => s.values), 0) || 1;
+  const focus = C.focus ?? -1;
+
+  if (C.type === "hbar") {
+    const rowH = Math.min(150, BH / n), barH = rowH * 0.42, labW = 0;
+    vals.forEach((v, i) => {
+      const y = i * rowH + (BH - rowH * n) / 2;
+      const g = el("g", { opacity: 0 });
+      txt(labels[i] ?? "", { x: 0, y: y + barH * 0.2, class: "lbl" }, g);
+      const w = Math.max(6, (BW - 200) * v / vmax);
+      const r = el("rect", { x: 0, y: y + barH * 0.5, width: w, height: barH, rx: barH / 2,
+                             fill: i === focus || (focus < 0 && i === 0) ? ACC : MUT, "fill-opacity": i === focus || (focus < 0 && i === 0) ? 1 : .45 }, g);
+      const t = txt("", { x: w + 20, y: y + barH * 1.25, class: "val" + (i === focus ? " hot" : "") }, g);
+      const at = T0 + i * (SPAN / n) * 0.6;
+      tl.to(g, { opacity: 1, duration: 0.25 }, at);
+      tl.fromTo(r, { attr: { width: 0 } }, { attr: { width: w }, duration: SPAN * 0.6, ease: "power3.out" }, at);
+      tl.fromTo(t, { attr: { x: 20 } }, { attr: { x: w + 20 }, duration: SPAN * 0.6, ease: "power3.out" }, at);
+      countUp(t, v, at, SPAN * 0.6);
+    });
+  } else if (C.type === "donut") {
+    const R = Math.min(BW, BH * 0.72) * 0.36, cx = BW / 2, cy = Math.min(BH * 0.40, R + 40), sw = R * 0.36;
+    const total = vals.reduce((a, b) => a + b, 0) || 1, circ = 2 * Math.PI * R;
+    el("circle", { cx, cy, r: R, fill: "none", stroke: MUT, "stroke-opacity": .15, "stroke-width": sw });
+    let acc = 0;
+    vals.forEach((v, i) => {
+      const len = circ * v / total;
+      const c = el("circle", { cx, cy, r: R, fill: "none", stroke: PAL[i % PAL.length], "stroke-width": sw,
+        "stroke-dasharray": `0 ${circ}`, transform: `rotate(${-90 + 360 * acc / total} ${cx} ${cy})` });
+      const at = T0 + i * SPAN / vals.length * 0.8;
+      tl.to(c, { attr: { "stroke-dasharray": `${len} ${circ}` }, duration: SPAN / vals.length, ease: "power2.inOut" }, at);
+      acc += v;
+      // 图例
+      const ly = cy + R + sw / 2 + 90 + i * 70;
+      const g = el("g", { opacity: 0 });
+      el("rect", { x: BW * 0.12, y: ly - 30, width: 36, height: 36, rx: 8, fill: PAL[i % PAL.length] }, g);
+      txt(labels[i] ?? "", { x: BW * 0.12 + 60, y: ly, class: "legend" }, g);
+      const tv = txt(fmt(v), { x: BW * 0.88, y: ly, class: "val", "text-anchor": "end" }, g);
+      tl.to(g, { opacity: 1, duration: 0.3 }, at + 0.2);
+    });
+    const fi = focus >= 0 ? focus : 0;
+    const cn = txt("", { x: cx, y: cy + 30, class: "center-num", "text-anchor": "middle" });
+    txt(labels[fi] ?? "", { x: cx, y: cy + 90, class: "center-lbl", "text-anchor": "middle" });
+    const pct = 100 * vals[fi] / total;
+    const o = { v: 0 };
+    tl.to(o, { v: pct, duration: SPAN, ease: "power2.out", onUpdate: () => { cn.textContent = o.v.toFixed(pct % 1 ? 1 : 0) + "%"; } }, T0);
+  } else {
+    // bar / line 共用坐标系
+    const left = 20, right = BW - 20, top = 80, bottom = BH - 80;
+    const series = C.type === "line" ? (C.series && C.series.length ? C.series : [{ name: "", values: vals }]) : null;
+    const yMax = vmax * 1.12;
+    const Y = v => bottom - (bottom - top) * v / yMax;
+    for (let k = 1; k <= 3; k++) el("line", { x1: left, x2: right, y1: Y(yMax * k / 3.4), y2: Y(yMax * k / 3.4), class: "grid" });
+    el("line", { x1: left, x2: right, y1: bottom, y2: bottom, class: "axis" });
+    const step = (right - left) / n;
+    labels.forEach((l, i) => txt(l, { x: left + step * (i + 0.5), y: bottom + 50, class: "lbl", "text-anchor": "middle" }));
+    if (C.type !== "line") {
+      const bw = Math.min(140, step * 0.62);
+      vals.forEach((v, i) => {
+        const x = left + step * (i + 0.5) - bw / 2, hot = i === focus || (focus < 0 && v === vmax);
+        const r = el("rect", { x, y: bottom, width: bw, height: 0, rx: Math.min(18, bw / 4), fill: hot ? ACC : MUT, "fill-opacity": hot ? 1 : .5 });
+        const t = txt("", { x: x + bw / 2, y: bottom - 20, class: "val" + (hot ? " hot" : ""), "text-anchor": "middle" });
+        const at = T0 + i * SPAN / n * 0.5;
+        tl.to(r, { attr: { y: Y(v), height: bottom - Y(v) }, duration: SPAN * 0.6, ease: "power3.out" }, at);
+        tl.to(t, { attr: { y: Y(v) - 22 }, duration: SPAN * 0.6, ease: "power3.out" }, at);
+        countUp(t, v, at, SPAN * 0.6);
+      });
+    } else {
+      series.forEach((s, si) => {
+        const pts = s.values.map((v, i) => [left + step * (i + 0.5), Y(v)]);
+        const d = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+        const col = PAL[si % PAL.length];
+        const area = si === 0 ? el("path", { d: d + ` L ${pts[pts.length - 1][0]} ${bottom} L ${pts[0][0]} ${bottom} Z`, fill: col, "fill-opacity": 0 }) : null;
+        const path = el("path", { d, fill: "none", stroke: col, "stroke-width": 10, "stroke-linecap": "round", "stroke-linejoin": "round" });
+        const len = path.getTotalLength();
+        path.setAttribute("stroke-dasharray", len);
+        path.setAttribute("stroke-dashoffset", len);
+        const at = T0 + si * 0.3;
+        tl.to(path, { attr: { "stroke-dashoffset": 0 }, duration: SPAN, ease: "power1.inOut" }, at);
+        if (area) tl.to(area, { attr: { "fill-opacity": 0.10 }, duration: 0.6 }, at + SPAN * 0.7);
+        pts.forEach((p, i) => {
+          const last = i === pts.length - 1, hot = i === focus || last;
+          const c = el("circle", { cx: p[0], cy: p[1], r: 0, fill: hot ? col : css.getPropertyValue("--bg").trim(), stroke: col, "stroke-width": 6 });
+          tl.to(c, { attr: { r: hot ? 16 : 10 }, duration: 0.25, ease: "back.out(2)" }, at + SPAN * (i + 0.5) / pts.length);
+          if (hot && si === 0) {
+            const t = txt(fmt(s.values[i]), { x: p[0], y: p[1] - 34, class: "val hot", "text-anchor": "middle", opacity: 0 });
+            tl.to(t, { opacity: 1, duration: 0.3 }, at + SPAN * (i + 0.5) / pts.length);
+          }
+        });
+        if (s.name && series.length > 1) {
+          const g = el("g", { opacity: 0 });
+          el("rect", { x: left + si * 260, y: 4, width: 36, height: 12, rx: 6, fill: col }, g);
+          txt(s.name, { x: left + si * 260 + 50, y: 22, class: "legend" }, g);
+          tl.to(g, { opacity: 1, duration: 0.3 }, 0.3);
+        }
+      });
+    }
+  }
+{% endblock %}

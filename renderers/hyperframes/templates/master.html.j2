@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh" data-resolution="custom">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width={{ W }}, height={{ H }}" />
+<script src="gsap.min.js"></script>
+<style>
+  :root { --cap-color: {{ c.color }}; --cap-active: {{ c.active_color }}; --cap-active-bg: {{ c.active_bg }};
+          --cap-stroke: {{ c.stroke }}; --font: {{ c.font or s.fonts.display }}; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: {{ W }}px; height: {{ H }}px; overflow: hidden; background: #000; }
+  #root { position: relative; width: 100%; height: 100%; overflow: hidden; }
+  .shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+  /* 逐词高亮字幕（叠加层，不占画面底带） */
+  #caps { position: absolute; left: 0; right: 0; top: {{ cap_top }}px; z-index: 50; pointer-events: none; }
+  .cap-group { position: absolute; left: 70px; right: 70px; top: 0; display: flex; flex-wrap: wrap;
+    justify-content: center; align-items: center; gap: 4px 6px; opacity: 0; visibility: hidden;
+    transform: translateY(-50%); }
+  .cap-w { position: relative; font-family: var(--font); font-weight: 900; font-size: {{ c.font_size }}px;
+    line-height: 1.25; color: var(--cap-color); padding: 2px 8px; border-radius: 12px;
+    text-shadow: 0 4px 14px var(--cap-stroke), 0 0 3px var(--cap-stroke); }
+  .cap-group.cjk { gap: 4px 0; }
+  .cap-group.cjk .cap-w { padding: 2px 1px; border-radius: 8px; }
+  .cap-w .bg { position: absolute; inset: 0; border-radius: 12px; background: var(--cap-active-bg);
+    opacity: 0; transform: scaleX(.2); transform-origin: 0 50%; z-index: -1; }
+  .cap-w span { position: relative; }
+  #progress { position: absolute; left: 0; top: 0; height: 8px; width: 100%; background: var(--cap-active-bg);
+    transform-origin: 0 50%; transform: scaleX(0); z-index: 60; opacity: .9; }
+  .cap-w { font-weight: {{ c.weight or 900 }}; }
+  {{ c.css or '' }}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="{{ D }}"
+     data-width="{{ W }}" data-height="{{ H }}" data-fps="{{ FPS }}">
+  {% for sh in shots %}
+  <video id="shot{{ loop.index0 }}" class="shot clip" src="{{ sh.src }}" muted playsinline
+         data-start="{{ sh.start }}" data-duration="{{ sh.span }}" data-track-index="{{ loop.index0 % 2 }}"
+         style="z-index: {{ loop.index }}"></video>
+  {% endfor %}
+  <audio id="mix" class="clip" src="{{ audio_src }}" data-start="0" data-duration="{{ D }}" data-volume="1"></audio>
+  <div id="caps"></div>
+  {% if progress %}<div id="progress"></div>{% endif %}
+</div>
+<script>
+  window.__timelines = window.__timelines || {};
+  const D = {{ D }};
+  const SHOTS = {{ shots_json }};
+  const GROUPS = {{ groups_json }};
+  const MODE = "{{ c.mode }}";
+  const TR = {{ transition_json }};
+  const tl = gsap.timeline({ paused: true });
+  // GSAP 无法插值 "var(--x)"：先解析成真实颜色
+  const RS = getComputedStyle(document.documentElement);
+  const CAP = RS.getPropertyValue("--cap-color").trim(), ACT = RS.getPropertyValue("--cap-active").trim(),
+        ACTBG = RS.getPropertyValue("--cap-active-bg").trim();
+  const SHADOW = "0 4px 14px " + RS.getPropertyValue("--cap-stroke").trim() + ", 0 0 3px " + RS.getPropertyValue("--cap-stroke").trim();
+
+  // 镜头转场
+  SHOTS.forEach((sh, i) => {
+    const el = "#shot" + i;
+    const td = i === 0 ? 0.01 : TR.duration;
+    if (TR.type === "slide" && i > 0) {
+      tl.fromTo(el, { opacity: 1, xPercent: 100 }, { xPercent: 0, duration: td, ease: "power3.inOut" }, sh.start);
+    } else if (TR.type === "zoom" && i > 0) {
+      tl.fromTo(el, { opacity: 0, scale: 1.15 }, { opacity: 1, scale: 1, duration: td, ease: "power2.out" }, sh.start);
+    } else {
+      tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: td, ease: "power1.inOut" }, sh.start);
+    }
+    // 结束后隐藏，避免叠层
+    tl.set(el, { opacity: 0 }, sh.start + sh.span);
+  });
+
+  // 字幕
+  const caps = document.getElementById("caps");
+  GROUPS.forEach((g, gi) => {
+    const grp = document.createElement("div");
+    grp.className = "cap-group" + (/[㐀-鿿]/.test(g.words.map(w => w.text).join("")) ? " cjk" : "");
+    grp.id = "cg" + gi;
+    g.words.forEach((w, wi) => {
+      const s = document.createElement("div"); s.className = "cap-w"; s.id = `cw${gi}_${wi}`;
+      s.innerHTML = '<div class="bg"></div><span>' + w.text + "</span>";
+      grp.appendChild(s);
+    });
+    caps.appendChild(grp);
+    tl.set(grp, { visibility: "visible" }, g.start);
+    tl.fromTo(grp, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.12, ease: "power2.out" }, g.start);
+    tl.to(grp, { opacity: 0, duration: 0.08 }, g.end - 0.08);
+    tl.set(grp, { visibility: "hidden" }, g.end);
+    if (MODE !== "plain") {
+      g.words.forEach((w, wi) => {
+        const id = `#cw${gi}_${wi}`;
+        if (MODE === "highlight") {
+          tl.to(id + " .bg", { opacity: 1, scaleX: 1, duration: 0.1, ease: "power2.out" }, w.start);
+          tl.to(id, { color: ACT, scale: 1.06, duration: 0.08 }, w.start);
+          tl.set(id, { textShadow: "none" }, w.start);
+          tl.to(id + " .bg", { opacity: 0, duration: 0.08 }, w.end);
+          tl.to(id, { color: CAP, scale: 1, duration: 0.08 }, w.end);
+          tl.set(id, { textShadow: SHADOW }, w.end);
+        } else { // karaoke：逐词变色并保持
+          tl.to(id, { color: ACTBG, duration: 0.08 }, w.start);
+        }
+      });
+    }
+  });
+  if (document.getElementById("progress"))
+    tl.fromTo("#progress", { scaleX: 0 }, { scaleX: 1, duration: D, ease: "none" }, 0);
+  window.__timelines["main"] = tl;
+</script>
+</body>
+</html>

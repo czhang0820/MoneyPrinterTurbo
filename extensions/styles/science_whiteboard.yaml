@@ -1,0 +1,54 @@
+id: science_whiteboard
+name: 科普白板
+description: 米白方格纸 + 蓝橙双色马克笔感，亲切易懂，适合原理讲解和科普
+palette:
+  bg: "#f7f5ef"
+  bg2: "#ffffff"
+  ink: "#1d2433"
+  muted: "#5b6478"
+  accent: "#2f6bff"
+  accent2: "#ff8a00"
+  card: "#ffffff"
+fonts:
+  display: '"Microsoft YaHei", "PingFang SC", sans-serif'
+  body: '"Microsoft YaHei", "PingFang SC", sans-serif'
+  kicker: '"KaiTi", "STKaiti", serif'
+  display_weight: 800
+  body_weight: 500
+motion:
+  tempo: calm
+  enter: scale
+  ease: "back.out(1.4)"
+  stagger: 0.4
+  ambient: grid
+decor: [corners]
+transition:
+  type: fade
+  duration: 0.3
+captions:
+  mode: highlight
+  font_size: 62
+  color: "#1d2433"
+  active_color: "#ffffff"
+  active_bg: "#2f6bff"
+  stroke: "rgba(255,255,255,0.95)"
+  position_pct: 79
+  max_chars: 13
+bgm:
+  mood: light
+  volume_db: -22
+css: |
+  .orb { opacity: .10 !important; }
+  .amb-grid { opacity: .35 !important; background-size: 60px 60px !important;
+    background-image: linear-gradient(#d9dde6 1.5px, transparent 1.5px), linear-gradient(90deg, #d9dde6 1.5px, transparent 1.5px) !important; }
+  .item { box-shadow: 0 10px 0 rgba(29,36,51,.08); border: 3px solid #1d2433; }
+  .heading em, .item em, .quote em { color: var(--accent); text-decoration: underline; text-decoration-color: var(--accent2);
+    text-decoration-thickness: 10px; text-underline-offset: 10px; }
+  .kicker { font-size: 52px; color: var(--accent2); }
+  .kicker::before { background: var(--accent2); }
+  .num { background: var(--accent2); color: #fff; border-radius: 50%; }
+  .cta { color: #fff; }
+hyperframes_brief: |
+  白板/方格纸科普风：米白底 + 浅灰方格，深墨蓝文字，蓝色强调、橙色下划线像马克笔；
+  卡片白底黑描边带投影，像贴在白板上；小标题用楷体，像手写批注；
+  动效轻微回弹的放大出现，清晰易读；图解优先，箭头和编号辅助理解。

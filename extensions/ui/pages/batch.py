@@ -1,0 +1,84 @@
+"""批量任务：一行一个主题（或 YAML）→ 统一默认设置 → 后台逐条出片 + 自检 → 进度与结果汇总。"""
+from __future__ import annotations
+
+from pathlib import Path
+
+import streamlit as st
+
+from extensions import batch, catalog
+
+st.title("🗂️ 批量任务")
+UI = Path(__file__).resolve().parent
+PBS, STS = catalog.playbooks(), catalog.styles()
+
+tab_new, tab_list = st.tabs(["新建批次", "批次列表"])
+
+with tab_new:
+    st.caption("一行一个主题/链接；或粘贴 YAML（见下方示例）。每条都会：读取 → 分类 → 分镜 → 配音 → 画面 → 关键帧自检 → 合成 → 成片质检。")
+    text = st.text_area("任务", height=220, placeholder="为什么飞机能飞起来？\n高压锅为什么能把饭煮得更快？\nhttps://example.com/article")
+    c = st.columns(4)
+    pb = c[0].selectbox("剧本", ["auto"] + list(PBS), format_func=lambda i: "自动判断" if i == "auto" else f"{PBS[i]['name']}（{i}）")
+    sty = c[1].selectbox("风格", ["auto"] + list(STS), format_func=lambda i: "按剧本/自动" if i == "auto" else f"{STS[i]['name']}（{i}）")
+    quality = c[2].selectbox("画质", ["standard", "draft", "high"])
+    workers = c[3].number_input("并行数", 1, 3, 1, help="codex 和渲染都很吃资源，建议 1")
+    c2 = st.columns(3)
+    qa = c2[0].checkbox("自检（关键帧 + 成片质检）", value=True)
+    landscape = c2[1].checkbox("横屏 16:9")
+    name = c2[2].text_input("批次名", "")
+    with st.expander("YAML 示例"):
+        st.code(batch.__doc__.split("tasks.yaml：")[1].split("python -m")[0], language="yaml")
+    if st.button("开始批量", type="primary", disabled=not text.strip()):
+        spec = batch.parse(text)
+        if not spec["tasks"]:
+            st.error("没有解析到任务")
+        else:
+            for t in spec["tasks"]:
+                t.setdefault("playbook", pb)
+                t.setdefault("style", sty)
+                t.setdefault("quality", quality)
+                t.setdefault("qa", qa)
+                t.setdefault("landscape", landscape)
+            b = batch.create(spec, name)
+            batch.start(b["id"], int(workers))
+            st.success(f"已开始批次 {b['id']}（{len(b['items'])} 条），在「批次列表」查看进度")
+
+with tab_list:
+    @st.fragment(run_every=5)
+    def _list():
+        bs = batch.list_batches(20)
+        if not bs:
+            st.info("还没有批次")
+            return
+        for b in bs:
+            running = batch.is_running(b["id"])
+            cnt = batch.summary(b)
+            done = cnt.get("done", 0)
+            with st.expander(f"{b['name']} · {b['id']} · {'运行中' if running else b['status']} · "
+                             f"{done}/{len(b['items'])} 完成" + (f" · 失败 {cnt['error']}" if cnt.get("error") else ""),
+                             expanded=running):
+                st.progress(done / max(1, len(b["items"])))
+                rows = []
+                for it in b["items"]:
+                    q = it.get("qa") or {}
+                    rows.append({"#": it["n"], "主题": it.get("title") or it["task"].get("topic") or it["task"].get("url")
+                                 or it["task"].get("file"), "状态": it["status"], "任务": it.get("task_id") or "",
+                                 "时长": it.get("duration"), "质检": ("✅" if q.get("pass") else "⚠️") if q else "",
+                                 "字错率": q.get("cer"), "画面分": q.get("score"), "用时(s)": it.get("elapsed"),
+                                 "错误": it.get("error", "")[:80]})
+                st.dataframe(rows, hide_index=True, width="stretch")
+                cc = st.columns(3)
+                if not running and b["status"] in ("partial", "running", "pending") and \
+                        cc[0].button("继续/重试未完成", key=f"rs_{b['id']}"):
+                    batch.start(b["id"])
+                    st.rerun()
+                ids = [it["task_id"] for it in b["items"] if it.get("task_id")]
+                if ids:
+                    pick = cc[1].selectbox("打开任务", ids, key=f"pk_{b['id']}")
+                    if cc[2].button("在工作台打开", key=f"op_{b['id']}"):
+                        st.session_state["task_id"] = pick
+                        st.switch_page(str(UI / "workbench.py"))
+                for it in b["items"]:
+                    if it.get("final") and Path(it["final"]).exists() and it["status"] == "done":
+                        st.caption(f"#{it['n']} {it.get('title', '')}：{it['final']}")
+
+    _list()

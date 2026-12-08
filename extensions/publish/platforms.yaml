@@ -1,0 +1,72 @@
+# 各平台发布草稿规则（只生成草稿，不会自动上传）。
+# 修改本文件即可调整字数上限、标签数、封面比例、语言和写法要求；enabled: false 的平台不生成。
+# lang: zh = 中文文案；en = 英文文案（海外平台默认英文，面向海外华人可改成 zh）。
+# covers: 要生成的封面比例（9x16 = 1080×1920，3x4 = 1080×1440，16x9 = 1920×1080）。
+
+platforms:
+  douyin:
+    name: 抖音
+    enabled: true
+    lang: zh
+    title_max: 30
+    description_max: 300
+    tags: [3, 5]
+    covers: [9x16, 3x4]
+    guide: >-
+      标题口语化、有悬念或反差，可以是问句；描述 1~3 句交代看点，结尾一句引导评论（提问式）；
+      话题用常见大词 + 具体词组合（如 #科普 #物理 #彩虹）。不要写“点赞关注”。
+
+  xiaohongshu:
+    name: 小红书
+    enabled: true
+    lang: zh
+    title_max: 20
+    description_max: 600
+    tags: [5, 10]
+    covers: [3x4]
+    guide: >-
+      标题要像笔记标题：具体、有获得感（“原来…”“一张图看懂…”），可带 1 个 emoji；
+      正文 200~500 字，分 3~5 小段，每段开头可用 emoji 当小标题，讲清楚知识点本身（不是视频介绍），
+      结尾一句互动提问；话题偏垂直（#科学科普 #冷知识 #涨知识）。
+
+  bilibili:
+    name: 哔哩哔哩
+    enabled: true
+    lang: zh
+    title_max: 80
+    description_max: 250
+    tags: [5, 10]
+    tag_max_chars: 20
+    covers: [16x9, 3x4]
+    category: true            # 建议分区
+    guide: >-
+      标题信息量足、可用【】标出系列或类型（如【科普】），但不要标题党；
+      简介写清视频讲了什么、要点 2~3 条；有资料来源时列在简介末尾“资料来源：”。
+
+  tiktok:
+    name: TikTok
+    enabled: true
+    lang: en
+    title_max: 0              # TikTok 只有说明文字
+    description_max: 150
+    tags: [3, 5]
+    covers: [9x16]
+    guide: >-
+      One punchy caption line (curiosity hook or surprising fact) in natural English, no clickbait;
+      hashtags in English, mix broad (#science #learnontiktok) and specific.
+
+  youtube:
+    name: YouTube Shorts
+    enabled: true
+    lang: en
+    title_max: 100
+    description_max: 500
+    tags: [5, 12]
+    covers: [9x16, 16x9]
+    guide: >-
+      Title: clear and searchable, under 60 characters if possible, ends with " #Shorts".
+      Description: 2-3 sentences summarising the idea, then key points, then sources if any.
+      Tags: English search keywords (no #).
+
+settings:
+  subtitles: [zh, en]         # 导出字幕文件（SRT）；en 由 Codex 按字幕行翻译

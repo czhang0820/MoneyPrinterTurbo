@@ -1,0 +1,16 @@
+{% extends "panel.html.j2" %}
+{#- 把外部渲染/录制好的视频（diagram / machine）放进风格面板：标题 + 圆角卡片 + 慢推 -#}
+{% block extra_css %}
+  #frame { position: absolute; left: 50%; top: 50%; width: {{ fw }}px; height: {{ fh }}px;
+    margin-left: -{{ fw // 2 }}px; margin-top: -{{ fh // 2 }}px; border-radius: 28px; overflow: hidden;
+    background: {{ frame_bg }}; box-shadow: 0 24px 70px rgba(0,0,0,.28); }
+  #frame video { width: 100%; height: 100%; object-fit: contain; display: block; }
+{% endblock %}
+{% block content %}
+  <div id="frame"><video id="clipv" class="clip" src="clip.mp4" muted playsinline data-start="0"
+       data-duration="{{ D }}" data-track-index="0"></video></div>
+{% endblock %}
+{% block script %}
+  tl.fromTo("#frame", { opacity: 0, scale: 0.94, y: 40 }, { opacity: 1, scale: 1, y: 0, duration: 0.5, ease: "power3.out" }, 0.1);
+  tl.to("#frame", { scale: 1.03, duration: Math.max(0.1, D - 0.6), ease: "none" }, 0.6);
+{% endblock %}

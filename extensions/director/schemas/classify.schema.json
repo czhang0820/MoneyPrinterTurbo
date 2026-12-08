@@ -1,0 +1,24 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["genre", "genre_confidence", "candidates", "style", "style_confidence", "lang", "topic", "key_points", "reason"],
+  "properties": {
+    "genre": {"type": "string"},
+    "genre_confidence": {"type": "number"},
+    "candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["genre", "confidence"],
+        "properties": {"genre": {"type": "string"}, "confidence": {"type": "number"}}
+      }
+    },
+    "style": {"type": "string"},
+    "style_confidence": {"type": "number"},
+    "lang": {"type": "string", "enum": ["zh", "en"]},
+    "topic": {"type": "string"},
+    "key_points": {"type": "array", "items": {"type": "string"}},
+    "reason": {"type": "string"}
+  }
+}

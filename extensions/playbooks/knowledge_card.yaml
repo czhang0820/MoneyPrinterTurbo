@@ -1,0 +1,31 @@
+# 剧本：知识点分享
+# 新增剧本：复制本文件改 id 和内容即可，导演智能体会自动发现 playbooks/*.yaml
+id: knowledge_card
+name: 知识点分享
+description: 钩子 → 3 个要点 → 记忆口诀，以知识卡片、金句卡为主
+classify_hint: 技巧、方法、清单、冷知识、学习/生活/职场小知识
+needs_research: false
+alt_styles: [science_whiteboard, minimal_data, tech_launch]
+duration: {min: 30, max: 60, target: 45}   # 秒
+speech:
+  zh_chars_per_sec: 4.0
+  en_words_per_sec: 2.5
+  rate: "+5%"                                 # edge-tts 语速
+pacing:
+  shot_seconds: {min: 3, max: 9}
+  hook_max_seconds: 3
+structure:
+  - {role: hook, desc: "前 3 秒钩子：反常识/提问/数字冲击，一句话", count: 1}
+  - {role: point, desc: "要点，每个一句结论 + 一句解释或例子", count: 3}
+  - {role: mnemonic, desc: "记忆口诀：押韵或排比，便于记住", count: 1}
+  - {role: outro, desc: "一句话收尾 + 轻量关注引导", count: 1}
+visual_mix:          # 画面工具配比（导演参考，不强制）
+  motion: 0.8
+  stock: 0.2
+visual_tools_allowed: [motion, stock, chart, math, scene3d, ai_image]
+default_style: quote_card
+caption_style: highlight
+bgm_style: calm
+title_rule: "标题 ≤ 16 字，数字 + 收益/反常识，例如“3 个方法让你…”"
+cover_rule: "封面文字 ≤ 10 字，两行以内，突出核心名词"
+hashtags_count: 4

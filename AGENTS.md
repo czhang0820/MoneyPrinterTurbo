@@ -1,0 +1,128 @@
+# AGENTS.md — 智能导演式短视频系统（基于 MoneyPrinterTurbo fork）
+
+> 随阶段更新。当前进度：**阶段 5 完成**（全部阶段完成：自检回路、ai_image、批量任务）。用户文档见 `README-director.md`。
+
+## 1. 目录结构
+```
+AI_Videos/                         MoneyPrinterTurbo fork（app/ webui/ resource/ 等原样保留）
+├─ start.bat                       一键启动（ffmpeg 只加到进程 PATH；端口 8510，仅 127.0.0.1）
+├─ .env.example                    CODEX_BIN / FFMPEG_DIR / RSSHUB_BASE
+├─ extensions/
+│  ├─ settings.py                  路径、.env、ffmpeg/codex/hyperframes 定位
+│  ├─ adapter.py                   ★ 唯一调用原项目 app.* 的地方（素材搜索/下载、BGM、字体）
+│  ├─ catalog.py                   剧本/风格 YAML 读取（目录内新增文件即生效）
+│  ├─ job.py                       可续跑任务（状态落盘、缓存、后台线程执行）
+│  ├─ pipeline.py                  一键出片（CLI 用，内部走 Job；默认带自检）
+│  ├─ publish/                    __init__.py（各平台文案 + 封面 + 中英字幕 → publish/）platforms.yaml（平台规则）
+│  ├─ batch.py                     批量任务（YAML/逐行 → 逐条 Job.run_steps，状态在 storage/ext/_batch/B*.json）
+│  ├─ qa/                          keyframes.py（codex -i 看关键帧 + 自动修）final.py（ASR 字错率 + 成片抽帧 + report.md）
+│  ├─ pipeline_checks.py           成片规格检查
+│  ├─ ingest.py                    输入解析：文本 / 链接 / 视频（faster-whisper 转写）/ 文档
+│  ├─ library.py                   案例库：保存满意分镜、挑参考示例
+│  ├─ style_preview.py             风格预览样片
+│  ├─ llm/codex.py                 codex exec 封装
+│  ├─ tts/edge.py                  edge-tts + 词级时间戳
+│  ├─ director/                    classify.py research.py storyboard.py prompts/ (classify.md storyboard.md tools/*.md) schemas/
+│  ├─ playbooks/*.yaml             5 个剧本：news_flash principle knowledge_card expert multi_style
+│  ├─ styles/*.yaml                6 套风格：news_flash science_whiteboard tech_launch minimal_data retro_doc quote_card
+│  ├─ library/<genre>/*.json       满意案例
+│  ├─ characters/                  rig.py（单张合照→头部图层、眨眼、逐字对口型；render_duo / overlay_avatar）casts/<id>/cast.yaml
+│  ├─ visuals/                     base.py（注册+降级链）motion.py stock.py ai_image.py（ComfyUI，可选）webpage.py（Playwright 截图）chart.py code.py diagram.py（SeeCode）machine.py（Anatomy）manim_anim.py + manim_kit.py（Manim，math 工具）scene3d.py（three.js）recorder.py（CDP 录屏、autocrop）
+│  ├─ radar/                       feeds.yaml fetch.py store.py(SQLite) draft.py cli.py
+│  └─ ui/                          app.py（st.navigation 总入口）common.py pages/{workbench,styles_admin,radar,batch}.py
+├─ scripts/                       radar_run.bat radar_task.ps1（计划任务 register/unregister/status/run）
+├─ renderers/hyperframes/          HyperFrames 0.10.22 + GSAP 3.15 + three 0.187（npm 锁定）、hf.py、three_kit/kit3d.js、templates/{motion_card,master,webpage,panel,chart,code,clip,scene3d}.html.j2
+├─ vendor/                        hyperframes（参考）、seecode、anatomy（运行时用；git 忽略）
+└─ storage/ext/<任务id>/           job.json storyboard.json timeline.json audio/ segments/ compose/ final.mp4 cover.png report.json logs/
+```
+
+## 2. 对原项目的改动清单
+- **未修改任何原有文件**（`git status` 只有新增）。原版界面通过 `st.navigation` 以 `webui/Main.py` 原文件挂载。
+- 中文 README 写在 `README-director.md`（原 `README.md` 未动）。
+- 忽略规则写在 `.git/info/exclude`（vendor/、renderers/hyperframes/node_modules/），未改 `.gitignore`。
+- `config.toml` 由原项目首次运行时自动生成（原 .gitignore 已忽略）。
+
+## 3. 模块接口
+| 模块 | 接口 |
+|---|---|
+| `llm.codex` | `run_json(prompt, schema, images=None, web_search=False, effort="low", retries=1, log_dir=None, tag="") -> dict`；`run_text(...)` |
+| `tts.edge` | `synthesize(text, out_mp3, lang, voice=None, rate="+0%") -> {audio, duration, words[{text,start,end}], voice}` |
+| `director.classify` | `classify(content, source_kind, log_dir) -> {genre, genre_confidence, candidates[], style, style_confidence, lang, topic, key_points[], reason}` |
+| `director.storyboard` | `generate(topic, playbook_id, style_id, lang, log_dir, examples, research) -> storyboard`；`usable_tools(playbook)` |
+| `director.research` | `research(topic, material, lang, log_dir) -> {summary, facts[{claim,source_ids}], sources[{id,title,url,published}], unknowns[]}`；`ensure_source_card(sb, res, lang)` |
+| `radar` | `fetch.run_fetch()`、`draft.draft_item(item_id, genre)`、`draft.auto_draft(n)`、`draft.approve/reject(task_id)`；SQLite `storage/ext/_radar/radar.db` |
+| `qa.keyframes` | `check(job, indexes)`、`run(job, rounds=1)` → `qa/keyframes.json` |
+| `qa.final` | `run(job)` → `qa/qa.json`、`qa/report.md`，并写 `report.json.qa`；`char_error_rate(ref, hyp)` |
+| `publish` | `make(job, platforms=None, force=False)` → publish/drafts.json、发布草稿.md、covers/、subtitles/；`cover_image(job, out)`、`caption_lines(job)` |
+| `batch` | `parse(text)`、`create(spec)`、`run(bid)`、`start(bid)`、`list_batches()` |
+| `visuals.base.tool_ready(name)` | 工具在本机是否可用（storyboard 只提供可用工具给大模型） |
+| `ingest` | `load(inp{kind: text/url/video/file,...}, work_dir, log_dir) -> {kind, title, text, meta}` |
+| `library` | `save(task_id, storyboard, note, rating)`、`items(genre)`、`pick_examples(genre, k=2)` |
+| `job.Job` | `create(inp)`、`run_ingest/run_classify/run_storyboard/build_audio/render_segment(i, force)/render_all/compose`、`start(steps)` 后台执行；步骤名 `ingest classify research storyboard audio visuals segment:<i> qa_keyframes compose qa_final publish` |
+| `visuals` | `render_visual(seg, duration, style, out_dir, ctx) -> {video, first_frame, tool, requested_tool, fallback_chain, errors}` |
+| 画面工具 | `@register("name") def render(spec, duration, style, out_dir, ctx) -> Path(mp4)`；不可用抛 `SkipTool`；降级链见 `visuals/base.py:FALLBACKS` |
+| `renderers.hyperframes.hf` | `render_card`、`panel_layout`、`render_panel(template, spec, style, …, files, **ctx)`、`compose`、`caption_groups`、`mix_audio`、`fix_final_loudness`、`first_frame` |
+
+分镜 JSON（Codex 输出时 visual_spec 以字符串 `visual_spec_json` 传递，`normalize()` 转回对象）：
+```
+{title, genre, style, hook, lang, segments:[{id, role, narration, visual_tool, visual_spec, on_screen_text, duration_hint}],
+ sources:[{title,url,published}], cover_text, hashtags}
+```
+
+缓存：配音按 (文案, 音色, 语速, 语言)；画面按 (工具, spec, 大字, 时长, 风格, 尺寸, 画质)。换风格只重渲画面；改一镜文案只重做该镜配音，时长变化会重渲该镜画面。
+
+## 4. 运行与测试
+```powershell
+start.bat                                                            # 界面 http://127.0.0.1:8510
+.\.venv\Scripts\python.exe -m extensions.cli check
+.\.venv\Scripts\python.exe -m extensions.cli make "主题"               # 自动分类
+.\.venv\Scripts\python.exe -m extensions.cli make "主题" --playbook principle --style tech_launch
+# 页面冒烟（无浏览器）：
+.\.venv\Scripts\python.exe -c "from streamlit.testing.v1 import AppTest as A; [print(p, A.from_file(f'extensions/ui/pages/{p}.py').run().exception) for p in ['workbench','styles_admin','radar','batch']]"
+.\.venv\Scripts\python.exe -m extensions.radar.cli fetch      # 雷达抓取
+```
+
+## 5. 验收标准
+- 阶段 1：一句话 → 30–60 秒 1080×1920 成片，`report.json` 中 `spec.pass = true`，响度 -14±1 LUFS；素材无 key 自动降级。
+- 阶段 5：出片带关键帧自检与成片质检（report.json.qa.pass）；批量 2 条以上全部出片；ai_image 无 ComfyUI 时自动降级；所有页面 AppTest 无异常。
+- 阶段 2：分类对“原理/新闻/技巧”三类输入判断正确；工作台可完成 输入→分类（可改）→分镜（可改/单镜重做）→出片→存案例；
+  换风格重出时配音文件数不增加；6 套风格预览均可渲染；所有页面 AppTest 无异常。
+
+## 6. 已知事项
+- Codex：自动用桌面版自带 codex.exe（经 Get-AppxPackage 定位）；旧版 `AppData\Local\OpenAI\Codex\bin\codex.exe` 不兼容。联网用 `-c web_search="live"`。
+- edge-tts：`en-US-AndrewNeural` 当前无音频，英文默认 `en-US-AndrewMultilingualNeural`。
+- HyperFrames 对系统中文字体给出“无确定性字体映射”警告，本机渲染正常。
+- Windows 上 job.json 读写需串行（`job._IO_LOCK` + 重试），否则 os.replace 报 PermissionError。
+- 视频输入和成片质检首次会下载 faster-whisper small（约 460 MB）；large-v3（约 3 GB）+ CUDA 需用户确认后在 .env 打开。
+- GSAP 不能插值 `var(--x)` 颜色：模板里先用 getComputedStyle 解析成真实颜色再做动画（字幕高亮曾因此“吞字”）。
+- storyboard 只给大模型提供本机可用的工具（tool_ready）：无素材 key 不提供 stock，ComfyUI 未运行不提供 ai_image。
+- needs_research 剧本（news_flash/expert）在写分镜前自动联网查证；无带出处事实则报错停止。
+- 官方 rsshub.app 被 Cloudflare 拦截（403），feeds.yaml 用社区实例列表故障转移 + 百度/知乎直连兜底。
+- 雷达草稿任务：job.json 带 `source=radar`、`review=pending|approved|rejected`、`radar_item`；status=`review` 表示停在分镜等待审核。
+- chart/code/clip 模板继承 `panel.html.j2`（风格背景 + kicker/标题 + 内容区，内容区底部避开字幕区）。
+- diagram：SeeCode 用 `SEECODE_HOME=storage/ext/_seecode`（不碰用户主目录），每个风格写一个品牌 profile；导出后按内容自动裁边。
+- machine：`codex.run_agent` 以 `-s workspace-write` 在 `storage/ext/_anatomy/<hash>/` 构建；失败写 `FAILED` 不再重试（删掉该目录可重建）。
+  录屏用 CDP screencast（帧按 CSS 像素输出，所以用放大视口 + CSS zoom 取高清帧）。storyboard.normalize 限制每条视频 1 个 machine。
+- 角色出演：job.json `cast`；storyboard schema 每镜必填 `speaker`（无角色组填 ""），normalize 修正；build_audio 按 speaker 用角色音色（缓存键含音色）；
+  render_segment 把本镜逐字时间（相对镜头开始）放进 ctx.words，duo 工具画双人，其他工具出片后 `overlay_avatar` 叠头像（ffmpeg overlay + RGBA 管道）。
+  姿势库：cast.yaml `poses.<角色>`（dir/files/poly/pivot/eyes/mouth/avatar，姿势图坐标）；PoseRig 切 head/body/nomouth 缓存到 storage/ext/_cast/<id>/<key>/pose_<角色>/；
+  render_stage 画全身（单人/并排，stage_order 决定左右）；duo 有姿势库时走 render_stage，solo 只在有姿势库时提供；头像优先用姿势库 idle。
+  旋转用 cv2.warpAffine（PIL rotate 慢 20 倍）；头部背景用 cv2.inpaint，下巴渐隐带保留原图避免露补色。依赖 opencv-python-headless。
+- math（Manim 0.22）：codex.run_json 写 `class Shot(Scene)` 脚本，子进程 `python -m manim render`，失败把错误发回修复（共 3 次）。
+  本机无 LaTeX（运行 TinyTeX/tlmgr 被权限拦截），manim_kit 用 matplotlib mathtext（STIX）替换 MathTex/Tex，多段可分组上色。
+  manim_kit.Scene 每次 play 后检查文字重叠/出界，tear_down 时抛 LAYOUT_CHECK；最后一次只剩布局问题时关检查出片并写 layout_warning.txt。
+  PAL 键不区分大小写。每条视频最多 3 个 math。`settings.latex_dir()`（vendor/TinyTeX 有 latex+dvisvgm+standalone 或 .env LATEX_DIR）存在时自动改用原生 MathTex，提示词换 RULE_LATEX，缓存键含 latex 开关。
+  Manim 默认白色：manim_kit 用 set_default 把 VMobject/MathTex/Text 等默认色改为 PAL ink（否则原生 MathTex 在浅色卡片上不可见）。
+- webpage 工具用 HyperFrames 缓存的 chrome-headless-shell（`settings.chrome_bin()`），不需要 `playwright install`。
+- stock 对题检查：每个检索词取前 3 条候选，`keyframes.shot_sheet` 抽 3 帧，`codex.run_json` 带图对照 narration/on_screen_text/must_show 选 best；
+  全不对题抛错走降级链（→ math 示意图，spec 由 `base._illustrate_spec` 按 must_show+口播生成，math 未就绪则跳过 → motion）；检查本身失败则用第一条。记录 `stock/stock_check.json`；`STOCK_CHECK=0` 关闭。render ctx 含 narration、on_screen_text。
+- scene3d（three.js r187）：codex.run_json 写 scene.js（`export default function build(K){...; return (t)=>{...}}`，纯函数按 t 摆放），
+  kit3d.js 提供灯光/阴影/圆角体/管线/箭头/相机环绕/HTML 标签（中文清晰）并挂到面板 GSAP 时间线 + hf-seek 逐帧渲染。
+  预检：Playwright 打开项目（page.route 伪造 http://k3.test 以加载 ES module），收集脚本错误 + `__k3.selfCheck` 布局问题（标签出界/重叠/过小、物体过小或出画），
+  发回修复共 3 次；只剩布局问题照常出片（layout_warning.txt）。缓存 storage/ext/_three/<hash>/；每条视频最多 2 个，超出改 math。
+- 字幕断行：`hf.caption_groups(..., hard_max)` 按字号算一行物理可容字数（(W-140)/(font_size+2)），一句放不下时按需要的行数均分，避免浏览器折行出孤字。
+- codex.run_json：进程失败（非超时）等 10 秒重试一次；Job.render_all / pipeline 默认 4 个镜头并行。
+- publish：两次 Codex 调用并行（各平台文案 effort=low；英文字幕逐行翻译，行数不符重试一次），文案按平台缓存（口播/标题/来源/时长 + 该平台规则）。
+  封面：pick_frame 按 COVER_TOOLS 优先级选镜头抽帧 → 裁掉面板标题区（panel_layout）→ `_salient_box` 按深色/高饱和像素裁到内容（注意 int32，int16 会溢出）→
+  cover.html.j2（Playwright 截图，字号自适应 + text-wrap: balance，中文里的数字/英文串 nowrap，弯引号转直引号）。
+  publish 步骤失败只写 job.json.publish_error，不影响成片；pipeline / batch / 雷达审核 / 工作台出片都在最后自动跑。

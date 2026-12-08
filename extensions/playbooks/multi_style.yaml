@@ -1,0 +1,27 @@
+id: multi_style
+name: 多风格讲解
+description: 风格中立的通用讲解稿，画面描述不绑定特定风格，同一份稿子可在工作台切换任意风格预设一键重出
+classify_hint: 用户明确想对比多种风格，或主题通用、无明显类型特征
+needs_research: false
+style_agnostic: true
+duration: {min: 30, max: 60, target: 45}
+speech:
+  zh_chars_per_sec: 4.0
+  en_words_per_sec: 2.5
+  rate: "+5%"
+pacing:
+  shot_seconds: {min: 3, max: 8}
+  hook_max_seconds: 3
+structure:
+  - {role: hook, desc: "钩子", count: 1}
+  - {role: body, desc: "主体讲解，每镜一个信息点", count: 4}
+  - {role: outro, desc: "总结 + 关注引导", count: 1}
+visual_mix: {motion: 0.8, stock: 0.2}
+visual_tools_allowed: [motion, stock, chart, ai_image]
+default_style: quote_card
+alt_styles: [science_whiteboard, tech_launch, minimal_data, retro_doc, news_flash]
+caption_style: highlight
+bgm_style: calm
+title_rule: "标题 ≤ 16 字"
+cover_rule: "封面 ≤ 10 字"
+hashtags_count: 4

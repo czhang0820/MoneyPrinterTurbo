@@ -1,0 +1,36 @@
+# 热点雷达订阅源（界面「热点雷达 → 订阅源」可直接编辑）
+#
+# type:
+#   rsshub   route 为 RSSHub 路由，按 rsshub_instances 顺序依次尝试（失败自动换下一个实例）
+#   rss      url 为任意 RSS/Atom 地址
+#   builtin  内置直连抓取器（name: baidu / zhihu），不依赖 RSSHub
+# fallback: 该源全部失败时改用的内置抓取器（可选）
+
+# RSSHub 实例：可被 .env 的 RSSHUB_BASE（逗号分隔）覆盖。
+# 注：官方 rsshub.app 对自动化请求返回 Cloudflare 验证页（403），放在最后仅作兜底。
+rsshub_instances:
+  - https://rsshub.ktachibana.party
+  - https://rsshub.liumingye.cn
+  - https://rsshub.rssforever.com
+  - https://rsshub.woodland.cafe
+  - https://rsshub.app
+
+settings:
+  max_items_per_feed: 30
+  keep_days: 7                 # 超过天数的热点自动清理
+  similar_threshold: 0.8       # 标题相似度 ≥ 该值视为同一事件（跨榜单去重并加分）
+  include_keywords: []         # 非空时只保留包含任一关键词的热点
+  exclude_keywords: [明星, 恋情, 绯闻, 综艺, 直播带货, 抽奖]
+  draft:
+    max_per_run: 3             # 每次定时任务最多生成几条草稿
+    genre: news_flash          # auto = 由分类智能体判断
+    min_score: 0.5
+
+feeds:
+  - {id: weibo_hot, name: 微博热搜, type: rsshub, route: /weibo/search/hot, enabled: true, weight: 1.0, category: 综合}
+  - {id: zhihu_hot, name: 知乎热榜, type: rsshub, route: /zhihu/hot, enabled: true, weight: 1.0, category: 综合, fallback: zhihu}
+  - {id: baidu_top, name: 百度热搜, type: rsshub, route: /baidu/top, enabled: true, weight: 1.0, category: 综合, fallback: baidu}
+  - {id: kr36_hot, name: 36氪热榜, type: rsshub, route: /36kr/hot-list, enabled: true, weight: 1.2, category: 科技商业}
+  - {id: thepaper, name: 澎湃精选, type: rsshub, route: /thepaper/featured, enabled: true, weight: 1.2, category: 新闻}
+  - {id: bili_hot, name: B站热搜, type: rsshub, route: /bilibili/hot-search, enabled: false, weight: 0.8, category: 娱乐}
+  - {id: ithome, name: IT之家, type: rss, url: "https://www.ithome.com/rss/", enabled: false, weight: 1.0, category: 科技}

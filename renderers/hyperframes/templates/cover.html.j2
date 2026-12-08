@@ -1,0 +1,59 @@
+<!doctype html>
+{#- 平台封面：视频里一帧干净画面（无字幕）+ 风格配色的大字。portrait = 9:16 / 3:4，landscape = 16:9 -#}
+<html lang="{{ lang }}">
+<head>
+<meta charset="UTF-8" />
+<style>
+  :root { --bg: {{ p.bg }}; --ink: {{ p.ink }}; --accent: {{ p.accent }}; --card: {{ p.card }};
+          --font-display: {{ fonts.display }}; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: {{ W }}px; height: {{ H }}px; overflow: hidden; background: var(--bg); }
+  #root { position: relative; width: 100%; height: 100%; overflow: hidden; font-family: var(--font-display); }
+  .shot { position: absolute; object-fit: cover; }
+  .blur { inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); filter: blur(36px) saturate(1.1); opacity: .55; }
+  .text { position: absolute; display: flex; flex-direction: column; justify-content: center; }
+  .main { font-weight: {{ fonts.display_weight or 900 }}; color: var(--ink); line-height: 1.12; letter-spacing: .01em; text-wrap: balance;
+          word-break: {{ 'normal' if lang == 'en' else 'break-all' }}; }
+  .main em { font-style: normal; color: var(--accent); }
+  .sub { text-wrap: balance; margin-top: .5em; font-weight: 700; color: var(--accent); line-height: 1.2; }
+  .bar { width: 120px; height: 14px; border-radius: 7px; background: var(--accent); margin-bottom: 28px; }
+  .pic { position: absolute; display: flex; align-items: center; justify-content: center; }
+  .pic img { max-width: 100%; max-height: 100%; border-radius: 32px; box-shadow: 0 24px 70px rgba(0,0,0,.22);
+             background: var(--card); }
+  .wash { position: absolute; inset: 0; background: var(--bg); opacity: .78; }
+  {% if layout == 'portrait' %}
+  .text { left: 70px; right: 70px; top: {{ (H * 0.06) | int }}px; height: {{ (H * band / 100 - H * 0.08) | int }}px; }
+  .pic { left: 60px; right: 60px; top: {{ (H * band / 100) | int }}px; bottom: {{ (H * 0.05) | int }}px; }
+  {% else %}
+  .text { left: 6%; width: 50%; top: 10%; bottom: 10%; }
+  .pic { right: 5%; width: 38%; top: 8%; bottom: 8%; }
+  {% endif %}
+</style>
+</head>
+<body>
+<div id="root">
+  <img class="shot blur" src="{{ img }}" />
+  <div class="wash"></div>
+  <div class="pic"><img src="{{ img }}" /></div>
+  <div class="text" id="text">
+    <div class="bar"></div>
+    <div class="main" id="main">{{ main }}</div>
+    {% if sub %}<div class="sub" id="sub">{{ sub }}</div>{% endif %}
+  </div>
+</div>
+<script>
+  // 字号自适应：从大往小试，直到主标题 ≤ {{ max_lines }} 行且整块放得下
+  const box = document.getElementById("text"), main = document.getElementById("main"), sub = document.getElementById("sub");
+  function fit() {
+    for (let fs = {{ max_fs }}; fs >= 40; fs -= 4) {
+      main.style.fontSize = fs + "px";
+      if (sub) sub.style.fontSize = Math.round(fs * 0.42) + "px";
+      const lines = Math.round(main.scrollHeight / (fs * 1.12));
+      if (lines <= {{ max_lines }} && box.scrollHeight <= box.clientHeight + 2 && main.scrollWidth <= main.clientWidth + 2) break;
+    }
+    window.__ready = true;
+  }
+  document.fonts.ready.then(() => { const im = [...document.images]; Promise.all(im.map(i => i.complete ? 1 : new Promise(r => { i.onload = i.onerror = r; }))).then(fit); });
+</script>
+</body>
+</html>

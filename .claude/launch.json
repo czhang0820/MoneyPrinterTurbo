@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "director-ui",
+      "runtimeExecutable": ".venv\\Scripts\\python.exe",
+      "runtimeArgs": ["-m", "streamlit", "run", "extensions/ui/app.py", "--server.headless", "true", "--server.port", "8610", "--server.address", "127.0.0.1", "--browser.gatherUsageStats", "false"],
+      "port": 8610
+    }
+  ]
+}

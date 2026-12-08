@@ -1,0 +1,28 @@
+id: news_flash
+name: 热点新闻播报
+description: 快讯标题 → 事实要点 → 背景 → 影响；必须联网查证，列出来源和发布时间，结尾来源卡
+classify_hint: 时效性事件、突发、发布会、政策、公司动态、带日期的新闻链接
+needs_research: true
+duration: {min: 30, max: 75, target: 50}
+speech:
+  zh_chars_per_sec: 4.3
+  en_words_per_sec: 2.6
+  rate: "+10%"
+pacing:
+  shot_seconds: {min: 3, max: 8}
+  hook_max_seconds: 3
+structure:
+  - {role: hook, desc: "快讯标题：一句话说清发生了什么（谁/什么事/多大）", count: 1}
+  - {role: fact, desc: "事实要点：时间、地点、主体、关键数字，每镜一个事实，只用查证过的事实", count: 3}
+  - {role: background, desc: "背景：为什么会发生/之前发生过什么", count: 1}
+  - {role: impact, desc: "影响：对普通人/行业意味着什么，不做无依据预测", count: 1}
+  - {role: source, desc: "来源卡：列出来源媒体和发布时间（visual 用 motion 的 sources 布局）", count: 1}
+visual_mix: {webpage: 0.35, motion: 0.4, stock: 0.25}
+visual_tools_allowed: [webpage, motion, stock, chart]
+default_style: news_flash
+alt_styles: [minimal_data, tech_launch]
+caption_style: highlight
+bgm_style: news
+title_rule: "标题 ≤ 18 字，以事件主体开头，带关键数字或动词，不夸张不标题党"
+cover_rule: "封面 ≤ 10 字：主体 + 动作"
+hashtags_count: 4

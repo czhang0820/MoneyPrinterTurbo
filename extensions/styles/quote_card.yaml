@@ -1,0 +1,43 @@
+# 风格预设：金句卡片
+# 字段说明见 extensions/styles/README.md（阶段 2 补齐）
+id: quote_card
+name: 金句卡片
+description: 深色纸感背景 + 暖色强调，大字号金句，节奏稳，适合知识点和观点类
+palette:
+  bg: "#14110f"        # 主背景
+  bg2: "#2a201a"       # 渐变第二色
+  ink: "#f6efe4"       # 主文字
+  muted: "#b9ab98"     # 次要文字
+  accent: "#ffb347"    # 强调色
+  accent2: "#ff6b4a"   # 第二强调色
+  card: "rgba(255,255,255,0.06)"
+fonts:
+  display: '"Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif'
+  body: '"Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif'
+  display_weight: 800
+  body_weight: 500
+motion:
+  tempo: calm            # calm | brisk | punchy
+  enter: rise            # rise | blur | scale | slide
+  ease: "power3.out"
+  stagger: 0.35          # 列表逐条出现间隔（秒）
+  ambient: grain         # 背景氛围：grain | grid | dots | none
+transition:
+  type: fade             # fade | slide | zoom | flash
+  duration: 0.35
+captions:
+  mode: highlight        # highlight（当前词底色）| karaoke（逐词变色）| plain
+  font_size: 66
+  color: "#ffffff"
+  active_color: "#14110f"
+  active_bg: "#ffb347"
+  stroke: "rgba(0,0,0,0.55)"
+  position_pct: 78       # 字幕中心距顶部百分比
+  max_chars: 12          # 中文每行最多字数（英文按 max_chars*0.6 个词估算）
+bgm:
+  mood: calm
+  volume_db: -22
+hyperframes_brief: |
+  深色暖调纸感背景，轻微颗粒；主体是大号粗体中文金句，居中偏上；
+  强调色 #ffb347 用于关键词下划线和序号；动效克制：上浮 + 淡入，不旋转不弹跳；
+  画面留白充足，一屏只说一件事；底部 30% 留给字幕，不放重要元素。

@@ -1,0 +1,28 @@
+id: principle
+name: 原理讲解
+description: 提问 → 类比 → 拆解 → 总结；优先机器图解、流程图、示意动画
+classify_hint: “为什么/怎么做到/如何工作”、科学原理、技术机制、工作流程
+needs_research: false
+duration: {min: 45, max: 90, target: 60}
+speech:
+  zh_chars_per_sec: 4.0
+  en_words_per_sec: 2.4
+  rate: "+0%"
+pacing:
+  shot_seconds: {min: 4, max: 10}
+  hook_max_seconds: 3
+structure:
+  - {role: hook, desc: "一个具体的反直觉问题", count: 1}
+  - {role: analogy, desc: "生活类比：把原理映射到熟悉的东西", count: 1}
+  - {role: breakdown, desc: "拆解步骤：按因果顺序，每镜一步，配图解", count: 3}
+  - {role: summary, desc: "一句话总结原理 + 回扣开头问题", count: 1}
+  - {role: outro, desc: "延伸一个相关问题引导关注", count: 1}
+visual_mix: {diagram: 0.35, machine: 0.25, motion: 0.3, stock: 0.1}
+visual_tools_allowed: [math, scene3d, diagram, machine, chart, motion, stock, ai_image]
+default_style: science_whiteboard
+alt_styles: [tech_launch, quote_card]
+caption_style: highlight
+bgm_style: light
+title_rule: "标题 ≤ 16 字，“为什么/原来”句式，点出反直觉之处"
+cover_rule: "封面 ≤ 10 字，提问句"
+hashtags_count: 4
