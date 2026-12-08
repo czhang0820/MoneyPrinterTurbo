@@ -20,7 +20,7 @@ structure:
 visual_mix: {webpage: 0.35, motion: 0.4, stock: 0.25}
 visual_tools_allowed: [webpage, motion, stock, chart]
 default_style: news_flash
-alt_styles: [minimal_data, tech_launch]
+alt_styles: [minimal_data, tech_launch, kinetic, documentary]
 caption_style: highlight
 bgm_style: news
 title_rule: "标题 ≤ 18 字，以事件主体开头，带关键数字或动词，不夸张不标题党"

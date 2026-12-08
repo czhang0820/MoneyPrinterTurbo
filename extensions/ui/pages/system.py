@@ -26,10 +26,10 @@ def _try(fn):
 
 
 TOOL_DESC = {
-    "motion": "动效卡片（HyperFrames）", "stock": "实拍素材（Pexels/Pixabay）+ 对题检查", "ai_image": "AI 生图（ComfyUI）",
+    "motion": "动效卡片（HyperFrames）", "stock": "实拍素材（Pexels/Pixabay）+ 对题检查", "ai_image": "AI 生图（Codex / ComfyUI）",
     "webpage": "网页截图/滚动", "chart": "数据图表", "code": "代码讲解", "diagram": "流程/结构图（SeeCode）",
     "machine": "交互结构动画（Anatomy）", "math": "数学/原理动画（Manim）", "scene3d": "3D 场景（three.js）",
-    "duo": "双人角色对话", "solo": "单人角色全身", "clip": "视频片段",
+    "duo": "双人角色对话", "solo": "单人角色全身", "clip": "视频片段", "source": "上传视频的片段 / 截图（任务输入是视频时）",
 }
 
 
@@ -50,6 +50,10 @@ def _components() -> list[dict]:
     from extensions.visuals.ai_image import available, base_url
     rows.append({"组件": "ComfyUI", "状态": "✅" if available() else "❌", "用途": "ai_image",
                  "路径/说明": base_url()})
+    from extensions.visuals.ai_image import codex_ready
+    ok_c, why_c = codex_ready()
+    rows.append({"组件": "Codex 生图", "状态": "✅" if ok_c else "❌", "用途": "ai_image",
+                 "路径/说明": why_c or "image_generation 已开启"})
     asr = settings.env("QA_ASR_MODEL") or "small"
     rows.append({"组件": "faster-whisper", "状态": "✅", "用途": "视频转写 / 成片质检",
                  "路径/说明": f"{asr}（{settings.env('QA_ASR_DEVICE') or 'cpu'}）"})
@@ -128,6 +132,11 @@ with tab_switch:
                                  help="small 约 460 MB；large-v3 约 3 GB，首次使用会下载")
         asr_dev = c2.selectbox("识别设备", ["cpu", "cuda"],
                                index=1 if settings.env("QA_ASR_DEVICE") == "cuda" else 0)
+        AIB = {"auto": "自动（ComfyUI 在运行就用它，否则 Codex 生图）", "codex": "只用 Codex 生图（耗额度，约 1 分钟一张）",
+               "comfyui": "只用本地 ComfyUI", "off": "关闭 AI 生图"}
+        cur_b = settings.env("AI_IMAGE_BACKEND") or "auto"
+        ai_b = st.selectbox("AI 生图（ai_image）", list(AIB), index=list(AIB).index(cur_b) if cur_b in AIB else 0,
+                            format_func=AIB.get)
         comfy = st.text_input("ComfyUI 地址（ai_image）", settings.env("COMFYUI_URL") or "http://127.0.0.1:8188")
         latex = st.text_input("LaTeX bin 目录（留空 = vendor/TinyTeX 或 matplotlib 排版）", settings.env("LATEX_DIR"))
         rss = st.text_input("RSSHub 实例（逗号分隔，留空用 feeds.yaml 社区列表）", settings.env("RSSHUB_BASE"))
@@ -138,7 +147,7 @@ with tab_switch:
         if st.form_submit_button("保存", type="primary"):
             if asr_model == "large-v3" and settings.env("QA_ASR_MODEL") != "large-v3":
                 st.warning("large-v3 首次运行会下载约 3 GB 模型。")
-            new = {"STOCK_CHECK": "1" if stock_check else "0", "QA_ASR_MODEL": asr_model, "QA_ASR_DEVICE": asr_dev,
+            new = {"AI_IMAGE_BACKEND": ai_b, "STOCK_CHECK": "1" if stock_check else "0", "QA_ASR_MODEL": asr_model, "QA_ASR_DEVICE": asr_dev,
                    "COMFYUI_URL": comfy.strip(), "LATEX_DIR": latex.strip(), "RSSHUB_BASE": rss.strip(),
                    "MANIM_TIMEOUT": str(manim_t), "ANATOMY_TIMEOUT": str(anat_t), "CODEX_BIN": codex_bin.strip()}
             changed = [k for k, v in new.items() if (os.environ.get(k) or "") != v]

@@ -6,7 +6,9 @@
 <script src="gsap.min.js"></script>
 <style>
   :root { --cap-color: {{ c.color }}; --cap-active: {{ c.active_color }}; --cap-active-bg: {{ c.active_bg }};
-          --cap-stroke: {{ c.stroke }}; --font: {{ c.font or s.fonts.display }}; }
+          --cap-stroke: {{ c.stroke }}; --font: {{ c.font or s.fonts.display }};
+          --accent: {{ s.palette.accent }}; --accent2: {{ s.palette.accent2 }}; --ink: {{ s.palette.ink }};
+          --bg: {{ s.palette.bg }}; --box-bg: {{ c.box_bg or 'rgba(0,0,0,.72)' }}; }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { width: {{ W }}px; height: {{ H }}px; overflow: hidden; background: #000; }
   #root { position: relative; width: 100%; height: 100%; overflow: hidden; }
@@ -24,14 +26,47 @@
   .cap-w .bg { position: absolute; inset: 0; border-radius: 12px; background: var(--cap-active-bg);
     opacity: 0; transform: scaleX(.2); transform-origin: 0 50%; z-index: -1; }
   .cap-w span { position: relative; }
+  /* box：整句放在实色底条上（新闻/纪录片字幕） */
+  .mode-box .cap-group { left: 50%; right: auto; width: max-content; max-width: {{ W - 140 }}px;
+    transform: translate(-50%, -50%); background: var(--box-bg); padding: 10px 26px 12px;
+    border-radius: {{ c.box_radius if c.box_radius is not none else 10 }}px; }
+  .mode-box .cap-w { text-shadow: none; }
+  /* underline：荧光笔从左往右划过当前词，划过的保留 */
+  .mode-underline .cap-w .bg { inset: auto 0 6% 0; height: 38%; border-radius: 4px; opacity: .85; transform: scaleX(0); }
+  /* pop：词一个个弹出（大字口播风） */
+  .mode-pop .cap-w { opacity: 0; }
   #progress { position: absolute; left: 0; top: 0; height: 8px; width: 100%; background: var(--cap-active-bg);
     transform-origin: 0 50%; transform: scaleX(0); z-index: 60; opacity: .9; }
   .cap-w { font-weight: {{ c.weight or 900 }}; }
+  /* ---- 皮肤：盖在所有镜头上的整片质感（风格 yaml 的 skin 字段） ---- */
+  .skin { position: absolute; inset: 0; pointer-events: none; z-index: 40; }
+  .sk-grain { inset: -50%; opacity: {{ skin.grain if (skin.grain is number and skin.grain is not boolean) else 0.12 }}; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.6 -.3'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+  .sk-vignette { background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,{{ skin.vignette if (skin.vignette is number and skin.vignette is not boolean) else 0.5 }}) 100%); }
+  .sk-scan { opacity: {{ skin.scanlines if (skin.scanlines is number and skin.scanlines is not boolean) else 0.10 }};
+    background: repeating-linear-gradient(0deg, #000 0 2px, transparent 2px 5px); }
+  .sk-tint { background: {{ skin.tint or 'transparent' }}; mix-blend-mode: {{ skin.tint_blend or 'soft-light' }}; }
+  .sk-bar { position: absolute; left: 0; right: 0; height: {{ ((skin.letterbox if (skin.letterbox is number and skin.letterbox is not boolean) else 0.07) * H) | int }}px;
+    background: #000; z-index: 41; }
+  .sk-bar.top { top: 0; } .sk-bar.bot { bottom: 0; }
+  .sk-frame { inset: {{ skin.frame_inset or 26 }}px; border: {{ skin.frame_width or 6 }}px solid {{ skin.frame_color or 'var(--accent)' }};
+    border-radius: {{ skin.frame_radius or 0 }}px; }
+  .sk-leak { opacity: 0; mix-blend-mode: screen;
+    background: radial-gradient(60% 40% at 10% 0%, rgba(255,150,60,.55), transparent 70%),
+                radial-gradient(50% 35% at 100% 30%, rgba(255,90,120,.35), transparent 70%); }
+  .sk-badge { position: absolute; z-index: 42; top: {{ skin.badge_top or 70 }}px; {{ 'left' if skin.badge_side == 'left' else 'right' }}: 56px;
+    font-family: {{ skin.badge_font or 'var(--font)' }}; font-size: {{ skin.badge_size or 30 }}px; font-weight: 800;
+    letter-spacing: .18em; color: {{ skin.badge_color or '#fff' }}; opacity: .85;
+    {% if skin.badge_bg %}background: {{ skin.badge_bg }}; padding: 8px 18px; border-radius: 6px;{% endif %}
+    text-shadow: 0 2px 8px rgba(0,0,0,.5); }
+  .sk-rec { display: inline-block; width: 18px; height: 18px; border-radius: 50%; background: #ff2d2d; margin-right: 12px; vertical-align: 2px; }
+  #flash { position: absolute; inset: 0; background: {{ s.transition.flash_color or '#fff' }}; opacity: 0; z-index: 45; pointer-events: none; }
   {{ c.css or '' }}
+  {{ skin.css or '' }}
 </style>
 </head>
 <body>
-<div id="root" data-composition-id="main" data-start="0" data-duration="{{ D }}"
+<div id="root" class="mode-{{ c.mode }}" data-composition-id="main" data-start="0" data-duration="{{ D }}"
      data-width="{{ W }}" data-height="{{ H }}" data-fps="{{ FPS }}">
   {% for sh in shots %}
   <video id="shot{{ loop.index0 }}" class="shot clip" src="{{ sh.src }}" muted playsinline
@@ -39,6 +74,15 @@
          style="z-index: {{ loop.index }}"></video>
   {% endfor %}
   <audio id="mix" class="clip" src="{{ audio_src }}" data-start="0" data-duration="{{ D }}" data-volume="1"></audio>
+  {% if skin.tint %}<div class="skin sk-tint"></div>{% endif %}
+  {% if skin.leak %}<div class="skin sk-leak" id="leak"></div>{% endif %}
+  {% if skin.vignette %}<div class="skin sk-vignette"></div>{% endif %}
+  {% if skin.scanlines %}<div class="skin sk-scan"></div>{% endif %}
+  {% if skin.grain %}<div class="skin sk-grain" id="grain"></div>{% endif %}
+  {% if skin.frame %}<div class="skin sk-frame"></div>{% endif %}
+  {% if skin.letterbox %}<div class="sk-bar top"></div><div class="sk-bar bot"></div>{% endif %}
+  {% if skin.badge %}<div class="sk-badge">{% if skin.rec %}<span class="sk-rec" id="rec"></span>{% endif %}{{ skin.badge }}</div>{% endif %}
+  <div id="flash"></div>
   <div id="caps"></div>
   {% if progress %}<div id="progress"></div>{% endif %}
 </div>
@@ -56,16 +100,33 @@
         ACTBG = RS.getPropertyValue("--cap-active-bg").trim();
   const SHADOW = "0 4px 14px " + RS.getPropertyValue("--cap-stroke").trim() + ", 0 0 3px " + RS.getPropertyValue("--cap-stroke").trim();
 
-  // 镜头转场
+  // 镜头转场：fade slide zoom flash whip wipe push blur cut
   SHOTS.forEach((sh, i) => {
-    const el = "#shot" + i;
+    const el = "#shot" + i, prev = "#shot" + (i - 1);
     const td = i === 0 ? 0.01 : TR.duration;
-    if (TR.type === "slide" && i > 0) {
-      tl.fromTo(el, { opacity: 1, xPercent: 100 }, { xPercent: 0, duration: td, ease: "power3.inOut" }, sh.start);
-    } else if (TR.type === "zoom" && i > 0) {
-      tl.fromTo(el, { opacity: 0, scale: 1.15 }, { opacity: 1, scale: 1, duration: td, ease: "power2.out" }, sh.start);
+    const t = sh.start;
+    if (i === 0 || TR.type === "cut") {
+      tl.set(el, { opacity: 1 }, t);
+    } else if (TR.type === "slide") {
+      tl.fromTo(el, { opacity: 1, xPercent: 100 }, { xPercent: 0, duration: td, ease: "power3.inOut" }, t);
+    } else if (TR.type === "zoom") {
+      tl.fromTo(el, { opacity: 0, scale: 1.15 }, { opacity: 1, scale: 1, duration: td, ease: "power2.out" }, t);
+    } else if (TR.type === "flash") {  // 白闪切：上一镜结束前亮起，新镜头在最亮处切入
+      tl.fromTo("#flash", { opacity: 0 }, { opacity: 0.9, duration: td * 0.4, ease: "power2.in" }, t);
+      tl.set(el, { opacity: 1 }, t + td * 0.4);
+      tl.to("#flash", { opacity: 0, duration: td * 0.6, ease: "power2.out" }, t + td * 0.4);
+    } else if (TR.type === "whip") {  // 甩镜：两镜一起快速横移 + 动态模糊
+      tl.fromTo(el, { opacity: 1, xPercent: 100, filter: "blur(18px)" }, { xPercent: 0, filter: "blur(0px)", duration: td, ease: "expo.inOut" }, t);
+      tl.to(prev, { xPercent: -60, filter: "blur(18px)", duration: td, ease: "expo.inOut" }, t);
+    } else if (TR.type === "wipe") {  // 硬边擦除（杂志/编辑感）
+      tl.fromTo(el, { opacity: 1, clipPath: "inset(0 0 0 100%)" }, { clipPath: "inset(0 0 0 0%)", duration: td, ease: "power4.inOut" }, t);
+    } else if (TR.type === "push") {  // 上推（新镜头从下方把旧镜头推上去）
+      tl.fromTo(el, { opacity: 1, yPercent: 100 }, { yPercent: 0, duration: td, ease: "power3.inOut" }, t);
+      tl.to(prev, { yPercent: -35, duration: td, ease: "power3.inOut" }, t);
+    } else if (TR.type === "blur") {
+      tl.fromTo(el, { opacity: 0, filter: "blur(24px)" }, { opacity: 1, filter: "blur(0px)", duration: td, ease: "power2.out" }, t);
     } else {
-      tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: td, ease: "power1.inOut" }, sh.start);
+      tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: td, ease: "power1.inOut" }, t);
     }
     // 结束后隐藏，避免叠层
     tl.set(el, { opacity: 0 }, sh.start + sh.span);
@@ -84,10 +145,11 @@
     });
     caps.appendChild(grp);
     tl.set(grp, { visibility: "visible" }, g.start);
-    tl.fromTo(grp, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.12, ease: "power2.out" }, g.start);
+    if (MODE === "pop") tl.set(grp, { opacity: 1 }, g.start);
+    else tl.fromTo(grp, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.12, ease: "power2.out" }, g.start);
     tl.to(grp, { opacity: 0, duration: 0.08 }, g.end - 0.08);
     tl.set(grp, { visibility: "hidden" }, g.end);
-    if (MODE !== "plain") {
+    if (MODE !== "plain" && MODE !== "box") {
       g.words.forEach((w, wi) => {
         const id = `#cw${gi}_${wi}`;
         if (MODE === "highlight") {
@@ -97,6 +159,12 @@
           tl.to(id + " .bg", { opacity: 0, duration: 0.08 }, w.end);
           tl.to(id, { color: CAP, scale: 1, duration: 0.08 }, w.end);
           tl.set(id, { textShadow: SHADOW }, w.end);
+        } else if (MODE === "pop") {  // 词按时间弹出并保留，当前词用强调色
+          tl.fromTo(id, { opacity: 0, scale: 0.5, y: 24 }, { opacity: 1, scale: 1, y: 0, duration: 0.16, ease: "back.out(2.5)" }, Math.max(g.start, w.start - 0.04));
+          tl.to(id, { color: ACTBG, duration: 0.06 }, w.start);
+          tl.to(id, { color: CAP, duration: 0.1 }, w.end);
+        } else if (MODE === "underline") {  // 荧光笔划过并保留
+          tl.to(id + " .bg", { scaleX: 1, duration: Math.max(0.08, Math.min(0.3, w.end - w.start)), ease: "power1.out" }, w.start);
         } else { // karaoke：逐词变色并保持
           tl.to(id, { color: ACTBG, duration: 0.08 }, w.start);
         }
@@ -105,6 +173,18 @@
   });
   if (document.getElementById("progress"))
     tl.fromTo("#progress", { scaleX: 0 }, { scaleX: 1, duration: D, ease: "none" }, 0);
+  // 皮肤动画：颗粒逐帧抖动、漏光缓慢呼吸、录制红点闪烁
+  if (document.getElementById("grain")) {
+    for (let k = 0, n = Math.ceil(D * 12); k < n; k++)
+      tl.set("#grain", { x: ((k * 37) % 97) - 48, y: ((k * 53) % 89) - 44 }, k / 12);
+  }
+  if (document.getElementById("leak")) {
+    for (let t0 = 0.5; t0 < D; t0 += 6)
+      tl.fromTo("#leak", { opacity: 0, x: -80 }, { opacity: 0.9, x: 60, duration: 1.6, yoyo: true, repeat: 1, ease: "sine.inOut" }, t0);
+  }
+  if (document.getElementById("rec")) {
+    for (let t0 = 0; t0 < D; t0 += 1) tl.set("#rec", { opacity: 1 }, t0).set("#rec", { opacity: 0.15 }, t0 + 0.5);
+  }
   window.__timelines["main"] = tl;
 </script>
 </body>

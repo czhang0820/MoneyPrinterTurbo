@@ -1,0 +1,66 @@
+id: notebook
+name: 手账笔记
+description: 横线纸 + 楷体手写感 + 荧光笔划重点 + 便利贴卡片，亲切轻松；适合学习方法、读书笔记、生活技巧
+palette:
+  bg: "#fbf7ee"
+  bg2: "#fffdf7"
+  ink: "#2b2a28"
+  muted: "#6f6a60"
+  accent: "#ff6b4a"
+  accent2: "#3d8bd9"
+  card: "#fff3b0"
+fonts:
+  display: '"KaiTi", "STKaiti", "Microsoft YaHei", serif'
+  body: '"KaiTi", "STKaiti", "Microsoft YaHei", serif'
+  kicker: '"KaiTi", "STKaiti", serif'
+  display_weight: 700
+  body_weight: 500
+motion:
+  tempo: medium
+  enter: scale
+  ease: "back.out(1.6)"
+  stagger: 0.35
+  ambient: none
+decor: []
+transition:
+  type: push
+  duration: 0.45
+captions:
+  mode: underline
+  font: '"KaiTi", "STKaiti", "Microsoft YaHei", serif'
+  font_size: 64
+  weight: 700
+  color: "#2b2a28"
+  active_color: "#2b2a28"
+  active_bg: "rgba(255,214,0,0.8)"
+  stroke: "rgba(0,0,0,0)"
+  position_pct: 81
+  max_chars: 13
+  css: |
+    .cap-group { left: 50%; right: auto; width: max-content; max-width: 940px; transform: translate(-50%, -50%) rotate(-1deg);
+      background: rgba(255,253,247,.96); padding: 8px 24px 12px; border-radius: 6px;
+      box-shadow: 0 6px 18px rgba(0,0,0,.18); }
+bgm:
+  mood: light
+  volume_db: -22
+image_hint: "hand-drawn watercolor illustration, notebook doodle, soft pastel colors, white paper texture"
+css: |
+  .orb, .ambient { display: none !important; }
+  #root { background-color: #fbf7ee !important;
+    background-image: linear-gradient(90deg, transparent 98px, rgba(255,107,74,.45) 98px, rgba(255,107,74,.45) 101px, transparent 101px),
+      repeating-linear-gradient(0deg, transparent 0 63px, rgba(61,139,217,.22) 63px 65px) !important; }
+  .heading em, .quote em, .item em { color: inherit; background: linear-gradient(transparent 55%, rgba(255,214,0,.8) 55%); font-style: normal; }
+  .kicker { font-size: 48px; color: var(--accent); }
+  .kicker::before { width: 28px; height: 28px; border-radius: 50%; background: var(--accent); }
+  .item { background: #fff3b0; border-radius: 4px; box-shadow: 0 10px 20px rgba(0,0,0,.12); transform: rotate(-.6deg); font-weight: 600; }
+  .item:nth-child(2n) { background: #d8ecff; transform: rotate(.6deg); }
+  .num { background: transparent; color: var(--accent); border: 3px solid var(--accent); border-radius: 50%; }
+  .stat { color: var(--accent2); }
+  .cta { background: var(--accent); color: #fff; transform: rotate(-2deg); }
+css_image: |
+  #head { left: 60px; right: auto; max-width: 880px; background: #fff3b0; color: #2b2a28; text-shadow: none;
+    padding: 24px 30px; transform: rotate(-1.5deg); box-shadow: 0 10px 24px rgba(0,0,0,.25); }
+  .kicker { color: #ff6b4a; }
+hyperframes_brief: |
+  手账笔记风：横线笔记本纸 + 左侧红色竖线，楷体像手写，荧光笔划重点，要点做成黄色/蓝色便利贴（轻微倾斜带投影）；
+  插图优先用水彩手绘风 AI 生图（ai_image）或示意图；整体亲切、像学霸笔记；转场上推像翻页。

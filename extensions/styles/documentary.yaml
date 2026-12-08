@@ -1,0 +1,73 @@
+id: documentary
+name: 纪录片
+description: 遮幅黑边 + 暖色调颗粒 + 衬线字 + 底条字幕，沉稳讲述，适合历史、人物、社会、自然纪录
+palette:
+  bg: "#15120e"
+  bg2: "#2a231a"
+  ink: "#f3ead9"
+  muted: "#bfae90"
+  accent: "#c9a25a"
+  accent2: "#8c3b2a"
+  card: "rgba(243,234,217,0.07)"
+fonts:
+  display: '"SimSun", "STSong", "Noto Serif SC", Georgia, serif'
+  body: '"SimSun", "STSong", "Noto Serif SC", Georgia, serif'
+  kicker: '"KaiTi", "STKaiti", serif'
+  display_weight: 700
+  body_weight: 400
+motion:
+  tempo: calm
+  enter: blur
+  ease: "sine.out"
+  stagger: 0.55
+  ambient: none
+decor: []
+transition:
+  type: blur
+  duration: 0.7
+captions:
+  mode: box
+  font: '"SimSun", "STSong", Georgia, serif'
+  font_size: 54
+  weight: 700
+  color: "#f3ead9"
+  active_color: "#15120e"
+  active_bg: "#c9a25a"
+  stroke: "rgba(0,0,0,0)"
+  box_bg: "rgba(10,8,6,0.62)"
+  box_radius: 2
+  position_pct: 80
+  max_chars: 15
+skin:
+  letterbox: 0.06
+  grain: 0.16
+  vignette: 0.45
+  tint: "rgba(255,180,110,0.12)"
+  badge: "DOCUMENTARY"
+  badge_side: left
+  badge_top: 42
+  badge_size: 24
+  badge_font: 'Georgia, serif'
+  badge_color: "#c9a25a"
+bgm:
+  mood: documentary
+  volume_db: -21
+image_hint: "documentary photograph, archival feel, warm tones, film grain, natural light"
+css: |
+  .orb { display: none !important; }
+  #root { background: radial-gradient(90% 60% at 50% 35%, #2a231a 0%, #15120e 75%) !important; }
+  .heading, .quote { letter-spacing: .06em; font-weight: 700; }
+  .kicker { font-size: 40px; letter-spacing: .3em; color: var(--accent); }
+  .kicker::before { width: 80px; height: 2px; background: var(--accent); }
+  .item { background: transparent; border-top: 1px solid rgba(201,162,90,.5); border-radius: 0; padding: 26px 6px; font-weight: 400; }
+  .num { background: transparent; color: var(--accent); font-family: Georgia, serif; font-style: italic; font-size: 56px; }
+  .stat { font-family: Georgia, serif; font-weight: 400; color: var(--accent); }
+  .cta { background: transparent; border: 1px solid var(--accent); color: var(--accent); border-radius: 0; letter-spacing: .2em; }
+css_image: |
+  #head { text-align: left; }
+  .kicker { font-family: Georgia, serif; letter-spacing: .35em; font-size: 30px; }
+  .heading { letter-spacing: .08em; }
+hyperframes_brief: |
+  纪录片风：画面以实拍 / 老照片质感的 AI 生图 / 上传视频为主，像电视纪录片；上下细黑边遮幅、暖色颗粒；
+  文字卡像纪录片的章节卡和人物条：宋体、宽字距、细金线，章节标题如“第一章 · 起源”；数据用简洁的衬线大数字。
+  节奏沉稳，柔焦溶解转场；开头用一句设问或一个历史瞬间。

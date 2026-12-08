@@ -2,7 +2,7 @@
 
 - text：原样
 - url：requests 抓取 + 去标签提取正文；抓取失败时交给 Codex 联网阅读
-- video：ffmpeg 抽音轨 → faster-whisper 转写（模型默认 small，CPU int8；阶段 5 统一切到 CUDA large-v3）
+- video：ffmpeg 抽音轨 → faster-whisper 转写（带时间）；有画面时 source_video.analyze 写场景表（source 工具用）
 - file：txt / md 直接读
 """
 from __future__ import annotations
@@ -80,9 +80,10 @@ def transcribe(media: Path, out_dir: Path, model: str = "small") -> dict:
     from faster_whisper import WhisperModel
     m = WhisperModel(model, device="cpu", compute_type="int8")
     segs, info = m.transcribe(str(wav), vad_filter=True)
-    text = "".join(s.text for s in segs).strip()
+    segs = [{"start": round(s.start, 2), "end": round(s.end, 2), "text": s.text.strip()} for s in segs]
+    text = "".join(s["text"] for s in segs).strip()
     (out_dir / "transcript.txt").write_text(text, encoding="utf-8")
-    return {"text": text, "language": info.language}
+    return {"text": text, "language": info.language, "segments": segs}
 
 
 def load(inp: dict, work_dir: Path, log_dir: Path | None = None) -> dict:
@@ -92,8 +93,14 @@ def load(inp: dict, work_dir: Path, log_dir: Path | None = None) -> dict:
         return load_url(inp["url"], log_dir, hint=inp.get("radar_title", ""))
     if kind == "video":
         tr = transcribe(Path(inp["path"]), work_dir)
-        return {"kind": "video", "title": Path(inp["path"]).name, "text": tr["text"][:12000],
-                "meta": {"language": tr["language"], "path": inp["path"]}}
+        from extensions import source_video
+        src = source_video.analyze(inp["path"], work_dir, tr["segments"], log_dir)
+        text = tr["text"]
+        if not text and src["scenes"]:  # 无语音的视频：用画面描述当素材
+            text = "\n".join(f"{s['start']:.0f}s：{s['desc']}" for s in src["scenes"] if s.get("desc"))
+        return {"kind": "video", "title": Path(inp["path"]).name, "text": text[:12000],
+                "meta": {"language": tr["language"], "path": inp["path"], "has_video": src["has_video"],
+                         "scenes": len(src["scenes"])}}
     if kind == "file":
         p = Path(inp["path"])
         return {"kind": "file", "title": p.name, "text": p.read_text(encoding="utf-8", errors="replace")[:12000],

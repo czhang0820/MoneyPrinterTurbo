@@ -61,7 +61,7 @@ if job is None:
         text = st.text_area("主题、一句话或网页链接", height=100,
                             placeholder="例：为什么飞机那么重却能飞起来？ 或 https://…")
     with tab_video:
-        vfile = st.file_uploader("视频（将转写语音作为素材）", type=["mp4", "mov", "mkv", "webm", "mp3", "wav", "m4a"])
+        vfile = st.file_uploader("视频（转写语音 + 分析画面，成片可直接剪用原视频片段和截图；纯音频只转写）", type=["mp4", "mov", "mkv", "webm", "mp3", "wav", "m4a"])
     with tab_file:
         dfile = st.file_uploader("文档（txt / md）", type=["txt", "md"])
     c1, c2 = st.columns(2)
@@ -158,6 +158,18 @@ with st.form("meta"):
             job.start(["storyboard"])
         st.rerun()
 
+src_f = job.dir / "input" / "source.json"
+if src_f.exists():
+    _src = json.loads(src_f.read_text(encoding="utf-8"))
+    if _src.get("scenes"):
+        with st.expander(f"🎞️ 原视频画面（{_src['duration']:.0f} 秒 · {len(_src['scenes'])} 个场景，分镜可用 source 工具直接剪用）"):
+            st.dataframe([{"#": x["id"], "开始": x["start"], "结束": x["end"], "画面": x.get("desc", ""),
+                           "质量": {"good": "好", "ok": "一般", "bad": "差"}.get(x.get("quality"), "")}
+                          for x in _src["scenes"]], hide_index=True, width="stretch")
+            for sh in _src.get("sheets", []):
+                if Path(sh).exists():
+                    st.image(sh, width="stretch")
+
 res_f = job.dir / "research.json"
 if res_f.exists() or job.needs_research():
     res = json.loads(res_f.read_text(encoding="utf-8")) if res_f.exists() else None
@@ -195,7 +207,9 @@ ver = int(Path(job.dir / "storyboard.json").stat().st_mtime)  # 分镜变化后�
 c1, c2 = st.columns([3, 1])
 sb_title = c1.text_input("标题", sb.get("title", ""), key=f"title_{ver}")
 sb_cover = c2.text_input("封面字", sb.get("cover_text", ""), key=f"cover_{ver}")
-tools_all = sorted((set(available_tools()) - {"duo"}) | set(usable_tools(PBS.get(sb.get("genre"), {}), state.get("cast"))))
+_has_src = (state.get("content") or {}).get("kind") == "video" and (job.dir / "input" / "source.json").exists()
+tools_all = sorted((set(available_tools()) - {"duo", "source"})
+                   | set(usable_tools(PBS.get(sb.get("genre"), {}), state.get("cast"), _has_src)))
 TOOL_OK = tool_status()
 
 

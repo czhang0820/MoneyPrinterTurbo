@@ -20,10 +20,12 @@
   .kicker { font: 700 38px var(--font-body); letter-spacing: .12em; color: var(--accent); margin-bottom: 18px; }
   .heading { font-family: var(--font-display); font-weight: 900; font-size: {{ heading_size }}px; line-height: 1.2; }
   .heading em { font-style: normal; color: var(--accent); }
+  .heading { font-weight: {{ s.fonts.display_weight or 900 }}; }
+  {{ s.css_image or '' }}
 </style>
 </head>
 <body>
-<div id="root" data-composition-id="kb" data-start="0" data-duration="{{ D }}" data-width="{{ W }}" data-height="{{ H }}" data-fps="{{ FPS }}">
+<div id="root" class="theme-{{ s.id }}" data-composition-id="kb" data-start="0" data-duration="{{ D }}" data-width="{{ W }}" data-height="{{ H }}" data-fps="{{ FPS }}">
   <img id="img" src="img.png" />
   <div id="shade"></div>
   {% if heading or kicker %}<div id="head">

@@ -1,4 +1,8 @@
-"""ai_image（可选）：本地 ComfyUI 生成插图 + 推拉镜头。ComfyUI 没开就跳过，降级 stock → motion。
+"""ai_image：AI 生成插图 + 推拉镜头。
+
+后端（.env AI_IMAGE_BACKEND）：
+  auto（默认）= ComfyUI 在运行就用 ComfyUI，否则用 Codex 自带生图（image_generation，耗 Codex 额度，约 50 秒一张）
+  codex / comfyui = 只用其中一个；off = 关闭（降级 stock → motion）
 
 .env：COMFYUI_URL（默认 http://127.0.0.1:8188）、COMFYUI_CKPT（checkpoint 文件名，留空取第一个）、
       COMFYUI_STEPS（默认 28）、COMFYUI_CFG（默认 6.5）、COMFYUI_WORKFLOW（可选：自定义 API 格式工作流 JSON，
@@ -33,6 +37,72 @@ STYLE_HINT = {"science_whiteboard": "clean flat illustration, bright, soft light
               "retro_doc": "vintage film photo, warm tones, film grain",
               "minimal_data": "minimal, clean, white background, editorial",
               "quote_card": "moody cinematic, warm light, shallow depth of field"}
+
+
+def backend() -> str:
+    v = (settings.env("AI_IMAGE_BACKEND") or "auto").strip().lower()
+    return v if v in ("auto", "codex", "comfyui", "off") else "auto"
+
+
+def _which() -> str | None:
+    """实际用哪个后端；都不可用返回 None。"""
+    b = backend()
+    if b == "off":
+        return None
+    if b in ("auto", "comfyui") and available():
+        return "comfyui"
+    if b in ("auto", "codex") and codex_ready()[0]:
+        return "codex"
+    return None
+
+
+def ready() -> tuple[bool, str]:
+    b = backend()
+    if b == "off":
+        return False, "已在设置里关闭（AI_IMAGE_BACKEND=off）"
+    w = _which()
+    if w:
+        return True, ""
+    if b == "comfyui":
+        return False, f"ComfyUI 未运行（{base_url()}）"
+    return False, codex_ready()[1] if b == "codex" else f"ComfyUI 未运行且 Codex 生图不可用：{codex_ready()[1]}"
+
+
+_CODEX_OK: tuple[bool, str] | None = None
+
+
+def codex_ready() -> tuple[bool, str]:
+    """Codex 是否开启了 image_generation 功能（codex features list，结果进程内缓存）。"""
+    global _CODEX_OK
+    if _CODEX_OK is None:
+        import subprocess
+        try:
+            out = subprocess.run([settings.codex_bin(), "features", "list"], capture_output=True, timeout=30).stdout
+            line = next((l for l in out.decode("utf-8", "replace").splitlines() if l.split()[:1] == ["image_generation"]), "")
+            _CODEX_OK = (True, "") if line.split()[-1:] == ["true"] else (False, "Codex 未开启 image_generation 功能")
+        except Exception as e:
+            _CODEX_OK = (False, f"Codex 不可用：{str(e)[:80]}")
+    return _CODEX_OK
+
+
+def codex_generate(prompt: str, out_png: Path, portrait: bool, log_dir: Path | None = None) -> Path:
+    """用 Codex 自带的生图工具画一张图，保存到 out_png。"""
+    from PIL import Image
+    from extensions.llm import codex
+    work = out_png.parent / f"_gen_{out_png.stem}"
+    work.mkdir(parents=True, exist_ok=True)
+    for f in work.glob("*.png"):
+        f.unlink()
+    ratio = "竖版 9:16" if portrait else "横版 16:9"
+    task = (f"用图像生成工具生成一张{ratio}的图片。画面要求：\n{prompt}\n\n"
+            "画面里不要出现任何文字、字母、数字、水印或 logo。"
+            "生成后把图片保存为当前目录下的 img.png（PNG 格式），不要做其他事情，最后只回复 OK。")
+    codex.run_agent(task, work, effort="low", timeout=600, log_dir=log_dir, tag=f"ai_image_{out_png.stem}")
+    pngs = sorted(work.glob("*.png"), key=lambda f: f.stat().st_mtime) + sorted(work.glob("*.jp*g"))
+    if not pngs:
+        raise RuntimeError("Codex 没有生成图片")
+    Image.open(pngs[-1]).convert("RGB").save(out_png)
+    return out_png
 
 
 def base_url() -> str:
@@ -111,20 +181,38 @@ def render(spec: dict, duration: float, style: dict, out_dir: Path, ctx: dict) -
     prompt = (spec.get("prompt") or "").strip()
     if not prompt:
         raise ValueError("ai_image spec 缺少 prompt")
-    if not available():
-        raise SkipTool(f"ComfyUI 未运行（{base_url()}）")
+    which = _which()
+    if not which:
+        raise SkipTool(ready()[1])
     W, H = ctx.get("size", (1080, 1920))
     gw, gh = (832, 1216) if H > W else (1216, 832)
-    full = f"{prompt}, {STYLE_HINT.get(style.get('id'), '')}, high quality, detailed".strip(", ")
+    hint = style.get("image_hint") or STYLE_HINT.get(style.get("id"), "")
+    full = f"{prompt}, {hint}, high quality, detailed".strip(", ")
     neg = spec.get("negative") or NEG
     seed = int(spec.get("seed") or int(hashlib.md5(full.encode()).hexdigest()[:8], 16))
     cache = settings.STORAGE / (ctx.get("task_id") or "_shared") / "ai_images"
     cache.mkdir(parents=True, exist_ok=True)
-    png = cache / (hashlib.md5(json.dumps([full, neg, seed, gw, gh]).encode()).hexdigest()[:12] + ".png")
+    key = [full, neg, seed, gw, gh] if which == "comfyui" else ["codex", full, H > W]
+    png = cache / (hashlib.md5(json.dumps(key).encode()).hexdigest()[:12] + ".png")
     if not png.exists():
         t0 = time.time()
-        generate(full, neg, png, gw, gh, seed)
-        logger.info(f"[ai_image] 生成 {png.name} {time.time() - t0:.0f}s")
+        if which == "comfyui":
+            generate(full, neg, png, gw, gh, seed)
+        else:
+            codex_generate(full + (f"\n避免：{spec['negative']}" if spec.get("negative") else ""), png, H > W,
+                           log_dir=ctx.get("log_dir"))
+        logger.info(f"[ai_image] {which} 生成 {png.name} {time.time() - t0:.0f}s")
+    return kenburns(png, spec, style, duration, out_dir, ctx, "ai_image", seed)
+
+
+def kenburns(png: Path, spec: dict, style: dict, duration: float, out_dir: Path, ctx: dict, name: str,
+             seed: int = 0) -> Path:
+    """一张图铺满画面 + 推拉镜头 + 可选 kicker/heading（ai_image、source 截图共用）。"""
+    from PIL import Image
+    from renderers.hyperframes import hf
+    W, H = ctx.get("size", (1080, 1920))
+    with Image.open(png) as im:
+        gw, gh = im.size
     out_dir = Path(out_dir)
     proj = hf._project(out_dir / "proj")
     shutil.copy2(png, proj / "img.png")
@@ -142,4 +230,4 @@ def render(spec: dict, duration: float, style: dict, out_dir: Path, ctx: dict) -
         heading_size=96 if len(heading) <= 8 else 76, top_dim=0.45 if heading else 0.15,
         move_json=json.dumps({"s0": s0, "s1": s1, "x0": x0, "y0": y0, "x1": x1, "y1": y1}))
     (proj / "index.html").write_text(page, encoding="utf-8")
-    return hf.run_render(proj, out_dir / "ai_image.mp4", quality=ctx.get("quality", "standard"))
+    return hf.run_render(proj, out_dir / f"{name}.mp4", quality=ctx.get("quality", "standard"))

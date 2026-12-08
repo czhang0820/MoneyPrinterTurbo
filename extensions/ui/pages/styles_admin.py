@@ -6,7 +6,7 @@ from pathlib import Path
 import streamlit as st
 import yaml
 
-from extensions import catalog, library, settings, style_preview
+from extensions import catalog, library, settings, style_preview, style_reel
 
 st.title("🎨 风格与剧本")
 
@@ -60,25 +60,41 @@ with tab_s:
     sts = catalog.styles()
     pick, col = editor("风格", sts, settings.STYLE_DIR, REQUIRED_STYLE)
     st.divider()
-    st.markdown("**预览样片**（示例卡片，draft 画质，首次约 20–40 秒，之后走缓存）")
-    if st.button("渲染 / 刷新预览", key="prev_btn"):
+    st.markdown("**预览样片**")
+    b1, b2 = st.columns(2)
+    if b1.button("完整效果样片（全屏图 + 要点卡 + 金句卡，含字幕/转场/质感，约 3 分钟）", key="reel_btn"):
+        with st.spinner("渲染中…（之后走缓存）"):
+            try:
+                st.session_state[f"reel_{pick}"] = style_reel.reel(pick)
+            except Exception as e:
+                st.error(f"样片失败：{e}")
+    if b2.button("只看卡片（约 30 秒）", key="prev_btn"):
         with st.spinner("渲染中…"):
             try:
                 st.session_state[f"prev_{pick}"] = style_preview.preview(pick)
             except Exception as e:
                 st.error(f"预览失败：{e}")
+    reel_png = sorted((settings.STORAGE / "_previews" / pick).glob("reel_*.png"), key=lambda f: f.stat().st_mtime)
+    rv = st.session_state.get(f"reel_{pick}") or (
+        {"png": str(reel_png[-1]), "mp4": str(reel_png[-1].with_suffix(".mp4"))} if reel_png else None)
+    if rv and Path(rv["mp4"]).exists():
+        c1, c2 = st.columns([3, 2])
+        c1.image(rv["png"], width="stretch")
+        c2.video(rv["mp4"])
     pv = st.session_state.get(f"prev_{pick}")
     if pv:
         c1, c2 = st.columns(2)
         c1.image(pv["png"], width=300)
         c2.video(pv["mp4"])
     st.divider()
-    st.markdown("**全部风格一览**（已渲染过的）")
-    cols = st.columns(6)
-    for c, sid in zip(cols * 3, sts):
-        pngs = sorted((settings.STORAGE / "_previews" / sid).glob("*.png"))
+    st.markdown("**全部风格一览**（完整效果样片；命令行 `python -m extensions.style_reel` 可一次渲染全部）")
+    cols = st.columns(3)
+    k = 0
+    for sid in sts:
+        pngs = sorted((settings.STORAGE / "_previews" / sid).glob("reel_*.png"), key=lambda f: f.stat().st_mtime)
         if pngs:
-            c.image(str(pngs[-1]), caption=sts[sid]["name"], width=160)
+            cols[k % 3].image(str(pngs[-1]), caption=f"{sts[sid]['name']}（{sid}）", width="stretch")
+            k += 1
 
 with tab_p:
     pbs = catalog.playbooks()

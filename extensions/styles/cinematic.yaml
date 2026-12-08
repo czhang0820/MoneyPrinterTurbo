@@ -1,0 +1,60 @@
+id: cinematic
+name: 实拍电影感
+description: 画面铺满、底部细字幕、慢溶解 + 轻颗粒，像实拍短片；以实拍素材 / AI 生图 / 上传视频为主，适合人文、城市、自然、生活方式
+palette:
+  bg: "#0d0f12"
+  bg2: "#1a1e24"
+  ink: "#f4f1ea"
+  muted: "#b9b3a6"
+  accent: "#e8c47a"
+  accent2: "#7fb3d5"
+  card: "rgba(13,15,18,0.55)"
+fonts:
+  display: '"Microsoft YaHei", "PingFang SC", sans-serif'
+  body: '"Microsoft YaHei", "PingFang SC", sans-serif'
+  display_weight: 700
+  body_weight: 400
+motion:
+  tempo: calm
+  enter: fade
+  ease: "sine.out"
+  stagger: 0.45
+  ambient: none
+decor: []
+transition:
+  type: fade
+  duration: 0.6
+captions:
+  mode: plain
+  font_size: 50
+  weight: 600
+  color: "#ffffff"
+  active_color: "#ffffff"
+  active_bg: "#e8c47a"
+  stroke: "rgba(0,0,0,0.95)"
+  position_pct: 84
+  max_chars: 15
+skin:
+  grain: 0.07
+  vignette: 0.35
+bgm:
+  mood: cinematic
+  volume_db: -20
+image_hint: "cinematic film still, natural light, shallow depth of field, 35mm, muted color grade"
+css: |
+  .orb { display: none !important; }
+  #root { background: linear-gradient(180deg, #1a1e24 0%, #0d0f12 70%) !important; }
+  .heading, .quote { font-weight: 600 !important; letter-spacing: .02em; text-shadow: 0 4px 24px rgba(0,0,0,.6); }
+  .kicker { font-size: 32px; letter-spacing: .35em; color: var(--accent); font-weight: 500; }
+  .kicker::before { width: 40px; height: 2px; }
+  .item { background: rgba(255,255,255,.06); border-left: 3px solid var(--accent); border-radius: 0; font-weight: 500; }
+  .num { background: transparent; color: var(--accent); border: 2px solid var(--accent); border-radius: 50%; }
+  .stat { color: var(--ink); font-weight: 300; }
+  .cta { background: transparent; border: 2px solid var(--ink); color: var(--ink); }
+css_image: |
+  .heading { font-weight: 600; letter-spacing: .04em; }
+  .kicker { letter-spacing: .4em; font-size: 28px; }
+hyperframes_brief: |
+  实拍电影感：像一支实拍短片，而不是 PPT。至少 2/3 的镜头用铺满画面的实拍（stock）、AI 生图（ai_image）或上传视频（source），
+  镜头内不放大标题，靠画面和底部细字幕讲故事；只有需要数字、对比、结论时才用文字卡，且卡片极简（细线、留白、浅金色强调）。
+  节奏舒缓，慢溶解转场，开头一镜用最有冲击力的画面。

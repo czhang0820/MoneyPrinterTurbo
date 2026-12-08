@@ -19,7 +19,7 @@ structure:
 visual_mix: {motion: 0.8, stock: 0.2}
 visual_tools_allowed: [motion, stock, chart, ai_image]
 default_style: quote_card
-alt_styles: [science_whiteboard, tech_launch, minimal_data, retro_doc, news_flash]
+alt_styles: [science_whiteboard, tech_launch, minimal_data, retro_doc, news_flash, cinematic, documentary, editorial, kinetic, notebook, neon]
 caption_style: highlight
 bgm_style: calm
 title_rule: "标题 ≤ 16 字"

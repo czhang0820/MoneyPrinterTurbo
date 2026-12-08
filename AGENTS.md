@@ -24,7 +24,7 @@ AI_Videos/                         MoneyPrinterTurbo fork（app/ webui/ resource
 │  ├─ tts/edge.py                  edge-tts + 词级时间戳
 │  ├─ director/                    classify.py research.py storyboard.py prompts/ (classify.md storyboard.md tools/*.md) schemas/
 │  ├─ playbooks/*.yaml             5 个剧本：news_flash principle knowledge_card expert multi_style
-│  ├─ styles/*.yaml                6 套风格：news_flash science_whiteboard tech_launch minimal_data retro_doc quote_card
+│  ├─ styles/*.yaml                12 套风格：news_flash science_whiteboard tech_launch minimal_data retro_doc quote_card cinematic documentary editorial kinetic notebook neon
 │  ├─ library/<genre>/*.json       满意案例
 │  ├─ characters/                  rig.py（单张合照→头部图层、眨眼、逐字对口型；render_duo / overlay_avatar）casts/<id>/cast.yaml
 │  ├─ visuals/                     base.py（注册+降级链）motion.py stock.py ai_image.py（ComfyUI，可选）webpage.py（Playwright 截图）chart.py code.py diagram.py（SeeCode）machine.py（Anatomy）manim_anim.py + manim_kit.py（Manim，math 工具）scene3d.py（three.js）recorder.py（CDP 录屏、autocrop）
@@ -137,3 +137,13 @@ start.bat                                                            # 界面 ht
 - Codex 开关（.env / 系统设置）：CODEX_MODEL、CODEX_EFFORT_LIGHT（代码里 effort="low" 的调用）、CODEX_EFFORT_HEAVY（medium 及以上）、
   CODEX_FAST=1 → `-c service_tier="priority"`。强度调高时 `_timeout` 按 high×1.5 / xhigh×2 / max·ultra×3 放宽超时。
   模型列表读 ~/.codex/models_cache.json（`codex.models()`）。
+- ai_image 后端：`AI_IMAGE_BACKEND` auto|codex|comfyui|off；Codex 生图 = `codex.run_agent`（workspace-write）让它用 image_generation 把图存成 img.png，
+  `codex_ready()` 读 `codex features list`。stock 降级链改为 stock → ai_image（`base._image_spec`）→ math → motion。每条视频 ai_image ≤ 4。
+  推拉渲染抽成 `ai_image.kenburns()`（source 截图共用），模板 kenburns.html.j2 支持风格 `css_image`。
+- 上传视频：`ingest.transcribe` 返回带时间的 segments；`source_video.analyze` → input/source.json（ffmpeg scene 检测、>10s 按 8s 切、≤36 个场景、
+  4×3 缩略图墙 + Codex 看图描述）。`job.run_storyboard` 有 source 时把 `for_prompt()` 作为提示词第 13 条并提供 source 工具；
+  render ctx 带 `source_video`。`visuals/source.py`：clip（trim + 放慢 ≥0.6 + tpad 定格、比例不同用模糊背景）、still（截帧 → kenburns）、
+  panel（frame_clip；比例相同时强制 full）。
+- 风格系统：master.html.j2 新增 `skin` 质感层、字幕 mode box/underline/pop、转场 flash/whip/wipe/push/blur/cut（`hf.compose` 传 `skin=_D(...)`）。
+  Jinja 数字字面量要写 0.12 不能写 .12；`is number` 对布尔也为真，判断时加 `is not boolean`。
+  `extensions/style_reel.py` 渲染完整效果样片（静音、假词级时间），缓存 `_previews/<id>/reel_<hash>`；样图 `_previews/_sample.png`。

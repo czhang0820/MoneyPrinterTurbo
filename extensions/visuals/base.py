@@ -19,7 +19,7 @@ _TOOLS: dict[str, Callable] = {}
 
 # 降级链：key 失败后依次尝试
 FALLBACKS: dict[str, list[str]] = {
-    "stock": ["math", "motion"],   # 找不到对题实拍 → Manim 示意图 → 文字卡
+    "stock": ["ai_image", "math", "motion"],   # 找不到对题实拍 → AI 生图 → Manim 示意图 → 文字卡
     "ai_image": ["stock", "motion"],
     "chart": ["motion"],
     "diagram": ["motion"],
@@ -29,6 +29,7 @@ FALLBACKS: dict[str, list[str]] = {
     "duo": ["motion"],
     "solo": ["duo", "motion"],
     "webpage": ["motion"],
+    "source": ["motion"],
     "code": ["motion"],
     "motion": [],
 }
@@ -54,8 +55,8 @@ def tool_ready(name: str) -> tuple[bool, str]:
     """工具在本机能否真正出效果（给导演选工具用；不能用的工具不提供给大模型）。"""
     from extensions import adapter
     if name == "ai_image":
-        from extensions.visuals.ai_image import available, base_url
-        return (True, "") if available() else (False, f"ComfyUI 未运行（{base_url()}）")
+        from extensions.visuals.ai_image import ready
+        return ready()
     if name == "stock":
         return (True, "") if adapter.stock_providers() else (False, "未配置 Pexels/Pixabay key")
     if name == "diagram":
@@ -72,7 +73,7 @@ def tool_ready(name: str) -> tuple[bool, str]:
 
 
 def _load_all():
-    from extensions.visuals import ai_image, chart, code, diagram, duo, machine, manim_anim, motion, scene3d, stock, webpage  # noqa: F401  注册副作用
+    from extensions.visuals import ai_image, chart, code, diagram, duo, machine, manim_anim, motion, scene3d, source, stock, webpage  # noqa: F401  注册副作用
 
 
 def _fallback_spec(seg: dict) -> dict:
@@ -107,6 +108,16 @@ def _illustrate_spec(seg: dict) -> dict:
     }
 
 
+def _image_spec(seg: dict) -> dict:
+    """stock 找不到对题素材时，改用 AI 生图（写实风格画出 must_show 的场景）。"""
+    spec = dict(seg.get("visual_spec") or {})
+    fb = spec.get("fallback") or {}
+    must = spec.get("must_show") or spec.get("query") or ""
+    return {"prompt": f"photorealistic documentary photo: {must}. Scene that matches this narration: {seg.get('narration', '')}",
+            "kicker": fb.get("kicker") or spec.get("kicker") or "", "heading": spec.get("heading") or "",
+            "highlight": spec.get("highlight") or [], "move": spec.get("move") or "in"}
+
+
 def _solid_card(text: str, duration: float, style: dict, out: Path) -> Path:
     bg = style.get("palette", {}).get("bg", "#111111").lstrip("#")
     subprocess.run([settings.ffmpeg(), "-y", "-loglevel", "error", "-f", "lavfi",
@@ -133,6 +144,12 @@ def render_visual(seg: dict, duration: float, style: dict, out_dir: Path, ctx: d
         spec = seg.get("visual_spec") or {}
         if tool != requested and tool == "motion":
             spec = _fallback_spec(seg)
+        elif tool != requested and requested == "stock" and tool == "ai_image":
+            ok, why = tool_ready("ai_image")
+            if not ok:
+                errors.append(f"ai_image: 跳过（{why}）")
+                continue
+            spec = _image_spec(seg)
         elif tool != requested and requested == "stock" and tool == "math":
             ok, why = tool_ready("math")
             if not ok:

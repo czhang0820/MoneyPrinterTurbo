@@ -209,9 +209,12 @@ class Job:
             if not res["facts"]:
                 raise RuntimeError("查证没有找到任何有出处的事实，已停止写稿（见 research.json 的 summary/unknowns）")
         examples = library.pick_examples(st["genre"], k=2)
+        from extensions import source_video
+        src = source_video.load(self)
         sb = sbm.generate(material, st["genre"], st.get("style"), st.get("lang", "zh"), log_dir=self.logs,
                           examples=examples, research=rmod.for_prompt(res) if res else None,
-                          cast=st.get("cast") or None)
+                          cast=st.get("cast") or None,
+                          source=source_video.for_prompt(src, st.get("lang", "zh")) if src else None)
         if res:
             sb = rmod.ensure_source_card(sb, res, st.get("lang", "zh"))
         self.save_storyboard(sb)
@@ -301,7 +304,9 @@ class Job:
         if not force and cur.get("key") == key and Path(cur.get("video", "")).exists():
             return cur
         out_dir = self.dir / "segments" / seg["id"] / key
-        ctx = {"size": self.size(), "quality": quality, "task_id": self.id,
+        content = self.state.get("content") or {}
+        ctx = {"size": self.size(), "quality": quality, "task_id": self.id, "log_dir": self.logs,
+               "source_video": (content.get("meta") or {}).get("path") if content.get("kind") == "video" else None,
                "lang": self.state.get("lang", "zh"), "cast": cast, "speaker": speaker, "words": words,
                "narration": seg.get("narration", ""), "on_screen_text": seg.get("on_screen_text", "")}
         rseg = seg

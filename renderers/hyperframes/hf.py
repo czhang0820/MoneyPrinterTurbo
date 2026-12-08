@@ -304,7 +304,7 @@ def compose(shots: list[dict], audio: Path, words: list[dict], style: dict, dura
     groups = caption_groups(words, min(int(c.get("max_chars", 12)), hard), hard_max=hard)
     cap_top = int(H * float(c.get("position_pct", 78)) / 100)
     page = _env.get_template("master.html.j2").render(
-        W=W, H=H, D=round(duration, 3), FPS=fps, s=s, c=c, shots=shot_list, cap_top=cap_top,
+        W=W, H=H, D=round(duration, 3), FPS=fps, s=s, c=c, skin=_D(style.get("skin") or {}), shots=shot_list, cap_top=cap_top,
         audio_src="assets/mix.m4a", progress=progress,
         shots_json=json.dumps(shot_list), groups_json=json.dumps(groups, ensure_ascii=False),
         transition_json=json.dumps(tr),

@@ -20,7 +20,7 @@ structure:
 visual_mix: {diagram: 0.35, machine: 0.25, motion: 0.3, stock: 0.1}
 visual_tools_allowed: [math, scene3d, diagram, machine, chart, motion, stock, ai_image]
 default_style: science_whiteboard
-alt_styles: [tech_launch, quote_card]
+alt_styles: [tech_launch, quote_card, notebook, neon, cinematic]
 caption_style: highlight
 bgm_style: light
 title_rule: "标题 ≤ 16 字，“为什么/原来”句式，点出反直觉之处"

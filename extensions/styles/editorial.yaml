@@ -1,0 +1,73 @@
+id: editorial
+name: 杂志编辑
+description: 米色纸面 + 黑色衬线大字 + 红色强调线，硬边擦除转场，像翻杂志；适合观点、商业、文化、书评
+palette:
+  bg: "#f2ece0"
+  bg2: "#ebe3d3"
+  ink: "#141414"
+  muted: "#5c564c"
+  accent: "#d4291f"
+  accent2: "#141414"
+  card: "#fbf8f2"
+fonts:
+  display: 'Georgia, "SimSun", "STSong", serif'
+  body: '"Microsoft YaHei", "PingFang SC", sans-serif'
+  kicker: '"Microsoft YaHei", sans-serif'
+  display_weight: 900
+  body_weight: 400
+motion:
+  tempo: medium
+  enter: slide
+  ease: "power4.out"
+  stagger: 0.3
+  ambient: none
+decor: []
+transition:
+  type: wipe
+  duration: 0.5
+captions:
+  mode: underline
+  font: '"Microsoft YaHei", sans-serif'
+  font_size: 56
+  weight: 800
+  color: "#141414"
+  active_color: "#141414"
+  active_bg: "rgba(212,41,31,0.35)"
+  stroke: "rgba(0,0,0,0)"
+  position_pct: 82
+  max_chars: 14
+  css: |
+    .cap-group { left: 50%; right: auto; width: max-content; max-width: 940px; transform: translate(-50%, -50%);
+      background: #f2ece0; padding: 10px 26px 14px; box-shadow: 8px 8px 0 #141414; }
+skin:
+  frame: true
+  frame_inset: 22
+  frame_width: 3
+  frame_color: "#141414"
+bgm:
+  mood: elegant
+  volume_db: -22
+image_hint: "editorial magazine photography, clean composition, soft daylight, muted palette"
+css: |
+  .orb, .ambient { display: none !important; }
+  #root { background: #f2ece0 !important; }
+  #root::before { content: ""; position: absolute; left: 70px; right: 70px; top: 120px; height: 4px; background: #141414; }
+  .heading, .quote { letter-spacing: -.02em; line-height: 1.12 !important; }
+  .heading em, .quote em, .item em { color: var(--accent); font-style: italic; }
+  .kicker { font-size: 34px; letter-spacing: .3em; color: var(--accent); font-weight: 900; }
+  .kicker::before { width: 0; height: 0; }
+  .item { background: transparent; border-radius: 0; border-top: 2px solid #141414; padding: 28px 0; font-weight: 500; }
+  .num { background: transparent; color: var(--accent); font-family: Georgia, serif; font-size: 72px; width: 90px; }
+  .stat { font-family: Georgia, serif; color: #141414; }
+  .stat small { color: var(--accent); }
+  .bar { background: var(--accent) !important; height: 6px; border-radius: 0; }
+  .quote-mark { color: var(--accent); }
+  .cta { background: #141414; color: #f2ece0; border-radius: 0; }
+css_image: |
+  #head { left: 60px; right: auto; max-width: 900px; background: #f2ece0; color: #141414; text-shadow: none;
+    padding: 26px 34px 30px; box-shadow: 10px 10px 0 #141414; }
+  .kicker { color: #d4291f; letter-spacing: .3em; font-size: 30px; }
+hyperframes_brief: |
+  杂志编辑风：米色纸面 + 黑色粗衬线大标题 + 红色强调，像翻一本精排杂志；版式左对齐、留白多、粗细线分隔，
+  大号引号做观点页，数字用衬线大字；文字卡和实拍/生图交替（约各一半），实拍镜头像杂志跨页大图。
+  转场是硬边擦除，节奏利落；字幕像杂志里的引文条（米色底 + 黑色投影边）。

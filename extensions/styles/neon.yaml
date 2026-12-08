@@ -1,0 +1,67 @@
+id: neon
+name: 赛博霓虹
+description: 深色 + 青/洋红霓虹发光字 + 扫描线 + 甩镜转场，科技感强；适合 AI、游戏、数码、未来科技
+palette:
+  bg: "#07060f"
+  bg2: "#141032"
+  ink: "#eaf6ff"
+  muted: "#8a93b8"
+  accent: "#00e5ff"
+  accent2: "#ff2bd6"
+  card: "rgba(0,229,255,0.07)"
+fonts:
+  display: '"Microsoft YaHei", "PingFang SC", sans-serif'
+  body: '"Microsoft YaHei", "PingFang SC", sans-serif'
+  display_weight: 900
+  body_weight: 500
+motion:
+  tempo: punchy
+  enter: slide
+  ease: "expo.out"
+  stagger: 0.22
+  ambient: grid
+decor: [scan]
+transition:
+  type: whip
+  duration: 0.35
+captions:
+  mode: highlight
+  font_size: 62
+  color: "#eaf6ff"
+  active_color: "#07060f"
+  active_bg: "#00e5ff"
+  stroke: "rgba(0,229,255,0.55)"
+  position_pct: 79
+  max_chars: 12
+skin:
+  scanlines: 0.07
+  vignette: 0.45
+  badge: "REC"
+  rec: true
+  badge_size: 26
+  badge_color: "#ff2bd6"
+bgm:
+  mood: electronic
+  volume_db: -21
+image_hint: "cyberpunk, neon lights, cyan and magenta rim light, dark futuristic city, volumetric haze"
+css: |
+  .orb.a { background: var(--accent) !important; opacity: .25 !important; }
+  .orb.b { background: var(--accent2) !important; opacity: .25 !important; }
+  .amb-grid { opacity: .18 !important; background-image: linear-gradient(rgba(0,229,255,.5) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,229,255,.5) 1px, transparent 1px) !important; background-size: 80px 80px !important;
+    transform: perspective(600px) rotateX(55deg) translateY(30%); transform-origin: 50% 100%; }
+  .heading, .quote { text-shadow: 0 0 18px rgba(0,229,255,.75), 0 0 2px #fff; }
+  .heading em, .quote em, .item em { color: var(--accent2); text-shadow: 0 0 18px rgba(255,43,214,.8); }
+  .kicker { color: var(--accent2); text-shadow: 0 0 12px rgba(255,43,214,.8); letter-spacing: .3em; }
+  .kicker::before { background: var(--accent2); box-shadow: 0 0 12px var(--accent2); }
+  .item { background: rgba(0,229,255,.06); border: 2px solid rgba(0,229,255,.7); border-radius: 6px;
+    box-shadow: 0 0 22px rgba(0,229,255,.35), inset 0 0 22px rgba(0,229,255,.12); }
+  .num { background: transparent; color: var(--accent); border: 2px solid var(--accent); box-shadow: 0 0 14px var(--accent); }
+  .stat { color: var(--accent); text-shadow: 0 0 30px rgba(0,229,255,.9); }
+  .cta { background: transparent; border: 2px solid var(--accent2); color: var(--accent2); box-shadow: 0 0 18px rgba(255,43,214,.6); }
+css_image: |
+  .heading { text-shadow: 0 0 18px rgba(0,229,255,.9), 0 0 3px #fff; }
+  .kicker { color: #ff2bd6; text-shadow: 0 0 12px rgba(255,43,214,.9); }
+hyperframes_brief: |
+  赛博霓虹风：深紫黑背景 + 透视网格地面 + 青色/洋红霓虹发光字和描边卡片，扫描线和右上角 REC 标记；
+  3D（scene3d）、生图（ai_image，赛博霓虹画风）和代码/数据卡交替；转场用甩镜，节奏快，像科技发布会预告片。

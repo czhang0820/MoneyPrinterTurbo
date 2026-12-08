@@ -9,7 +9,7 @@
 | 阶段 | 内容 | 状态 |
 |---|---|---|
 | 1 基础 | codex exec 写稿、edge-tts、HyperFrames 合成、motion + stock 工具 | ✅ |
-| 2 导演智能体 | 分类、5 个剧本、6 套风格、智能工作台、风格与剧本管理、案例库 | ✅ |
+| 2 导演智能体 | 分类、5 个剧本、12 套风格、智能工作台、风格与剧本管理、案例库 | ✅ |
 | 3 新闻能力 | 联网查证、webpage 工具、热点雷达、定时任务 | ✅ |
 | 4 原理/专业 | diagram、machine、math（Manim）、chart、code 工具 | ✅ |
 | 5 自检与批量 | 关键帧自检、成片质检、ai_image、批量任务 | ✅ |
@@ -38,7 +38,7 @@ git clone --depth 1 https://github.com/wheresryan22/anatomy.git vendor\anatomy
 - **热点雷达**：抓取热榜 → 一键写草稿（读取→分类→联网查证→分镜）→「待审核」里看分镜、查证事实和出处 → 通过才出片；可编辑订阅源、测试抓取、管理定时任务
 - **批量任务**：一行一个主题（或 YAML），统一选剧本/风格/画质/语言/角色组/背景音乐/是否出发布草稿，后台逐条出片 + 自检，表格看进度、字错率和画面分
 - **系统设置**：Codex 模型 / 轻重任务推理强度（low…ultra）/ 快速模式；本机组件与各画面工具是否可用（及原因）；功能开关写入 .env（素材对题检查、质检语音模型/设备、ComfyUI 地址、LaTeX 目录、RSSHub、超时等）；各平台发布规则表单/YAML 编辑；角色组预览（合照、姿势库、音色）
-- **风格与剧本**：查看/编辑/新增 YAML，渲染预览样片，管理案例库
+- **风格与剧本**：查看/编辑/新增 YAML，渲染完整效果样片（全屏图 + 要点卡 + 金句卡，含字幕/转场/质感），管理案例库
 - **MoneyPrinterTurbo 原版**：原界面和全部原功能
 
 ## 命令行
@@ -124,9 +124,9 @@ adar_task.ps1 unregister
 回听模型默认 `small`（CPU，约 460 MB，首次自动下载）。想更准可以在 `.env` 设 `QA_ASR_MODEL=large-v3`、`QA_ASR_DEVICE=cuda`
 （约 3 GB，需要 CUDA 12 的 cuBLAS/cuDNN；加载失败会自动退回 CPU）。
 
-## ai_image（可选，本地 ComfyUI）
-装好 ComfyUI 并放一个 SDXL（8 GB 显存可用）或 Flux 量化模型，启动 ComfyUI（默认 `http://127.0.0.1:8188`）后，
-导演就会在知识卡片/原理/多风格剧本里使用 ai_image 镜头。`.env` 可设 `COMFYUI_URL`、`COMFYUI_CKPT`、`COMFYUI_STEPS`、
+## ai_image（AI 生图）
+默认用 Codex 自带的生图（无需安装，耗 Codex 额度，约 1 分钟一张；`codex features list` 里 image_generation 为 true 即可），实拍素材找不到对题的画面时也会先改用生图。系统设置里可选 自动 / 只用 Codex / 只用 ComfyUI / 关闭（`.env` 的 `AI_IMAGE_BACKEND`）。
+可选本地 ComfyUI：装好并放一个 SDXL（8 GB 显存可用）或 Flux 量化模型，启动后（默认 `http://127.0.0.1:8188`）自动优先使用。`.env` 可设 `COMFYUI_URL`、`COMFYUI_CKPT`、`COMFYUI_STEPS`、
 `COMFYUI_CFG`，或用 `COMFYUI_WORKFLOW` 指向自定义的 API 格式工作流。ComfyUI 没开时不会安排这类镜头。
 
 ## 素材 key（可选）
@@ -157,3 +157,15 @@ stock 工具需要 Pexels / Pixabay / Coverr 的免费 key，填在 `config.toml
 ## 输出
 每个任务落盘到 `storage/ext/<任务id>/`：`storyboard.json`、`timeline.json`、`audio/`、`segments/`、
 `compose/`（可用 `npx hyperframes preview compose` 打开复查）、`final.mp4`、`cover.png`、`report.json`、`publish/`（发布草稿）、`logs/`。
+
+## 上传视频直接做素材
+工作台「上传视频」：除了转写语音（带时间），还会检测镜头切换、抽帧拼成带时间码的缩略图墙，让 Codex 看图写出场景表
+（工作台「🎞️ 原视频画面」可查看）。写分镜时导演会用 source 工具直接剪原视频的片段（`start/end`）或截一帧做推近（`mode: still`）：
+竖屏素材进竖屏成片直接铺满；横屏素材铺满时上下用模糊背景补满，也可放进风格面板配标题；片段比口播短时自动放慢（≥ 0.6 倍）再定格补足。
+原视频声音不保留（成片用新配音）；原视频里烧录的字幕会一起出现。上传大小受 Streamlit 默认 200 MB 限制。
+
+## 风格（12 套）
+除原有 6 套外新增：实拍电影感 cinematic、纪录片 documentary、杂志编辑 editorial、动态大字 kinetic、手账笔记 notebook、赛博霓虹 neon。
+新风格不只是换颜色：每套有自己的版式 CSS、字幕样式（纯字幕 / 实色底条 / 荧光笔 / 逐词弹出…）、转场（白闪 / 甩镜 / 硬边擦除 / 上推 / 柔焦…）
+和覆盖整片的质感层（颗粒、遮幅、暗角、扫描线、画框、角标），风格说明也会引导导演选画面工具（如电影感以实拍/生图为主）。
+「风格与剧本」页可渲染每套风格的完整效果样片；命令行 `python -m extensions.style_reel` 一次渲染全部。字段说明见 `extensions/styles/README.md`。

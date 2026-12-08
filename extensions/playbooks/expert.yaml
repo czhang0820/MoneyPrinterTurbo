@@ -21,7 +21,7 @@ structure:
 visual_mix: {chart: 0.3, code: 0.2, webpage: 0.25, motion: 0.25}
 visual_tools_allowed: [chart, code, webpage, diagram, math, scene3d, machine, motion]
 default_style: minimal_data
-alt_styles: [tech_launch, news_flash]
+alt_styles: [tech_launch, news_flash, editorial, documentary]
 caption_style: karaoke
 bgm_style: minimal
 title_rule: "标题 ≤ 18 字，陈述结论，不用问号和感叹号"

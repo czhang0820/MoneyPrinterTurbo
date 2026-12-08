@@ -5,7 +5,7 @@ name: 知识点分享
 description: 钩子 → 3 个要点 → 记忆口诀，以知识卡片、金句卡为主
 classify_hint: 技巧、方法、清单、冷知识、学习/生活/职场小知识
 needs_research: false
-alt_styles: [science_whiteboard, minimal_data, tech_launch]
+alt_styles: [science_whiteboard, minimal_data, tech_launch, notebook, kinetic, editorial]
 duration: {min: 30, max: 60, target: 45}   # 秒
 speech:
   zh_chars_per_sec: 4.0

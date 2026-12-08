@@ -23,7 +23,8 @@ def _fill(tpl: str, **kw) -> str:
 
 
 def build_prompt(topic: str, playbook: dict, style: dict, lang: str = "zh",
-                 examples: list[dict] | None = None, research: dict | None = None, cast: str | None = None) -> str:
+                 examples: list[dict] | None = None, research: dict | None = None, cast: str | None = None,
+                 source: str | None = None) -> str:
     sp = playbook.get("speech", {})
     pace = playbook.get("pacing", {}).get("shot_seconds", {})
     dur = playbook.get("duration", {})
@@ -33,7 +34,7 @@ def build_prompt(topic: str, playbook: dict, style: dict, lang: str = "zh",
     else:
         speed = f"English about {sp.get('en_words_per_sec', 2.5)} words/sec"
         hook_limit = f"≤ {int(sp.get('en_words_per_sec', 2.5) * playbook.get('pacing', {}).get('hook_max_seconds', 3))} words"
-    tools = usable_tools(playbook, cast)
+    tools = usable_tools(playbook, cast, bool(source))
     ex = ""
     if examples:
         ex = "## 参考示例（同类内容中用户标记“满意”的分镜，学习其节奏和写法，不要照抄内容）\n" + "\n".join(
@@ -49,11 +50,11 @@ def build_prompt(topic: str, playbook: dict, style: dict, lang: str = "zh",
         hook_limit=hook_limit, dur_min=dur.get("min", 30), dur_max=dur.get("max", 60),
         dur_target=dur.get("target", 45), speed_rule=speed, shot_min=pace.get("min", 3),
         shot_max=pace.get("max", 9), tools=", ".join(tools), research_rule=research_rule,
-        genre=playbook["id"], tool_specs=tool_specs(tools), examples=ex, cast_rule=cast_rule(cast, lang),
+        genre=playbook["id"], tool_specs=tool_specs(tools), examples=ex, cast_rule=cast_rule(cast, lang) + ("\n" + source if source else ""),
     )
 
 
-def usable_tools(playbook: dict, cast: str | None = None) -> list[str]:
+def usable_tools(playbook: dict, cast: str | None = None, source: bool = False) -> list[str]:
     """剧本允许的工具 ∩ 已实现的工具；保证至少有 motion。选了角色组时加上 duo（双人画面）。"""
     from extensions.visuals import available_tools
     from extensions.visuals.base import tool_ready
@@ -66,6 +67,8 @@ def usable_tools(playbook: dict, cast: str | None = None) -> list[str]:
             tools.append("duo")
         if rig.has_poses(cast) and "solo" in avail:
             tools.append("solo")
+    if source and "source" in avail:  # 上传了带画面的视频：可以直接用原视频画面
+        tools.insert(0, "source")
     return tools if "motion" in tools else tools + ["motion"]
 
 
@@ -124,6 +127,7 @@ def normalize(sb: dict, allowed_tools: list[str]) -> dict:
     machine_used = False
     math_used = 0
     three_used = 0
+    image_used = 0
     chars = []
     if sb.get("cast"):
         from extensions.characters import rig
@@ -161,6 +165,11 @@ def normalize(sb: dict, allowed_tools: list[str]) -> dict:
             if math_used > 3:
                 d = seg["visual_spec"].get("diagram")
                 seg["visual_tool"] = "diagram" if d and "diagram" in allowed_tools else "motion"
+        # ai_image（生图约 1 分钟、耗额度）：最多 4 个，超出的改文字卡
+        if seg["visual_tool"] == "ai_image":
+            image_used += 1
+            if image_used > 4:
+                seg["visual_tool"] = "motion"
         if seg["visual_tool"] == "motion" and not seg["visual_spec"].get("heading") \
                 and not seg["visual_spec"].get("items"):
             seg["visual_spec"].setdefault("layout", "card")
@@ -170,13 +179,13 @@ def normalize(sb: dict, allowed_tools: list[str]) -> dict:
 
 def generate(topic: str, playbook_id: str, style_id: str | None = None, lang: str = "zh",
              log_dir: Path | None = None, examples: list[dict] | None = None,
-             research: dict | None = None, cast: str | None = None) -> dict:
+             research: dict | None = None, cast: str | None = None, source: str | None = None) -> dict:
     pb = catalog.playbook(playbook_id)
     st = catalog.style(style_id or pb.get("default_style"))
-    prompt = build_prompt(topic, pb, st, lang, examples, research, cast)
+    prompt = build_prompt(topic, pb, st, lang, examples, research, cast, source)
     schema = json.loads((settings.SCHEMA_DIR / "storyboard.schema.json").read_text(encoding="utf-8"))
     sb = codex.run_json(prompt, schema, effort="medium", log_dir=log_dir, tag="storyboard")
     sb["genre"], sb["style"], sb["lang"] = pb["id"], st["id"], lang
     if cast:
         sb["cast"] = cast
-    return normalize(sb, usable_tools(pb, cast))
+    return normalize(sb, usable_tools(pb, cast, bool(source)))

@@ -27,7 +27,7 @@ from extensions import catalog, settings
 CFG_FILE = Path(__file__).with_name("platforms.yaml")
 RATIOS = {"9x16": (1080, 1920), "3x4": (1080, 1440), "16x9": (1920, 1080)}
 # 做封面底图的镜头工具（优先级从高到低）：有人物/实景/立体感的画面更抓眼
-COVER_TOOLS = [["duo", "solo"], ["stock", "ai_image", "scene3d", "machine", "webpage"], ["math", "diagram", "chart", "code"]]
+COVER_TOOLS = [["duo", "solo"], ["source", "stock", "ai_image", "scene3d", "machine", "webpage"], ["math", "diagram", "chart", "code"]]
 LANG_NAME = {"zh": "简体中文", "en": "English"}
 
 

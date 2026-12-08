@@ -1,0 +1,61 @@
+id: kinetic
+name: 动态大字
+description: 黑底黄字、大字逐词弹出、白闪切，节奏极快；适合口播观点、清单、带货、冷知识
+palette:
+  bg: "#0a0a0a"
+  bg2: "#161616"
+  ink: "#ffffff"
+  muted: "#9a9a9a"
+  accent: "#ffe600"
+  accent2: "#ff3b30"
+  card: "#1c1c1c"
+fonts:
+  display: '"SimHei", "Microsoft YaHei", Impact, sans-serif'
+  body: '"Microsoft YaHei", sans-serif'
+  display_weight: 900
+  body_weight: 700
+motion:
+  tempo: punchy
+  enter: scale
+  ease: "back.out(2)"
+  stagger: 0.15
+  ambient: none
+decor: []
+transition:
+  type: flash
+  duration: 0.22
+captions:
+  mode: pop
+  font: '"SimHei", "Microsoft YaHei", Impact, sans-serif'
+  font_size: 84
+  weight: 900
+  color: "#ffffff"
+  active_color: "#0a0a0a"
+  active_bg: "#ffe600"
+  stroke: "rgba(0,0,0,1)"
+  position_pct: 70
+  max_chars: 8
+  css: |
+    .cap-w { -webkit-text-stroke: 3px #000; paint-order: stroke fill; }
+bgm:
+  mood: energetic
+  volume_db: -20
+image_hint: "bold high-contrast photo, dramatic lighting, punchy saturated colors"
+css: |
+  .orb { display: none !important; }
+  #root { background: #0a0a0a !important; }
+  .heading, .quote { letter-spacing: -.02em; line-height: 1.1 !important; text-transform: uppercase; }
+  .heading em, .quote em, .item em { color: #0a0a0a; background: var(--accent); padding: 0 10px; font-style: normal; }
+  .kicker { background: var(--accent2); color: #fff; padding: 6px 20px; font-size: 38px; font-weight: 900; }
+  .kicker::before { display: none; }
+  .item { background: #1c1c1c; border-radius: 0; border-left: 14px solid var(--accent); font-weight: 900; }
+  .num { background: var(--accent); color: #0a0a0a; border-radius: 0; }
+  .stat { color: var(--accent); font-size: 320px; }
+  .cta { background: var(--accent); color: #0a0a0a; border-radius: 0; font-weight: 900; }
+css_image: |
+  .heading { display: inline; background: #ffe600; color: #0a0a0a; text-shadow: none; padding: 0 14px;
+    box-decoration-break: clone; -webkit-box-decoration-break: clone; line-height: 1.35; }
+  .kicker { background: #ff3b30; color: #fff; display: inline-block; padding: 4px 16px; }
+hyperframes_brief: |
+  动态大字口播风：黑底 + 黄色大字，像抖音爆款口播；每镜 2–4 秒，文字卡只放 1 句超大关键词（≤ 8 字），
+  数字用巨号黄色；画面切换用白闪，字幕一个词一个词弹出；实拍 / 生图镜头要高反差、强冲击。开头 1 秒内给出反常识结论。
