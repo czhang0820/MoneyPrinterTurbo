@@ -1,4 +1,4 @@
-"""成片库：所有出过片 / 出过图文的任务（封面、时长、风格、质检、发布草稿），一键在工作台打开；下方是全部任务表。"""
+"""作品库：所有出过片 / 出过图文的任务（封面、时长、风格、质检、发布草稿），一键打开到所处阶段；下方是全部任务表。"""
 from __future__ import annotations
 
 import json
@@ -9,7 +9,11 @@ import streamlit as st
 from extensions import catalog, settings
 from extensions.job import Job, is_running
 
-st.title("🎞️ 成片库")
+from extensions.studio import stages as _stages  # noqa: E402
+from extensions.ui.common import css, open_task  # noqa: E402
+
+css()
+st.title("🎞️ 作品库")
 UI = Path(__file__).resolve().parent
 PBS, STS = catalog.playbooks(), catalog.styles()
 SOURCE = {"radar": "📡 雷达", "batch": "🗂️ 批量"}
@@ -47,8 +51,7 @@ def _jobs(limit: int) -> list[dict]:
 
 
 def _open(tid: str) -> None:
-    st.session_state["task_id"] = tid
-    st.switch_page(str(UI / "workbench.py"))
+    open_task(tid)
 
 
 limit = st.sidebar.number_input("最多读取任务数", 20, 1000, 200, 20)
@@ -145,7 +148,7 @@ for row in range(0, len(shown), cols_n):
 
 st.divider()
 with st.expander(f"全部任务（{len(jobs)}，含未出片 / 失败 / 进行中）"):
-    rows = [{"任务": j["task_id"], "标题": j.get("title") or j.get("topic") or "", "状态": j.get("status", ""),
+    rows = [{"任务": j["task_id"], "标题": j.get("title") or j.get("topic") or "", "阶段": _stages.NAMES[_stages.stage_of(j)], "状态": j.get("status", ""),
              "步骤": j.get("step", ""), "剧本": j.get("genre", ""), "风格": j.get("style", ""),
              "来源": j.get("source", ""), "成片": "✅" if j["_final"] else "", "图文": f"{len(j['_pages'])} 页" if j["_pages"] else "", "错误": (j.get("error") or "")[:60]}
             for j in jobs]
@@ -154,5 +157,5 @@ with st.expander(f"全部任务（{len(jobs)}，含未出片 / 失败 / 进行�
     if ids:
         c1, c2 = st.columns([3, 1])
         pick = c1.selectbox("打开任务", ids, label_visibility="collapsed")
-        if c2.button("在工作台打开", width="stretch"):
+        if c2.button("打开作品", width="stretch"):
             _open(pick)

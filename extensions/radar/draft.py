@@ -30,7 +30,7 @@ def draft_item(item_id: str, genre: str | None = None) -> str:
     cfg = fetch.load_config().get("settings", {}).get("draft", {})
     genre = genre or cfg.get("genre", "news_flash")
     job = Job.create(_input_for(item))
-    job.update(radar_item=item_id, radar_title=item["title"], review="pending", source="radar")
+    job.update(radar_item=item_id, radar_title=item["title"], review="pending", source="radar", stage="create")
     if genre and genre != "auto":
         job.update(genre=genre)
     lang = cfg.get("lang", "zh")
@@ -67,19 +67,19 @@ def auto_draft(max_n: int | None = None) -> list[dict]:
 def approve(task_id: str, quality: str = "standard", background: bool = True):
     """审核通过 → 配音、画面、合成。"""
     job = Job(task_id)
-    job.update(review="approved")
+    job.update(review="approved", stage="produce")
     if job.state.get("radar_item"):
         store.set_status(job.state["radar_item"], "approved")
     steps = ["audio", "visuals", "qa_keyframes", "compose", "qa_final", "publish"]
     if background:
-        return job.start(steps, quality=quality)
-    job.run_steps(steps, quality=quality)
+        return job.start(steps, quality=quality, stage_after="publish")
+    job.run_steps(steps, quality=quality, stage_after="publish")
     sync_status(task_id)
 
 
 def reject(task_id: str, note: str = "") -> None:
     job = Job(task_id)
-    job.update(review="rejected", status="rejected", step="")
+    job.update(review="rejected", status="rejected", step="", stage="archived")
     if job.state.get("radar_item"):
         store.set_status(job.state["radar_item"], "ignored", note=note or "审核未通过")
 

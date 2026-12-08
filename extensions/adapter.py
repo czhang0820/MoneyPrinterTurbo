@@ -13,13 +13,35 @@ from extensions import settings
 MPT_ROOT = settings.ROOT
 
 
+_APP_LOCK = __import__("threading").Lock()
+
+
+def ensure_app_package() -> None:
+    """确保 sys.modules["app"] 是原项目的 app 包（而不是 extensions/ui/app.py 等同名模块）。
+
+    不改 sys.path 的顺序：别的线程可能正在 import，删改列表会让它跳过条目。
+    """
+    import importlib.util
+    import sys
+    with _APP_LOCK:
+        mod = sys.modules.get("app")
+        pkg_dir = MPT_ROOT / "app"
+        if mod is not None and Path(getattr(mod, "__file__", "") or "").parent == pkg_dir:
+            return
+        if mod is not None:  # 误导入了同名模块
+            del sys.modules["app"]
+        spec = importlib.util.spec_from_file_location("app", pkg_dir / "__init__.py",
+                                                      submodule_search_locations=[str(pkg_dir)])
+        pkg = importlib.util.module_from_spec(spec)
+        sys.modules["app"] = pkg
+        spec.loader.exec_module(pkg)
+
+
 def _config():
     import sys
-    mod = sys.modules.get("app")
-    if mod is not None and not hasattr(mod, "__path__"):  # 误导入了同名模块（如 extensions/ui/app.py）
-        del sys.modules["app"]
-    if sys.path[:1] != [str(MPT_ROOT)]:
-        sys.path.insert(0, str(MPT_ROOT))
+    if str(MPT_ROOT) not in sys.path:
+        sys.path.append(str(MPT_ROOT))
+    ensure_app_package()
     from app.config import config  # 延迟导入：首次导入会加载/生成 config.toml
     return config
 

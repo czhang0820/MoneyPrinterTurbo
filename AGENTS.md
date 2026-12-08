@@ -1,6 +1,6 @@
 # AGENTS.md — 智能导演式短视频系统（基于 MoneyPrinterTurbo fork）
 
-> 随阶段更新。当前进度：**阶段 5 完成** + 图文（长文分页 / 图集轮播）。用户文档见 `README-director.md`。
+> 随阶段更新。当前进度：**阶段 5 完成** + 图文（长文分页 / 图集轮播）+ 内容流水线界面（01–06）。用户文档见 `README-director.md`。
 
 ## 1. 目录结构
 ```
@@ -30,7 +30,9 @@ AI_Videos/                         MoneyPrinterTurbo fork（app/ webui/ resource
 │  ├─ characters/                  rig.py（单张合照→头部图层、眨眼、逐字对口型；render_duo / overlay_avatar）casts/<id>/cast.yaml
 │  ├─ visuals/                     base.py（注册+降级链）motion.py stock.py ai_image.py（ComfyUI，可选）webpage.py（Playwright 截图）chart.py code.py diagram.py（SeeCode）machine.py（Anatomy）manim_anim.py + manim_kit.py（Manim，math 工具）scene3d.py（three.js）recorder.py（CDP 录屏、autocrop）
 │  ├─ radar/                       feeds.yaml fetch.py store.py(SQLite) draft.py cli.py
-│  └─ ui/                          app.py（st.navigation 总入口）common.py pages/{workbench,gallery,radar,styles_admin,batch,system}.py
+│  ├─ studio/                      stages.py（流水线阶段、各阶段步骤、发布记录、数据）pool.py（选题池 SQLite）revise.py（按修改意见改稿 + 版本撤销）
+│  └─ ui/                          app.py（st.navigation：内容流水线 / 全局工具）common.py（导航、KPI 卡片、任务选择、CSS）storyboard_panel.py carousel_panel.py
+│                                  pages/{radar=01,pool=02,workbench=03 创作,produce=04,release=05,review=06,gallery,batch,styles_admin,system}.py
 ├─ scripts/                       radar_run.bat radar_task.ps1（计划任务 register/unregister/status/run）
 ├─ renderers/hyperframes/          HyperFrames 0.10.22 + GSAP 3.15 + three 0.187（npm 锁定）、hf.py、three_kit/kit3d.js、templates/{motion_card,master,webpage,panel,chart,code,clip,scene3d,carousel}.html.j2
 ├─ vendor/                        hyperframes（参考）、seecode、anatomy（运行时用；git 忽略）
@@ -55,6 +57,9 @@ AI_Videos/                         MoneyPrinterTurbo fork（app/ webui/ resource
 | `qa.keyframes` | `check(job, indexes)`、`run(job, rounds=1)` → `qa/keyframes.json` |
 | `qa.final` | `run(job)` → `qa/qa.json`、`qa/report.md`，并写 `report.json.qa`；`char_error_rate(ref, hyp)` |
 | `publish` | `make(job, platforms=None, force=False)` → publish/drafts.json、发布草稿.md、covers/、subtitles/；`cover_image(job, out)`、`caption_lines(job)` |
+| `studio.stages` | `stage_of(state)`、`jobs()`、`counts()`、`set_stage`、`produce_steps(state)`、`start_produce(job)`、`start_full_auto(job)`、`mark_published`、`add_metrics`、`latest_metrics` |
+| `studio.pool` | `add/items/get/update/count`、`guess(line)`、`add_radar(item)`、`to_job(tid, output…, auto)`、`batch_task(t)`、`add_benchmark/benchmarks` |
+| `studio.revise` | `storyboard(job, feedback)`、`carousel(job, feedback)`、`versions(job, kind)`、`undo(job, kind)`（步骤 `revise_storyboard` / `revise_carousel`，kw feedback） |
 | `batch` | `parse(text)`、`create(spec)`、`run(bid)`、`start(bid)`、`list_batches()` |
 | `carousel` | `writer.generate(topic, kind, style_id, lang, genre, log_dir, research, source)`；`images.fetch_all(c, style, out_dir, ratio, ctx)`；`render.render(c, style, out_dir, size)`；`publish.make(job)`；`video.make(job)` |
 | `visuals.base.tool_ready(name)` | 工具在本机是否可用（storyboard 只提供可用工具给大模型） |
@@ -80,7 +85,7 @@ start.bat                                                            # 界面 ht
 .\.venv\Scripts\python.exe -m extensions.cli make "主题"               # 自动分类
 .\.venv\Scripts\python.exe -m extensions.cli make "主题" --playbook principle --style tech_launch
 # 页面冒烟（无浏览器）：
-.\.venv\Scripts\python.exe -c "from streamlit.testing.v1 import AppTest as A; [print(p, A.from_file(f'extensions/ui/pages/{p}.py').run().exception) for p in ['workbench','gallery','styles_admin','radar','batch','system']]"
+.\.venv\Scripts\python.exe -c "from streamlit.testing.v1 import AppTest as A; [print(p, A.from_file(f'extensions/ui/pages/{p}.py').run().exception) for p in ['radar','pool','workbench','produce','release','review','gallery','styles_admin','batch','system']]"
 .\.venv\Scripts\python.exe -m extensions.radar.cli fetch      # 雷达抓取
 ```
 
@@ -134,8 +139,10 @@ start.bat                                                            # 界面 ht
   批量 task 支持 `cast`、`publish`、`lang`、`bgm`。AppTest 打印中文需 `PYTHONIOENCODING=utf-8`。
 - 单人出演：cast 值可带成员后缀 `sisbro:girl`（`rig.split` / `rig.cast_options` / `rig.is_solo`）；`rig.load` 只保留这些成员，缓存目录用 `c["base"]`；
   单人时不提供 duo，cast_rule 换成单人讲解规则。
-- 入口 extensions/ui/app.py 会把自身目录移出 sys.path：否则 `from app.config import config` 会误导入入口文件（页面渲染两遍、DuplicateElementKey）。
-  adapter._config 也会清掉误导入的同名模块。AppTest 从 pages/ 运行，测不出这个问题。
+- `import app` 会被 streamlit 插到 sys.path 最前的 extensions/ui/app.py 抢走（页面渲染两遍、DuplicateElementKey）：
+  入口和 adapter._config 用 `adapter.ensure_app_package()` 按文件路径把原项目 app 包注册进 sys.modules。
+  **不要在运行中删除/重排 sys.path**（只许追加）：后台出片线程同时在 import，列表移位会跳过 site-packages，报 No module named 'toml'/'pygments'。
+  （原版页 webui/Main.py 自己会 remove+insert，只在打开原版页时发生。）AppTest 从 pages/ 运行，测不出这些问题。
 - Codex 开关（.env / 系统设置）：CODEX_MODEL、CODEX_EFFORT_LIGHT（代码里 effort="low" 的调用）、CODEX_EFFORT_HEAVY（medium 及以上）、
   CODEX_FAST=1 → `-c service_tier="priority"`。强度调高时 `_timeout` 按 high×1.5 / xhigh×2 / max·ultra×3 放宽超时。
   模型列表读 ~/.codex/models_cache.json（`codex.models()`）。
@@ -158,3 +165,9 @@ start.bat                                                            # 界面 ht
   图库照片走 `adapter.search_photos`（同一组 Pexels/Pixabay key 直接调图片接口），Codex 看候选挑对题的，都不对题改 AI 生图。
 - 雷达 Google 源：fetch.py `google_news`（q/topic/lang/when → news.google.com RSS，按 entry.source 去掉标题后缀）、`google_trends`（geo；热词 + ht_news_item 原文链接）。
   Google 新闻链接是跳转页，draft._SEARCH_LINK 把它当搜索页处理（只给标题+来源，查证智能体自己找原文）。settings.draft.lang 决定草稿视频语言。
+- 内容流水线：job.json `stage` ∈ create/produce/publish/published/archived（旧任务无 stage 时按产物推断，`stages.stage_of`）。
+  `run_steps(..., stage_on={step: stage}, stage_after=stage)`：某步开始时切阶段、全部成功后切阶段（失败不切）。
+  定稿 = `stages.start_produce`（雷达待审核视频走 `draft.approve`），完成后自动 publish；`published` = {平台: {url, at}}，`metrics` = 记录列表。
+  选题池 `storage/ext/_pool/pool.db`（topics / benchmarks）；雷达条目新状态 pooled（已入池）/ used（已创作）。
+  修改意见：原写稿提示词 + 当前稿（visual_spec/spec 转回 *_json）+ 意见 → 完整新稿，旧稿存 versions/ 可撤销。
+  页面间跳转用 `common.go(page, task_id)` / `open_task(tid)`（按阶段）；`st.session_state["task_id"]` 在各页共用；`common.kpis()` 缓存 2 秒。

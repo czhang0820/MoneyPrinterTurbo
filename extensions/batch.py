@@ -60,7 +60,7 @@ def _input(t: dict) -> dict:
         p = Path(t["file"])
         return {"kind": "video" if p.suffix.lower() in (".mp4", ".mov", ".mkv", ".webm", ".m4a", ".mp3") else "file",
                 "path": str(p)}
-    return {"kind": "text", "text": str(t.get("topic", ""))}
+    return {"kind": "text", "text": str(t.get("text") or t.get("topic", ""))}
 
 
 def _steps(t: dict) -> list[str]:
@@ -103,7 +103,11 @@ def _run_item(b: dict, it: dict) -> None:
         job = Job(it["task_id"]) if it.get("task_id") else Job.create(_input(t))
         it["task_id"], it["status"], it["started"] = job.id, "running", time.time()
         _save(b)
-        upd = {"source": "batch", "batch": b["id"]}
+        upd = {"source": "batch", "batch": b["id"], "stage": "create"}
+        if t.get("pool_id"):
+            upd["pool_id"] = t["pool_id"]
+            from extensions.studio import pool
+            pool.update(t["pool_id"], status="used", task_id=job.id)
         if t.get("playbook") and t["playbook"] != "auto":
             upd["genre"] = t["playbook"]
         if t.get("style") and t["style"] != "auto":
@@ -122,7 +126,8 @@ def _run_item(b: dict, it: dict) -> None:
             kind = t.get("carousel_kind") or "article"
             upd.update(carousel_kind=kind, carousel_size="3:4" if kind == "article" else (t.get("carousel_size") or "9:16"))
         job.update(**upd)
-        job.run_steps(_steps(t), quality=t.get("quality", "standard"))
+        job.run_steps(_steps(t), quality=t.get("quality", "standard"), stage_after="publish",
+                      stage_on={"audio": "produce", "carousel": "produce"})
         st = job.state
         if st.get("status") == "error":
             raise RuntimeError(st.get("error"))

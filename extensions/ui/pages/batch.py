@@ -8,7 +8,11 @@ import streamlit as st
 from extensions import adapter, batch, catalog
 from extensions.characters import rig
 
-st.title("🗂️ 批量任务")
+from extensions.ui.common import css  # noqa: E402
+
+css()
+st.title("🗂️ 批量进度")
+st.caption("选题池里勾选多个点「批量全自动」会在这里显示进度；也可以直接粘贴主题列表 / YAML 新建批量。")
 UI = Path(__file__).resolve().parent
 PBS, STS = catalog.playbooks(), catalog.styles()
 
@@ -99,9 +103,9 @@ with tab_list:
                 ids = [it["task_id"] for it in b["items"] if it.get("task_id")]
                 if ids:
                     pick = cc[1].selectbox("打开任务", ids, key=f"pk_{b['id']}")
-                    if cc[2].button("在工作台打开", key=f"op_{b['id']}"):
-                        st.session_state["task_id"] = pick
-                        st.switch_page(str(UI / "workbench.py"))
+                    if cc[2].button("打开作品", key=f"op_{b['id']}"):
+                        from extensions.ui.common import open_task
+                        open_task(pick)
                 for it in b["items"]:
                     if it.get("final") and Path(it["final"]).exists() and it["status"] == "done":
                         st.caption(f"#{it['n']} {it.get('title', '')}：{it['final']}")

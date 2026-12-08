@@ -450,10 +450,12 @@ class Job:
                  "visuals": "渲染画面", "compose": "合成成片",
                  "qa_keyframes": "关键帧自检", "qa_final": "成片质检", "publish": "整理发布草稿",
                  "carousel_write": "写图文稿", "carousel": "图文配图出图", "carousel_publish": "整理图文发布草稿",
-                 "carousel_video": "图文转视频"}
+                 "carousel_video": "图文转视频", "revise_storyboard": "按意见改分镜", "revise_carousel": "按意见改图文稿"}
         try:
+            stage_on = kw.get("stage_on") or {}
             for s in steps:
-                self.update(status="running", step=names.get(s, s), error="", progress=0)
+                extra = {"stage": stage_on[s]} if s in stage_on else {}
+                self.update(status="running", step=names.get(s, s), error="", progress=0, **extra)
                 if s == "ingest":
                     self.run_ingest()
                 elif s == "classify":
@@ -477,6 +479,9 @@ class Job:
                 elif s == "qa_final":
                     from extensions.qa import final as qa_final
                     qa_final.run(self)
+                elif s in ("revise_storyboard", "revise_carousel"):
+                    from extensions.studio import revise
+                    (revise.storyboard if s == "revise_storyboard" else revise.carousel)(self, kw.get("feedback", ""))
                 elif s == "carousel_write":
                     self.run_carousel_write()
                 elif s == "carousel":
@@ -500,7 +505,10 @@ class Job:
                     except Exception as e:  # noqa: BLE001
                         logger.warning(f"[job {self.id}] 发布草稿失败：{e}")
                         self.update(publish_error=f"{type(e).__name__}: {e}"[:300])
-            self.update(status="done", step="", progress=1)
+            done = dict(status="done", step="", progress=1)
+            if kw.get("stage_after"):  # 内容流水线：成功后自动进入下一阶段
+                done["stage"] = kw["stage_after"]
+            self.update(**done)
         except Exception as e:
             logger.error(f"[job {self.id}] {e}\n{traceback.format_exc()}")
             self.update(status="error", error=f"{type(e).__name__}: {e}")

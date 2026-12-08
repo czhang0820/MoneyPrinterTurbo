@@ -1,4 +1,4 @@
-"""工作台的「图文」部分：图文稿编辑 → 配图出图 → 预览/下载 → 发布草稿 → 转视频。"""
+"""「图文」部分：editor（03 创作：写稿/改稿）→ pages_view（04 制作：配图出图、转视频）→ drafts_view（05 发布：文案）。"""
 from __future__ import annotations
 
 import json
@@ -63,7 +63,7 @@ def _img_editor(img: dict, key: str, allowed: list[str]) -> dict:
     return new
 
 
-def _edit(job, c: dict, running: bool) -> None:
+def _edit(job, c: dict, running: bool, render_btn: bool = False) -> None:
     ver = int((job.dir / "carousel.json").stat().st_mtime)
     allowed = writer.image_sources((job.dir / "input" / "source.json").exists())
     with st.form(f"cform_{ver}"):
@@ -133,8 +133,8 @@ def _edit(job, c: dict, running: bool) -> None:
         c["hashtags"] = [x.strip().lstrip("#") for x in st.text_input("话题（空格分隔）", " ".join(c.get("hashtags") or [])).split()
                          if x.strip()]
         b1, b2 = st.columns(2)
-        save = b1.form_submit_button("保存修改", disabled=running)
-        go = b2.form_submit_button("保存并出图", type="primary", disabled=running)
+        save = b1.form_submit_button("💾 保存修改", disabled=running)
+        go = b2.form_submit_button("保存并出图", type="primary", disabled=running) if render_btn else False
         if save or go:
             c["words"] = writer.count_words(writer.text_of(c), c.get("lang", "zh"))
             c["read_min"] = writer.read_minutes(c["words"], c.get("lang", "zh"))
@@ -144,10 +144,10 @@ def _edit(job, c: dict, running: bool) -> None:
             st.rerun()
 
 
-def show(job, running: bool) -> None:
-    state = job.state
+def editor(job, running: bool) -> None:
+    """03 创作：写图文稿 / 编辑。"""
     kind, size = job.carousel_opts()
-    st.subheader("🖼️ 图文")
+    st.subheader("🖼️ 图文稿")
     c = job.carousel
     if not c:
         st.caption(f"体裁：{KINDS[kind]} · {size}")
@@ -156,66 +156,95 @@ def show(job, running: bool) -> None:
             st.rerun()
         return
     if c.get("kind") != kind:
-        st.warning(f"当前稿子是「{KINDS.get(c.get('kind'), '')}」，设置里选的是「{KINDS[kind]}」：点“按新体裁重写”生效。")
-    b1, b2, b3, _ = st.columns([1, 1, 1, 2])
-    if b1.button("重写图文稿", disabled=running, key="c_rewrite", help="让 Codex 重新写一份（会覆盖当前修改）"):
+        st.warning(f"当前稿子是「{KINDS.get(c.get('kind'), '')}」，设置里选的是「{KINDS[kind]}」：点“重写图文稿”生效。")
+    b1, _ = st.columns([1, 4])
+    if b1.button("🔁 重写图文稿", disabled=running, key="c_rewrite", help="让 Codex 重新写一份（会覆盖当前修改）"):
         job.start(["carousel_write"])
-        st.rerun()
-    if b2.button("出图", type="primary", disabled=running, key="c_render", help="配图有缓存，只改文字时很快"):
-        job.start(["carousel", "carousel_publish"])
-        st.rerun()
-    info = state.get("carousel") or {}
-    if info.get("files") and b3.button("转成视频", disabled=running, key="c_video",
-                                       help="每页做成推拉镜头 + 左滑转场 + 背景音乐（不配音）"):
-        job.start(["carousel_video"])
         st.rerun()
     st.caption(f"{KINDS.get(c.get('kind'), '')} · 全文约 {c.get('words', 0)} 字 · 阅读约 {c.get('read_min', 1)} 分钟 · "
                f"配图 {len(cimages.all_images(c))} 张")
-    with st.expander("✏️ 编辑图文稿", expanded=not info.get("files")):
-        _edit(job, c, running)
+    _edit(job, c, running)
+
+
+def pages_view(job, running: bool) -> None:
+    """04 制作：出图、预览、下载、转视频。"""
+    state = job.state
+    c = job.carousel
+    st.subheader("🖼️ 图文")
+    if not c:
+        st.warning("还没有图文稿：回 03 创作写稿。")
+        return
+    info = state.get("carousel") or {}
+    b1, b2, _ = st.columns([1, 1, 3])
+    if b1.button("出图" if not info.get("files") else "重新出图", type="primary", disabled=running, key="c_render",
+                 help="配图有缓存，只改文字时很快"):
+        job.start(["carousel", "carousel_publish"])
+        st.rerun()
+    if info.get("files") and b2.button("转成视频", disabled=running, key="c_video",
+                                       help="每页做成推拉镜头 + 左滑转场 + 背景音乐（不配音）"):
+        job.start(["carousel_video"])
+        st.rerun()
+    with st.expander("✏️ 小改图文稿（大改请退回创作）"):
+        _edit(job, c, running, render_btn=True)
     files = [f for f in info.get("files") or [] if Path(f).exists()]
     if files:
         st.markdown(f"**成图**（{len(files)} 页 · {info.get('size')} · 风格 {info.get('style')} · {info.get('at', '')}）"
                     + (f" · ⚠️ {info['images_failed']} 张配图失败（页面已去掉这些图）" if info.get("images_failed") else ""))
-        cols = st.columns(4)
+        cols = st.columns(5)
         for i, f in enumerate(files):
-            cols[i % 4].image(f, caption=f"{i + 1}/{len(files)}", width="stretch")
-        d1, d2, d3 = st.columns(3)
-        z = info.get("zip")
-        if z and Path(z).exists():
-            d1.download_button("下载全部图片（zip）", lambda: Path(z).read_bytes(), file_name=Path(z).name,
-                               mime="application/zip", key="c_zip")
-        d2.caption(f"文件夹：`{job.dir / 'carousel' / 'pages'}`")
-        v = info.get("video")
-        if v and Path(v).exists():
-            st.markdown(f"**图文视频**（{info.get('video_duration', 0):.0f} 秒）")
-            vc1, vc2 = st.columns([1, 2])
-            vc1.video(v)
-            vc2.download_button("下载图文视频", lambda: Path(v).read_bytes(), file_name=f"{job.id}_图文.mp4",
-                                mime="video/mp4", key="c_vdl")
-    # 发布草稿
+            cols[i % 5].image(f, caption=f"{i + 1}/{len(files)}", width="stretch")
+        _downloads(job, info)
+
+
+def _downloads(job, info: dict) -> None:
+    d1, d2 = st.columns([1, 2])
+    z = info.get("zip")
+    if z and Path(z).exists():
+        d1.download_button("下载全部图片（zip）", lambda: Path(z).read_bytes(), file_name=Path(z).name,
+                           mime="application/zip", key=f"c_zip_{job.id}")
+    d2.caption(f"文件夹：`{job.dir / 'carousel' / 'pages'}`")
+    v = info.get("video")
+    if v and Path(v).exists():
+        st.markdown(f"**图文视频**（{info.get('video_duration', 0):.0f} 秒）")
+        vc1, vc2 = st.columns([1, 2])
+        vc1.video(v)
+        vc2.download_button("下载图文视频", lambda: Path(v).read_bytes(), file_name=f"{job.id}_图文.mp4",
+                            mime="video/mp4", key=f"c_vdl_{job.id}")
+
+
+def drafts_view(job, running: bool) -> None:
+    """05 发布：图文文案 + 图片下载。"""
+    state = job.state
+    info = state.get("carousel") or {}
+    files = [f for f in info.get("files") or [] if Path(f).exists()]
+    if not files:
+        st.caption("还没有出图。")
+        return
+    st.markdown("**图文发布草稿**（小红书 / 抖音图文；封面就是第 1 张）")
+    cols = st.columns(8)
+    for i, f in enumerate(files[:8]):
+        cols[i].image(f, width="stretch")
+    _downloads(job, info)
     pub_f = job.dir / "carousel" / "drafts.json"
     pub = json.loads(pub_f.read_text(encoding="utf-8")) if pub_f.exists() else None
-    if files:
-        st.markdown("**图文发布草稿**（小红书 / 抖音图文；封面就是第 1 张）")
-        if st.button("重写发布文案" if pub else "生成发布文案", disabled=running, key="c_pub"):
-            from extensions.carousel import publish as cpub
-            with st.spinner("写文案中…"):
-                try:
-                    cpub.make(job, force=bool(pub))
-                except Exception as e:  # noqa: BLE001
-                    st.error(str(e))
-            st.rerun()
-        if state.get("carousel_publish_error"):
-            st.warning("上次整理图文草稿失败：" + state["carousel_publish_error"])
-        if pub and pub.get("platforms"):
-            tabs = st.tabs([d["name"] for d in pub["platforms"]])
-            for tab, d in zip(tabs, pub["platforms"]):
-                with tab:
-                    if d.get("title"):
-                        st.markdown(f"**标题**（{len(d['title'])} 字）")
-                        st.code(d["title"], language=None)
-                    st.markdown(f"**正文**（{len(d['description'])} 字）")
-                    st.code(d["description"] + "\n\n" + " ".join(f"#{t}" for t in d["tags"]), language=None)
-                    for n in d.get("notes") or []:
-                        st.warning(n)
+    if st.button("重写发布文案" if pub else "生成发布文案", disabled=running, key="c_pub"):
+        from extensions.carousel import publish as cpub
+        with st.spinner("写文案中…"):
+            try:
+                cpub.make(job, force=bool(pub))
+            except Exception as e:  # noqa: BLE001
+                st.error(str(e))
+        st.rerun()
+    if state.get("carousel_publish_error"):
+        st.warning("上次整理图文草稿失败：" + state["carousel_publish_error"])
+    if pub and pub.get("platforms"):
+        tabs = st.tabs([d["name"] for d in pub["platforms"]])
+        for tab, d in zip(tabs, pub["platforms"]):
+            with tab:
+                if d.get("title"):
+                    st.markdown(f"**标题**（{len(d['title'])} 字）")
+                    st.code(d["title"], language=None)
+                st.markdown(f"**正文**（{len(d['description'])} 字）")
+                st.code(d["description"] + "\n\n" + " ".join(f"#{t}" for t in d["tags"]), language=None)
+                for n in d.get("notes") or []:
+                    st.warning(n)

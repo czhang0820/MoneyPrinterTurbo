@@ -1,4 +1,4 @@
-"""热点雷达：热点列表 → 生成草稿 → 待审核（通过后才出片）→ 订阅源编辑 → 定时任务。"""
+"""01 选题发现（热点雷达）：热点列表 → 收藏到选题池 / 直接创作 / 写草稿待审核 → 订阅源编辑 → 定时任务。"""
 from __future__ import annotations
 
 import subprocess
@@ -12,17 +12,17 @@ import yaml
 from extensions import catalog, settings
 from extensions.job import Job, is_running
 from extensions.radar import draft, fetch, store
+from extensions.studio import pool
+from extensions.ui.common import go, header, open_task
 
-st.title("📡 热点雷达")
-UI = Path(__file__).resolve().parent
-STATUS_CN = {"new": "新", "drafting": "写稿中", "review": "待审核", "approved": "已通过", "produced": "已出片",
-             "ignored": "已忽略", "failed": "失败"}
+header("radar", "Google 新闻 / 趋势和各大热榜自动抓取；好选题收进选题池，或直接开始创作")
+STATUS_CN = {"new": "新", "pooled": "已入池", "used": "已创作", "drafting": "写稿中", "review": "待审核",
+             "approved": "已通过", "produced": "已出片", "ignored": "已忽略", "failed": "失败"}
 _BG: dict[str, threading.Thread] = st.session_state.setdefault("_radar_bg", {})
 
 
 def open_in_workbench(tid: str):
-    st.session_state["task_id"] = tid
-    st.switch_page(str(UI / "workbench.py"))
+    open_task(tid)
 
 
 def bg(name: str, fn, *a):
@@ -79,7 +79,16 @@ with tab_hot:
                 a.caption(r["summary"][:160])
             bb = b.columns(2)
             if r["status"] in ("new", "failed", "ignored"):
-                if bb[0].button("写草稿", key=f"d_{r['id']}", help="读取→分类→联网查证→分镜，约 3–8 分钟"):
+                if bb[0].button("⭐ 入选题池", key=f"p_{r['id']}", type="primary"):
+                    pool.add_radar(r)
+                    store.set_status(r["id"], "pooled")
+                    st.toast("已收进选题池")
+                    st.rerun()
+                if bb[1].button("✍️ 直接创作", key=f"c_{r['id']}", help="开一张作品卡，进入 03 创作"):
+                    nj = pool.to_job(pool.add_radar(r))
+                    go("create", nj.id)
+                bb = b.columns(2)
+                if bb[0].button("写草稿", key=f"d_{r['id']}", help="后台自动：读取→分类→联网查证→分镜，约 3–8 分钟；写完在「待审核」里看"):
                     store.set_status(r["id"], "drafting")
                     bg(f"草稿:{r['title'][:12]}", draft.draft_item, r["id"], genre)
                     st.rerun()
@@ -96,7 +105,7 @@ with tab_hot:
 with tab_review:
     pend = draft.pending_reviews()
     others = [j for j in Job.list(200) if j.get("source") == "radar" and j.get("review") == "approved"]
-    st.caption("草稿只到分镜为止；审核通过后才会配音、渲染画面并合成。也可以先在工作台改分镜再通过。")
+    st.caption("草稿只到分镜为止；审核通过后才会配音、渲染画面并合成。也可以先在 03 创作里改分镜再定稿。")
     if not pend:
         st.info("暂无待审核草稿。")
     for j in pend:
@@ -123,9 +132,9 @@ with tab_review:
             q = c[3].selectbox("画质", ["standard", "draft", "high"], key=f"q_{j['task_id']}")
             if c[0].button("✅ 通过并出片", key=f"ap_{j['task_id']}", type="primary"):
                 draft.approve(j["task_id"], quality=q)
-                st.toast("已开始出片，可在工作台查看进度")
+                st.toast("已开始出片，可在 04 制作查看进度")
                 st.rerun()
-            if c[1].button("✏️ 去工作台修改", key=f"ed_{j['task_id']}"):
+            if c[1].button("✏️ 去 03 创作修改", key=f"ed_{j['task_id']}"):
                 open_in_workbench(j["task_id"])
             if c[2].button("❌ 不通过", key=f"rj_{j['task_id']}"):
                 draft.reject(j["task_id"])
