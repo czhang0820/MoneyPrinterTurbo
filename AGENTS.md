@@ -29,7 +29,7 @@ AI_Videos/                         MoneyPrinterTurbo fork（app/ webui/ resource
 │  ├─ characters/                  rig.py（单张合照→头部图层、眨眼、逐字对口型；render_duo / overlay_avatar）casts/<id>/cast.yaml
 │  ├─ visuals/                     base.py（注册+降级链）motion.py stock.py ai_image.py（ComfyUI，可选）webpage.py（Playwright 截图）chart.py code.py diagram.py（SeeCode）machine.py（Anatomy）manim_anim.py + manim_kit.py（Manim，math 工具）scene3d.py（three.js）recorder.py（CDP 录屏、autocrop）
 │  ├─ radar/                       feeds.yaml fetch.py store.py(SQLite) draft.py cli.py
-│  └─ ui/                          app.py（st.navigation 总入口）common.py pages/{workbench,styles_admin,radar,batch}.py
+│  └─ ui/                          app.py（st.navigation 总入口）common.py pages/{workbench,gallery,radar,styles_admin,batch,system}.py
 ├─ scripts/                       radar_run.bat radar_task.ps1（计划任务 register/unregister/status/run）
 ├─ renderers/hyperframes/          HyperFrames 0.10.22 + GSAP 3.15 + three 0.187（npm 锁定）、hf.py、three_kit/kit3d.js、templates/{motion_card,master,webpage,panel,chart,code,clip,scene3d}.html.j2
 ├─ vendor/                        hyperframes（参考）、seecode、anatomy（运行时用；git 忽略）
@@ -78,7 +78,7 @@ start.bat                                                            # 界面 ht
 .\.venv\Scripts\python.exe -m extensions.cli make "主题"               # 自动分类
 .\.venv\Scripts\python.exe -m extensions.cli make "主题" --playbook principle --style tech_launch
 # 页面冒烟（无浏览器）：
-.\.venv\Scripts\python.exe -c "from streamlit.testing.v1 import AppTest as A; [print(p, A.from_file(f'extensions/ui/pages/{p}.py').run().exception) for p in ['workbench','styles_admin','radar','batch']]"
+.\.venv\Scripts\python.exe -c "from streamlit.testing.v1 import AppTest as A; [print(p, A.from_file(f'extensions/ui/pages/{p}.py').run().exception) for p in ['workbench','gallery','styles_admin','radar','batch','system']]"
 .\.venv\Scripts\python.exe -m extensions.radar.cli fetch      # 雷达抓取
 ```
 
@@ -126,3 +126,14 @@ start.bat                                                            # 界面 ht
   封面：pick_frame 按 COVER_TOOLS 优先级选镜头抽帧 → 裁掉面板标题区（panel_layout）→ `_salient_box` 按深色/高饱和像素裁到内容（注意 int32，int16 会溢出）→
   cover.html.j2（Playwright 截图，字号自适应 + text-wrap: balance，中文里的数字/英文串 nowrap，弯引号转直引号）。
   publish 步骤失败只写 job.json.publish_error，不影响成片；pipeline / batch / 雷达审核 / 工作台出片都在最后自动跑。
+- 界面：成片库 gallery.py（扫 Job.list，封面优先 publish/covers/*_9x16.png）；系统设置 system.py（`settings.set_env` 写 .env 并改 os.environ，
+  路径类 lru_cache 设置需重启；platforms.yaml 表单保存会保留文件头注释但 guide 变成普通字符串，YAML 原文模式原样保存）。
+  工作台：job.json `voice` / `rate` / `bgm`（"none" = 不要背景音乐）、出片 `quality`；画面工具下拉用 `common.tool_status()`（缓存 60 秒）。
+  批量 task 支持 `cast`、`publish`、`lang`、`bgm`。AppTest 打印中文需 `PYTHONIOENCODING=utf-8`。
+- 单人出演：cast 值可带成员后缀 `sisbro:girl`（`rig.split` / `rig.cast_options` / `rig.is_solo`）；`rig.load` 只保留这些成员，缓存目录用 `c["base"]`；
+  单人时不提供 duo，cast_rule 换成单人讲解规则。
+- 入口 extensions/ui/app.py 会把自身目录移出 sys.path：否则 `from app.config import config` 会误导入入口文件（页面渲染两遍、DuplicateElementKey）。
+  adapter._config 也会清掉误导入的同名模块。AppTest 从 pages/ 运行，测不出这个问题。
+- Codex 开关（.env / 系统设置）：CODEX_MODEL、CODEX_EFFORT_LIGHT（代码里 effort="low" 的调用）、CODEX_EFFORT_HEAVY（medium 及以上）、
+  CODEX_FAST=1 → `-c service_tier="priority"`。强度调高时 `_timeout` 按 high×1.5 / xhigh×2 / max·ultra×3 放宽超时。
+  模型列表读 ~/.codex/models_cache.json（`codex.models()`）。

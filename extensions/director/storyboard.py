@@ -61,8 +61,9 @@ def usable_tools(playbook: dict, cast: str | None = None) -> list[str]:
     tools = [t for t in (playbook.get("visual_tools_allowed") or ["motion"]) if t in avail and tool_ready(t)[0]
              and t not in ("duo", "solo")]
     if cast and "duo" in avail:
-        tools.append("duo")
         from extensions.characters import rig
+        if not rig.is_solo(cast):  # 单人出演没有双人画面
+            tools.append("duo")
         if rig.has_poses(cast) and "solo" in avail:
             tools.append("solo")
     return tools if "motion" in tools else tools + ["motion"]
@@ -85,7 +86,20 @@ def cast_rule(cast: str | None, lang: str = "zh") -> str:
     if not cast:
         return "12. 每个镜头的 speaker 填空字符串。"
     from extensions.characters import rig
-    ids = "、".join(f'"{k}"' for k in rig.load(cast)["characters"])
+    c = rig.load(cast)
+    ids = "、".join(f'"{k}"' for k in c["characters"])
+    if rig.is_solo(cast):
+        k, v = next(iter(c["characters"].items()))
+        poses = ("   - 可用姿势（solo 的 pose）：" + "；".join(f"{a}={b}" for a, b in rig.pose_names(cast, k).items())
+                 + "。姿势要配合台词：讲解时指向内容，惊叹用 surprised，平时 idle。\n") if rig.has_poses(cast) else ""
+        return (f"12. 本条视频由「{v.get('name', k)}」一个人出镜讲解：\n{rig.prompt_brief(cast)}\n"
+                f'   - 每个镜头的 speaker 都填 "{k}"；narration 就是 TA 对观众说的话，用第一人称、符合人设，'
+                "像面对面给观众讲（可以自问自答、用“你”称呼观众），不要出现其他角色。"
+                "台词里不要提“画面/镜头/图/这张图”之类的制作用语，直接讲内容（可以说“你看”“想象一下”）。\n"
+                + poses +
+                ("   - 钩子镜头和结尾镜头用 solo（角色全身出镜）；" if rig.has_poses(cast) else "   - ")
+                + "中间讲解镜头用其他工具展示内容，角色头像会自动出现在画面右下角，visual_spec 的内容不要放在右下角。\n"
+                "   - solo 镜头最多占全部镜头的 1/3。")
     return (f"12. 本条视频由角色组出演，用他们的对话来讲：\n{rig.prompt_brief(cast)}\n"
             f"   - 每个镜头的 speaker 必须是 {ids} 之一，一个镜头只有一个人说话；narration 就是这个角色说的话，"
             "用第一人称、符合人设，可以互相称呼（如“姐姐”“弟弟”），有问有答、有惊讶有恍然大悟。"

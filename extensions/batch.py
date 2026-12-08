@@ -1,7 +1,7 @@
 """批量任务：一个 YAML（或一行一个主题）→ 逐条建任务 → 出片 + 自检 → 汇总。
 
 tasks.yaml：
-  defaults: {playbook: auto, style: auto, lang: auto, quality: standard, qa: true, landscape: false, bgm: random}
+  defaults: {playbook: auto, style: auto, lang: auto, quality: standard, qa: true, landscape: false, bgm: random, cast: "", publish: true}
   tasks:
     - 为什么飞机能飞起来？                    # 一句话
     - {topic: 高压锅为什么快, playbook: principle, style: tech_launch}
@@ -104,6 +104,8 @@ def _run_item(b: dict, it: dict) -> None:
             upd["lang"] = t["lang"]
         if t.get("landscape"):
             upd["size"] = [1920, 1080]
+        if t.get("cast"):
+            upd["cast"] = t["cast"]
         if t.get("bgm") and t["bgm"] != "random":
             upd["bgm"] = t["bgm"]
         job.update(**upd)

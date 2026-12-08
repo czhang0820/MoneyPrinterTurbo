@@ -25,7 +25,7 @@ def main(argv=None):
     mk.add_argument("--landscape", action="store_true", help="横屏 1920x1080")
     mk.add_argument("--quality", default="standard", choices=["draft", "standard", "high"])
     mk.add_argument("--no-qa", action="store_true", help="跳过关键帧自检和成片质检")
-    mk.add_argument("--cast", default=None, help="角色组 id（如 sisbro：姐弟对话出演）")
+    mk.add_argument("--cast", default=None, help="角色组 id（sisbro = 姐弟对话；sisbro:girl / sisbro:boy = 只有姐姐/弟弟出镜讲解）")
     mk.add_argument("--no-publish", action="store_true", help="不整理各平台发布草稿")
     sub.add_parser("check", help="检查 ffmpeg / codex / hyperframes / 素材 key")
     a = ap.parse_args(argv)
@@ -38,7 +38,7 @@ def main(argv=None):
                "seecode": str(settings.seecode_script() or ""), "anatomy": str(settings.anatomy_dir() or ""),
                "latex": str(settings.latex_dir() or "未启用（math 公式用 matplotlib 排版）"),
                "tools": {t: (tool_ready(t)[0] or tool_ready(t)[1]) for t in available_tools()},
-               "casts": [c["id"] for c in __import__("extensions.characters.rig", fromlist=["x"]).list_casts()]}
+               "casts": list(__import__("extensions.characters.rig", fromlist=["x"]).cast_options())}
         print(json.dumps(out, ensure_ascii=False, indent=2))
         return
     from extensions import pipeline

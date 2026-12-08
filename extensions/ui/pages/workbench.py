@@ -7,10 +7,10 @@ from pathlib import Path
 
 import streamlit as st
 
-from extensions import catalog, library, settings
+from extensions import adapter, catalog, library, settings
 from extensions.director.storyboard import usable_tools
 from extensions.job import Job
-from extensions.ui.common import busy, job_label, status_panel
+from extensions.ui.common import VOICE_NAMES, VOICES, busy, job_label, status_panel, tool_status
 from extensions.visuals import available_tools
 
 st.title("🎬 智能工作台")
@@ -126,23 +126,63 @@ with st.form("meta"):
     lang = c3.selectbox("语言", ["zh", "en"], index=0 if state.get("lang", "zh") == "zh" else 1)
     topic = st.text_input("选题（给编剧的一句话）", value=state.get("topic") or (state.get("content") or {}).get("text", "")[:200])
     from extensions.characters import rig as chr_rig
-    casts = {c["id"]: c for c in chr_rig.list_casts()}
-    cast_ids = [""] + list(casts)
+    casts = {"": "不用角色（旁白）", **chr_rig.cast_options()}
+    cast_ids = list(casts)
     cur_cast = state.get("cast") or ""
-    cast = st.selectbox("角色出演（选了就用角色对话来讲，各自配音、对口型）", cast_ids,
-                        index=cast_ids.index(cur_cast) if cur_cast in cast_ids else 0,
-                        format_func=lambda c: "不用角色（旁白）" if not c else
-                        f"{casts[c]['name']}（{'、'.join(casts[c]['characters'].values())}）")
+    cast = st.selectbox("角色出演（双人 = 对话来讲；单人 = 一个角色出镜讲解；各自配音、对口型）", cast_ids,
+                        index=cast_ids.index(cur_cast) if cur_cast in cast_ids else 0, format_func=casts.get)
     if PBS.get(genre, {}).get("needs_research"):
-        st.info("该剧本要求联网查证；查证模块在阶段 3 接入，当前分镜会遵守“不确定不写”。")
+        st.caption("🔎 该剧本会在写分镜前自动联网查证，只用带出处的事实；查证结果在下方可查看。")
+    with st.expander("🎙️ 配音与背景音乐", expanded=bool(state.get("voice") or state.get("rate") or state.get("bgm"))):
+        v1, v2, v3 = st.columns([2, 1, 2])
+        vopts = [""] + VOICES.get(lang, VOICES["zh"])
+        cur_v = state.get("voice") or ""
+        voice = v1.selectbox("音色", vopts if cur_v in vopts else vopts + [cur_v], format_func=lambda v: v and VOICE_NAMES.get(v, v) or "剧本默认",
+                             index=(vopts if cur_v in vopts else vopts + [cur_v]).index(cur_v),
+                             help="选了角色出演时，角色台词用角色自己的音色")
+        pb_rate = PBS.get(genre, {}).get("speech", {}).get("rate", "+0%")
+        rate_v = v2.slider("语速 %", -30, 40, int(str(state.get("rate") or pb_rate).replace("%", "") or 0), 5,
+                           help=f"剧本默认 {pb_rate}")
+        bgms = [""] + ["none"] + [str(p) for p in adapter.bgm_files()]
+        cur_b = state.get("bgm") or ""
+        bgm = v3.selectbox("背景音乐", bgms, index=bgms.index(cur_b) if cur_b in bgms else 0,
+                           format_func=lambda b: "随机" if not b else ("不要背景音乐" if b == "none" else Path(b).name))
     c1, c2 = st.columns(2)
     save_meta = c1.form_submit_button("保存设置", disabled=running)
     gen_sb = c2.form_submit_button("生成分镜", type="primary", disabled=running)
     if save_meta or gen_sb:
-        job.update(genre=genre, style=style, lang=lang, topic=topic, cast=cast)
+        rate = f"{rate_v:+d}%"
+        job.update(genre=genre, style=style, lang=lang, topic=topic, cast=cast, voice=voice or None,
+                   rate=None if rate == pb_rate else rate, bgm=bgm or None)
         if gen_sb:
             job.start(["storyboard"])
         st.rerun()
+
+res_f = job.dir / "research.json"
+if res_f.exists() or job.needs_research():
+    res = json.loads(res_f.read_text(encoding="utf-8")) if res_f.exists() else None
+    with st.expander(f"🔎 联网查证结果（{len(res['facts'])} 条事实 · {len(res['sources'])} 个来源）" if res
+                     else "🔎 联网查证结果（尚未查证）", expanded=False):
+        if res:
+            st.caption(f"查证日期 {res.get('checked_at', '')} · 分镜只会使用这些带出处的事实")
+            if res.get("summary"):
+                st.markdown(res["summary"])
+            for f in res["facts"]:
+                refs = "、".join(f"[{k + 1}]" for k in f.get("source_ids", []))
+                conf = {"high": "🟢", "medium": "🟡", "low": "🟠"}.get(f.get("confidence"), "")
+                st.markdown(f"- {conf} {f['claim']} {refs}")
+            st.markdown("**来源**")
+            for k, src in enumerate(res["sources"]):
+                st.markdown(f"[{k + 1}] [{src.get('title') or src['url']}]({src['url']}) "
+                            f"{src.get('publisher', '')} {str(src.get('published', ''))[:10]}")
+            if res.get("unknowns"):
+                st.markdown("**未能确认 / 已剔除**")
+                for u in res["unknowns"]:
+                    st.caption(f"- {u}")
+        if st.button("重新查证" if res else "立即查证", disabled=running, key="redo_research",
+                     help="重新联网查证后，需要再点「重写分镜」才会用上新结果"):
+            job.start(["research"])
+            st.rerun()
 
 sb = job.storyboard
 if not sb:
@@ -156,6 +196,13 @@ c1, c2 = st.columns([3, 1])
 sb_title = c1.text_input("标题", sb.get("title", ""), key=f"title_{ver}")
 sb_cover = c2.text_input("封面字", sb.get("cover_text", ""), key=f"cover_{ver}")
 tools_all = sorted((set(available_tools()) - {"duo"}) | set(usable_tools(PBS.get(sb.get("genre"), {}), state.get("cast"))))
+TOOL_OK = tool_status()
+
+
+def tool_label(t: str) -> str:
+    ok, why = TOOL_OK.get(t, (True, ""))
+    return t if ok else f"{t}（本机不可用，会降级）"
+
 cast_chars = {}
 if state.get("cast"):
     from extensions.characters import rig as chr_rig
@@ -191,7 +238,7 @@ for i, seg in enumerate(sb["segments"]):
             nar = st.text_area("口播", seg["narration"], key=f"nar_{seg['id']}_{ver}", height=80)
             c1, c2 = st.columns([2, 1])
             ost = c1.text_input("画面大字", seg.get("on_screen_text", ""), key=f"ost_{seg['id']}_{ver}")
-            tool = c2.selectbox("画面工具", tools_all, key=f"tool_{seg['id']}_{ver}",
+            tool = c2.selectbox("画面工具", tools_all, key=f"tool_{seg['id']}_{ver}", format_func=tool_label,
                                 index=tools_all.index(seg["visual_tool"]) if seg.get("visual_tool") in tools_all else 0)
             with st.expander("visual_spec（JSON）"):
                 spec_txt = st.text_area("spec", json.dumps(seg.get("visual_spec", {}), ensure_ascii=False, indent=1),
@@ -199,7 +246,8 @@ for i, seg in enumerate(sb["segments"]):
             if vis.get("errors"):
                 st.caption("⚠️ " + "；".join(vis["errors"]))
             b1, b2, b3, _ = st.columns([1, 1, 1, 3])
-            if b1.button("单镜重做", key=f"redo_{seg['id']}_{ver}", disabled=running):
+            if b1.button("单镜重做", key=f"redo_{seg['id']}_{ver}", disabled=running,
+                         help="只重新配音 + 重渲这一镜画面；成片要再点下方「出片」才会更新（其他镜头走缓存，很快）"):
                 actions = {"redo": i}
             if b2.button("删除", key=f"del_{seg['id']}_{ver}", disabled=running or len(sb["segments"]) <= 3):
                 actions = {"delete": i}
@@ -221,7 +269,13 @@ def collect() -> dict:
 
 
 st.divider()
-qa_on = st.toggle("出片时自检（关键帧看图自动修 + 成片回听/抽帧质检，约多 1–3 分钟）", value=state.get("qa", True), key="qa_on")
+o1, o2 = st.columns([3, 1])
+qa_on = o1.toggle("出片时自检（关键帧看图自动修 + 成片回听/抽帧质检，约多 1–3 分钟）", value=state.get("qa", True), key="qa_on")
+QUALITY = {"draft": "草稿（快）", "standard": "标准", "high": "高清（慢）"}
+quality = o2.selectbox("画质", list(QUALITY), index=list(QUALITY).index(state.get("quality") or "standard"),
+                       format_func=QUALITY.get, key="quality_sel")
+if any((t.get("visual") or {}) for t in tl.values()) and state.get("final") and         Path(job.dir / "storyboard.json").stat().st_mtime > Path(state["final"]).stat().st_mtime:
+    st.info("分镜在上次出片之后改过，点「出片」更新成片（没改的镜头走缓存）。")
 c1, c2, c3, c4 = st.columns(4)
 if c1.button("💾 保存修改", disabled=running):
     job.save_storyboard(collect())
@@ -235,11 +289,11 @@ if c3.button("🎞️ 出片", type="primary", disabled=running):
     job.save_storyboard(collect())
     if state.get("source") == "radar" and state.get("review") == "pending":
         from extensions.radar import draft as _rd
-        _rd.approve(job.id)
+        _rd.approve(job.id, quality=quality)
     else:
-        job.update(qa=qa_on)
+        job.update(qa=qa_on, quality=quality)
         job.start(["audio", "visuals"] + (["qa_keyframes"] if qa_on else []) + ["compose"] + (["qa_final"] if qa_on else [])
-                  + ["publish"])
+                  + ["publish"], quality=quality)
     st.rerun()
 if c4.button("🔁 重写分镜", disabled=running):
     job.start(["storyboard"])

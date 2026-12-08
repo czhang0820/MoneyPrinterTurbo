@@ -44,14 +44,47 @@ def list_casts() -> list[dict]:
     return out
 
 
-@lru_cache(maxsize=8)
+def split(cast: str) -> tuple[str, list[str] | None]:
+    """"sisbro" → ("sisbro", None) 全员出演；"sisbro:girl" → ("sisbro", ["girl"]) 只让姐姐出演。"""
+    base, _, who = cast.partition(":")
+    return base, ([w for w in who.split("+") if w] or None)
+
+
+def cast_options() -> dict[str, str]:
+    """界面下拉：{cast 值: 显示名}，每个角色组给出「全员」和每个角色单独出演。"""
+    out = {}
+    for c in list_casts():
+        chars = c["characters"]
+        out[c["id"]] = f"{c['name']}（{'、'.join(chars.values())}对话）" if len(chars) > 1 else c["name"]
+        if len(chars) > 1:
+            for k, n in chars.items():
+                out[f"{c['id']}:{k}"] = f"{c['name']} · 只有{n}（单人讲解）"
+    return out
+
+
+def is_solo(cast: str | None) -> bool:
+    return bool(cast) and len(load(cast)["characters"]) == 1
+
+
+@lru_cache(maxsize=16)
 def load(cast_id: str) -> dict:
-    f = CASTS / cast_id / "cast.yaml"
+    """cast_id 可带成员后缀（sisbro:girl）：characters 只保留这些成员，其他（图片、姿势库、缓存目录）不变。"""
+    base, members = split(cast_id)
+    f = CASTS / base / "cast.yaml"
     if not f.exists():
-        raise ValueError(f"没有这个角色组：{cast_id}")
+        raise ValueError(f"没有这个角色组：{base}")
     c = yaml.safe_load(f.read_text(encoding="utf-8"))
     c["dir"] = f.parent
+    c["base"] = base
     c["key"] = hashlib.md5(f.read_bytes() + (f.parent / c["image"]).read_bytes()).hexdigest()[:10]
+    if members:
+        bad = [m for m in members if m not in c["characters"]]
+        if bad:
+            raise ValueError(f"角色组 {base} 里没有：{'、'.join(bad)}")
+        c["characters"] = {k: v for k, v in c["characters"].items() if k in members}
+        if c.get("stage_order"):
+            c["stage_order"] = [w for w in c["stage_order"] if w in members]
+        c["order"] = [w for w in (c.get("order") or []) if w in members] or members
     return c
 
 
@@ -78,7 +111,7 @@ class Rig:
     def __init__(self, cast_id: str):
         import cv2
         self.c = load(cast_id)
-        self.dir = CACHE / cast_id / self.c["key"]
+        self.dir = CACHE / self.c["base"] / self.c["key"]
         self.dir.mkdir(parents=True, exist_ok=True)
         src_img = Image.open(self.c["dir"] / self.c["image"]).convert("RGB")
         self.src = np.array(src_img)
@@ -366,7 +399,7 @@ class PoseRig:
         self.who = who
         self.p = dict(c["poses"][who])
         self.p.update({k: c["characters"][who].get(k) for k in ("blinks", "phase")})
-        self.dir = CACHE / cast_id / c["key"] / f"pose_{who}"
+        self.dir = CACHE / c["base"] / c["key"] / f"pose_{who}"
         self.dir.mkdir(parents=True, exist_ok=True)
         src_dir = c["dir"] / self.p["dir"]
         self.poses = {}
@@ -461,7 +494,7 @@ def render_stage(cast_id: str, out: Path, duration: float, speaker: str | None, 
     """全身站位画面（无声）：who 只有一个角色时为单人，否则按 stage_order 并排（按身体宽度紧凑排，
     伸出的手臂可以越过对方，说话人画在最上层）。返回 (mp4, 宽, 高)。"""
     c = load(cast_id)
-    who = who or c.get("stage_order") or list(c["characters"])
+    who = [w for w in (who or c.get("stage_order") or list(c["characters"])) if w in c["characters"]] or list(c["characters"])
     poses = poses or {}
     rigs = {w: pose_rig(cast_id, w) for w in who}
     gap = 40

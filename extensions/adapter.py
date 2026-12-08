@@ -14,6 +14,12 @@ MPT_ROOT = settings.ROOT
 
 
 def _config():
+    import sys
+    mod = sys.modules.get("app")
+    if mod is not None and not hasattr(mod, "__path__"):  # 误导入了同名模块（如 extensions/ui/app.py）
+        del sys.modules["app"]
+    if sys.path[:1] != [str(MPT_ROOT)]:
+        sys.path.insert(0, str(MPT_ROOT))
     from app.config import config  # 延迟导入：首次导入会加载/生成 config.toml
     return config
 

@@ -45,6 +45,23 @@ def env(key: str, default: str = "") -> str:
     return os.environ.get(key, default)
 
 
+def set_env(key: str, value: str) -> None:
+    """写回 .env（保留其他行和注释）并立即在本进程生效；界面「系统设置」用。"""
+    env_file = ROOT / ".env"
+    lines = env_file.read_text(encoding="utf-8").splitlines() if env_file.exists() else []
+    out, done = [], False
+    for line in lines:
+        if line.split("=", 1)[0].strip() == key and not line.lstrip().startswith("#"):
+            out.append(f"{key}={value}")
+            done = True
+        else:
+            out.append(line)
+    if not done:
+        out.append(f"{key}={value}")
+    env_file.write_text("\n".join(out) + "\n", encoding="utf-8")
+    os.environ[key] = value
+
+
 @lru_cache(maxsize=1)
 def ffmpeg_dir() -> str:
     """返回 ffmpeg 所在目录，并确保它在当前进程 PATH 中（不改系统 PATH）。"""

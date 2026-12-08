@@ -5,6 +5,9 @@
 - web_search=True 时加 -c web_search="live"（exec 没有 --search 参数）
 - images 走 -i（关键帧自检用）
 - 每次调用的提示词、原始输出落盘到 log_dir，便于排查
+- .env 开关（界面「系统设置」可改）：CODEX_MODEL（留空 = ~/.codex/config.toml 的默认模型）、
+  CODEX_EFFORT_LIGHT / CODEX_EFFORT_HEAVY（代码里写 low 的轻任务 / 写 medium 及以上的重任务实际用的推理强度）、
+  CODEX_FAST=1（快速档 service_tier="priority"：约 1.5–2 倍速度，更耗额度）
 """
 from __future__ import annotations
 
@@ -23,6 +26,67 @@ from extensions import settings
 
 class CodexError(RuntimeError):
     pass
+
+
+EFFORTS = ["low", "medium", "high", "xhigh", "max", "ultra"]
+_SLOW = {"low": 1, "medium": 1, "high": 1.5, "xhigh": 2, "max": 3, "ultra": 3}
+
+
+def _effort(requested: str) -> str:
+    """代码里的 low = 轻任务（分类、文案、看图自检），medium 及以上 = 重任务（查证、分镜、写动画脚本）；
+    .env 可分别覆盖。"""
+    key = "CODEX_EFFORT_LIGHT" if requested == "low" else "CODEX_EFFORT_HEAVY"
+    v = (settings.env(key) or "").strip().lower()
+    return v if v in EFFORTS else requested
+
+
+def _common_args(effort: str, model: str | None) -> list[str]:
+    args = ["-c", f'model_reasoning_effort="{effort}"']
+    model = model or (settings.env("CODEX_MODEL") or "").strip()
+    if model:
+        args += ["-m", model]
+    if (settings.env("CODEX_FAST") or "").strip().lower() in ("1", "true", "yes", "on"):
+        args += ["-c", 'service_tier="priority"']
+    return args
+
+
+def _timeout(timeout: int, requested: str, effort: str) -> int:
+    """推理强度调高后给更长超时（按实际强度比请求强度慢多少倍放宽）。"""
+    return int(timeout * max(1.0, _SLOW.get(effort, 1) / _SLOW.get(requested, 1)))
+
+
+def models() -> list[dict]:
+    """本机 Codex 缓存的可用模型（~/.codex/models_cache.json）：[{slug, efforts, fast, default_effort}]。"""
+    import os
+    f = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex") / "models_cache.json"
+    try:
+        d = json.loads(f.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+    out = []
+    for m in (d.get("models", []) if isinstance(d, dict) else d):
+        if isinstance(m, dict) and m.get("slug"):
+            lv = [e.get("effort") if isinstance(e, dict) else e for e in m.get("supported_reasoning_levels") or []]
+            tiers = m.get("service_tiers") or []
+            out.append({"slug": m["slug"], "efforts": [e for e in lv if e], "default_effort": m.get("default_reasoning_level"),
+                        "fast": next((t.get("description", "") for t in tiers if t.get("id") == "priority"), None)})
+    return out
+
+
+def default_model() -> str:
+    import os, tomllib
+    f = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex") / "config.toml"
+    try:
+        return tomllib.loads(f.read_text(encoding="utf-8")).get("model", "")
+    except Exception:
+        return ""
+
+
+def describe() -> str:
+    """当前生效的 Codex 设置（日志 / 界面显示用）。"""
+    m = (settings.env("CODEX_MODEL") or "").strip() or "config.toml 默认"
+    fast = "快速档" if "priority" in " ".join(_common_args("low", None)) else "标准档"
+    return f"模型 {m} · 轻任务 {_effort('low')} · 重任务 {_effort('medium')} · {fast}"
 
 
 def _extract_json(text: str) -> Any:
@@ -88,14 +152,13 @@ def run_text(prompt: str, *, web_search: bool = False, effort: str = "low",
 
 def _exec(prompt, schema, images, web_search, effort, model, timeout, log_dir, tag) -> str:
     exe = settings.codex_bin()
+    eff = _effort(effort)
+    timeout = _timeout(timeout, effort, eff)
     with tempfile.TemporaryDirectory(prefix="codexrun_") as tmp:
         tmp = Path(tmp)
         out_file = tmp / "last.txt"
         cmd = [exe, "exec", "--skip-git-repo-check", "--ephemeral", "-s", "read-only",
-               "--color", "never", "-C", str(tmp), "-o", str(out_file),
-               "-c", f'model_reasoning_effort="{effort}"']
-        if model:
-            cmd += ["-m", model]
+               "--color", "never", "-C", str(tmp), "-o", str(out_file)] + _common_args(eff, model)
         if web_search:
             cmd += ["-c", 'web_search="live"']
         if schema is not None:
@@ -121,7 +184,7 @@ def _exec(prompt, schema, images, web_search, effort, model, timeout, log_dir, t
             (log_dir / f"{tag}.out.txt").write_text(result, encoding="utf-8")
             if proc.returncode != 0:
                 (log_dir / f"{tag}.stderr.txt").write_text(stderr, encoding="utf-8")
-        logger.info(f"[codex:{tag}] rc={proc.returncode} {dt:.1f}s web={web_search} img={len(images or [])}")
+        logger.info(f"[codex:{tag}] rc={proc.returncode} {dt:.1f}s effort={eff} web={web_search} img={len(images or [])}")
         if proc.returncode != 0 or not result.strip():
             raise CodexError(f"[{tag}] codex exec 失败 rc={proc.returncode}: {stderr[-800:]}")
         return result
@@ -133,9 +196,10 @@ def run_agent(prompt: str, cwd: Path, *, effort: str = "medium", timeout: int = 
     exe = settings.codex_bin()
     cwd = Path(cwd).resolve()
     out_file = cwd / f".codex_{tag}_last.txt"
+    eff = _effort(effort)
+    timeout = _timeout(timeout, effort, eff)
     cmd = [exe, "exec", "--skip-git-repo-check", "--ephemeral", "-s", "workspace-write",
-           "--color", "never", "-C", str(cwd), "-o", str(out_file),
-           "-c", f'model_reasoning_effort="{effort}"']
+           "--color", "never", "-C", str(cwd), "-o", str(out_file)] + _common_args(eff, None)
     if web_search:
         cmd += ["-c", 'web_search="live"']
     cmd += ["-"]

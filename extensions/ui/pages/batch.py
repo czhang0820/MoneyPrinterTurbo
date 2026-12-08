@@ -5,7 +5,8 @@ from pathlib import Path
 
 import streamlit as st
 
-from extensions import batch, catalog
+from extensions import adapter, batch, catalog
+from extensions.characters import rig
 
 st.title("🗂️ 批量任务")
 UI = Path(__file__).resolve().parent
@@ -21,10 +22,18 @@ with tab_new:
     sty = c[1].selectbox("风格", ["auto"] + list(STS), format_func=lambda i: "按剧本/自动" if i == "auto" else f"{STS[i]['name']}（{i}）")
     quality = c[2].selectbox("画质", ["standard", "draft", "high"])
     workers = c[3].number_input("并行数", 1, 3, 1, help="codex 和渲染都很吃资源，建议 1")
+    c3 = st.columns(4)
+    lang = c3[0].selectbox("语言", ["auto", "zh", "en"], format_func={"auto": "自动", "zh": "中文", "en": "英文"}.get)
+    casts = {"": "不用角色", **rig.cast_options()}
+    cast = c3[1].selectbox("角色出演", list(casts), format_func=casts.get)
+    bgms = [str(p) for p in adapter.bgm_files()]
+    bgm = c3[2].selectbox("背景音乐", ["random", "none"] + bgms,
+                          format_func=lambda b: {"random": "随机", "none": "不要"}.get(b, Path(b).name))
+    name = c3[3].text_input("批次名", "")
     c2 = st.columns(3)
     qa = c2[0].checkbox("自检（关键帧 + 成片质检）", value=True)
     landscape = c2[1].checkbox("横屏 16:9")
-    name = c2[2].text_input("批次名", "")
+    publish = c2[2].checkbox("整理各平台发布草稿", value=True)
     with st.expander("YAML 示例"):
         st.code(batch.__doc__.split("tasks.yaml：")[1].split("python -m")[0], language="yaml")
     if st.button("开始批量", type="primary", disabled=not text.strip()):
@@ -38,6 +47,11 @@ with tab_new:
                 t.setdefault("quality", quality)
                 t.setdefault("qa", qa)
                 t.setdefault("landscape", landscape)
+                t.setdefault("lang", lang)
+                t.setdefault("bgm", bgm)
+                t.setdefault("publish", publish)
+                if cast:
+                    t.setdefault("cast", cast)
             b = batch.create(spec, name)
             batch.start(b["id"], int(workers))
             st.success(f"已开始批次 {b['id']}（{len(b['items'])} 条），在「批次列表」查看进度")
