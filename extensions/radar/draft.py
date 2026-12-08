@@ -9,7 +9,9 @@ from extensions.job import Job
 from extensions.radar import fetch, store
 
 # 这些链接只是搜索/榜单页，正文没有价值，改用标题+摘要让查证智能体自己去找
-_SEARCH_LINK = re.compile(r"s\.weibo\.com|weibo\.com/.*search|baidu\.com/s\?|zhihu\.com/search|search\.bilibili", re.I)
+# Google 新闻的链接是跳转页（要跑 JS 才到原文），同样只给标题+来源
+_SEARCH_LINK = re.compile(r"s\.weibo\.com|weibo\.com/.*search|baidu\.com/s\?|zhihu\.com/search|search\.bilibili"
+                          r"|news\.google\.com|trends\.google\.com", re.I)
 
 
 def _input_for(item: dict) -> dict:
@@ -31,6 +33,9 @@ def draft_item(item_id: str, genre: str | None = None) -> str:
     job.update(radar_item=item_id, radar_title=item["title"], review="pending", source="radar")
     if genre and genre != "auto":
         job.update(genre=genre)
+    lang = cfg.get("lang", "zh")
+    if lang in ("zh", "en"):  # 英文新闻也默认做中文视频；auto 时由分类按原文判断
+        job.update(lang=lang)
     store.set_status(item_id, "drafting", task_id=job.id)
     steps = ["ingest", "classify", "storyboard"]  # storyboard 内部按剧本自动联网查证
     job.run_steps(steps)

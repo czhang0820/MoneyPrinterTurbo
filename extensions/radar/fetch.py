@@ -1,4 +1,4 @@
-"""抓取热点：RSSHub（多实例故障转移）/ RSS / 内置直连抓取器 → 过滤 → 去重 → 入库。"""
+"""抓取热点：RSSHub（多实例故障转移）/ RSS / Google 新闻 / Google 趋势 / 内置直连抓取器 → 过滤 → 去重 → 入库。"""
 from __future__ import annotations
 
 import difflib
@@ -6,6 +6,7 @@ import hashlib
 import html
 import re
 from pathlib import Path
+from urllib.parse import quote_plus
 
 import feedparser
 import requests
@@ -44,6 +45,52 @@ def _parse_feed(text: str, limit: int) -> list[dict]:
                     "summary": _clean(e.get("summary", ""))[:400], "published": e.get("published", ""),
                     "rank": i + 1})
     return [x for x in out if x["title"]]
+
+
+# ---------- Google 新闻 / Google 趋势 ----------
+GNEWS_ED = {"zh": "hl=zh-CN&gl=CN&ceid=CN:zh-Hans", "en": "hl=en-US&gl=US&ceid=US:en"}
+
+
+def gnews_url(feed: dict) -> str:
+    """type: google_news —— q（关键词，可选）/ topic（WORLD NATION BUSINESS TECHNOLOGY SCIENCE HEALTH ...，可选）/
+    lang（zh | en）/ when（只要最近多久，如 1d，仅关键词搜索有效）。都不填 = 头条。"""
+    ed = GNEWS_ED.get(feed.get("lang", "zh"), GNEWS_ED["zh"])
+    if feed.get("q"):
+        q = feed["q"] + (f" when:{feed['when']}" if feed.get("when") else "")
+        return f"https://news.google.com/rss/search?q={quote_plus(q)}&{ed}"
+    if feed.get("topic"):
+        return f"https://news.google.com/rss/headlines/section/topic/{feed['topic'].upper()}?{ed}"
+    return f"https://news.google.com/rss?{ed}"
+
+
+def _parse_gnews(text: str, limit: int) -> list[dict]:
+    """去掉标题末尾的“ - 媒体名”（否则同一事件跨媒体对不上），媒体名写进摘要。"""
+    out = []
+    for i, e in enumerate(feedparser.parse(text).entries[:limit]):
+        title, src = _clean(e.get("title", "")), _clean((e.get("source") or {}).get("title", ""))
+        if src and title.endswith(" - " + src):
+            title = title[: -len(src) - 3].rstrip()
+        else:
+            title = re.sub(r"\s+-\s+[^-]{2,40}$", "", title)
+        if title:
+            out.append({"title": title, "link": e.get("link", ""), "summary": f"来源：{src}" if src else "",
+                        "published": e.get("published", ""), "rank": i + 1})
+    return out
+
+
+def _parse_trends(text: str, limit: int) -> list[dict]:
+    """Google 趋势只给热词：用第一条相关新闻的标题/链接补充（链接是原文，可直接读取）。"""
+    out = []
+    for i, e in enumerate(feedparser.parse(text).entries[:limit]):
+        word = _clean(e.get("title", ""))
+        news, src, url = _clean(e.get("ht_news_item_title", "")), _clean(e.get("ht_news_item_source", "")), e.get("ht_news_item_url", "")
+        traffic = e.get("ht_approx_traffic", "")
+        if word:
+            out.append({"title": word, "link": url,
+                        "summary": "；".join(x for x in [f"搜索量 {traffic}" if traffic else "",
+                                                          f"相关新闻：{news}（{src}）" if news else ""] if x),
+                        "published": e.get("published", ""), "rank": i + 1})
+    return out
 
 
 def _get(url: str, timeout: int = 25) -> requests.Response:
@@ -102,6 +149,17 @@ def fetch_feed(feed: dict, cfg: dict) -> tuple[list[dict], str]:
                 return items, feed["url"]
         except Exception as e:
             errors.append(str(e)[:120])
+    elif feed["type"] in ("google_news", "google_trends"):
+        url = (gnews_url(feed) if feed["type"] == "google_news"
+               else f"https://trends.google.com/trending/rss?geo={feed.get('geo', 'US')}")
+        try:
+            parse = _parse_gnews if feed["type"] == "google_news" else _parse_trends
+            items = parse(_get(url).text, limit)
+            if items:
+                return items, url
+            errors.append("空")
+        except Exception as e:
+            errors.append(str(e)[:120])
     elif feed["type"] == "builtin":
         return BUILTIN[feed["builtin"]](limit), f"builtin:{feed['builtin']}"
     fb = feed.get("fallback")
@@ -115,9 +173,10 @@ def fetch_feed(feed: dict, cfg: dict) -> tuple[list[dict], str]:
 
 def _passes(title: str, s: dict) -> bool:
     inc, exc = s.get("include_keywords") or [], s.get("exclude_keywords") or []
-    if inc and not any(k in title for k in inc):
+    low = title.lower()  # 英文关键词不区分大小写
+    if inc and not any(k.lower() in low for k in inc):
         return False
-    return not any(k in title for k in exc)
+    return not any(k.lower() in low for k in exc)
 
 
 def run_fetch(only: list[str] | None = None) -> dict:

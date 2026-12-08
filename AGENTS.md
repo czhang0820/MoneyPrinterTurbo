@@ -156,4 +156,5 @@ start.bat                                                            # 界面 ht
   图集页 JS 必须 `await img.decode()` 后再读 naturalWidth（否则全部当横图）。配图缓存键含来源/描述/比例（图解类再含风格）。
   `ai_image.image_png(prompt, style, cache_dir, ratio)` 是生图公共入口（9:16/16:9 的 Codex 缓存键与旧版一致）。
   图库照片走 `adapter.search_photos`（同一组 Pexels/Pixabay key 直接调图片接口），Codex 看候选挑对题的，都不对题改 AI 生图。
-
+- 雷达 Google 源：fetch.py `google_news`（q/topic/lang/when → news.google.com RSS，按 entry.source 去掉标题后缀）、`google_trends`（geo；热词 + ht_news_item 原文链接）。
+  Google 新闻链接是跳转页，draft._SEARCH_LINK 把它当搜索页处理（只给标题+来源，查证智能体自己找原文）。settings.draft.lang 决定草稿视频语言。

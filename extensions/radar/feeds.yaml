@@ -4,6 +4,10 @@
 #   rsshub   route 为 RSSHub 路由，按 rsshub_instances 顺序依次尝试（失败自动换下一个实例）
 #   rss      url 为任意 RSS/Atom 地址
 #   builtin  内置直连抓取器（name: baidu / zhihu），不依赖 RSSHub
+#   google_news    Google 新闻：lang zh | en；q = 关键词（可选，when: 1d 只要最近一天）；topic = WORLD / NATION /
+#                  BUSINESS / TECHNOLOGY / SCIENCE / HEALTH / ENTERTAINMENT / SPORTS（可选）；都不填 = 头条
+#   google_trends  Google 趋势当天热搜词：geo = US / GB / JP / TW / HK ...（热词 + 一条相关新闻）
+# 注：Google 源需要本机能访问 Google（国内网络需代理）。英文热点默认也写成中文视频，见 settings.draft.lang。
 # fallback: 该源全部失败时改用的内置抓取器（可选）
 
 # RSSHub 实例：可被 .env 的 RSSHUB_BASE（逗号分隔）覆盖。
@@ -24,6 +28,7 @@ settings:
   draft:
     max_per_run: 3             # 每次定时任务最多生成几条草稿
     genre: news_flash          # auto = 由分类智能体判断
+    lang: zh                   # 草稿视频语言：zh / en / auto（auto = 跟随新闻原文语言）
     min_score: 0.5
 
 feeds:
@@ -33,4 +38,12 @@ feeds:
   - {id: kr36_hot, name: 36氪热榜, type: rsshub, route: /36kr/hot-list, enabled: true, weight: 1.2, category: 科技商业}
   - {id: thepaper, name: 澎湃精选, type: rsshub, route: /thepaper/featured, enabled: true, weight: 1.2, category: 新闻}
   - {id: bili_hot, name: B站热搜, type: rsshub, route: /bilibili/hot-search, enabled: false, weight: 0.8, category: 娱乐}
+  # Google 新闻：中英文头条 + 关键词订阅（AI、科技）
+  - {id: gnews_zh_top, name: Google 新闻·中文头条, type: google_news, lang: zh, enabled: true, weight: 1.1, category: 新闻}
+  - {id: gnews_en_top, name: Google News·Top Stories, type: google_news, lang: en, enabled: true, weight: 1.0, category: 新闻}
+  - {id: gnews_zh_ai, name: Google 新闻·AI, type: google_news, lang: zh, q: AI, when: 1d, enabled: true, weight: 1.2, category: 科技}
+  - {id: gnews_zh_keji, name: Google 新闻·科技, type: google_news, lang: zh, q: 科技, when: 1d, enabled: true, weight: 1.1, category: 科技}
+  - {id: gnews_en_ai, name: Google News·AI, type: google_news, lang: en, q: AI, when: 1d, enabled: true, weight: 1.1, category: 科技}
+  - {id: gnews_en_tech, name: Google News·Technology, type: google_news, lang: en, topic: TECHNOLOGY, enabled: true, weight: 1.0, category: 科技}
+  - {id: gtrends_us, name: Google 趋势·美国, type: google_trends, geo: US, enabled: true, weight: 0.6, category: 综合}
   - {id: ithome, name: IT之家, type: rss, url: "https://www.ithome.com/rss/", enabled: false, weight: 1.0, category: 科技}

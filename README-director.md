@@ -62,15 +62,15 @@ git clone --depth 1 https://github.com/wheresryan22/anatomy.git vendor\anatomy
 - 订阅源在 `extensions/radar/feeds.yaml`（界面里可直接改）：RSSHub 路由、任意 RSS、内置直连（百度/知乎）。
 - 官方 `rsshub.app` 对自动化请求返回 Cloudflare 验证页，所以默认按顺序尝试几个社区实例，失败自动换下一个；
   知乎/百度失败时再用内置直连。想更稳可以自建 RSSHub，把地址填进 `.env` 的 `RSSHUB_BASE`。
+- **Google 新闻 / Google 趋势**（`type: google_news` / `google_trends`）：默认订阅中英文头条、关键词 AI / 科技（中文）和 AI（英文）、
+  英文科技频道、美国当天热搜。关键词订阅改 `q`、语言改 `lang: zh|en`、只要最近一天 `when: 1d`；标题末尾的“ - 媒体名”会去掉以便跨媒体去重。
+  英文热点默认也写成**中文视频**（`settings.draft.lang: zh`，改 `auto` 则跟随原文语言）。需要本机能访问 Google。
 - 去重：同标题 + 标题相似度 ≥0.8 视为同一事件，多榜单同时出现加分；关键词过滤在 `settings.include/exclude_keywords`。
 - 定时任务只抓取并写草稿，**不会自动出片**：
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts
-adar_task.ps1 register -EveryHours 3 -Drafts 3
-powershell -ExecutionPolicy Bypass -File scripts
-adar_task.ps1 status
-powershell -ExecutionPolicy Bypass -File scripts
-adar_task.ps1 unregister
+powershell -ExecutionPolicy Bypass -File scripts\radar_task.ps1 register -EveryHours 3 -Drafts 3
+powershell -ExecutionPolicy Bypass -File scripts\radar_task.ps1 status
+powershell -ExecutionPolicy Bypass -File scripts\radar_task.ps1 unregister
 .\.venv\Scripts\python.exe -m extensions.radar.cli run -n 1      # 手动跑一次
 ```
 - 新闻/专家剧本会先用 codex 联网查证（`research.json`：事实、出处、未能证实的点），没有带出处的事实就不写稿；
