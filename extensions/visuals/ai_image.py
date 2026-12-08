@@ -85,7 +85,7 @@ def codex_ready() -> tuple[bool, str]:
     return _CODEX_OK
 
 
-def codex_generate(prompt: str, out_png: Path, portrait: bool, log_dir: Path | None = None) -> Path:
+def codex_generate(prompt: str, out_png: Path, portrait: bool, log_dir: Path | None = None, ratio: str = "") -> Path:
     """用 Codex 自带的生图工具画一张图，保存到 out_png。"""
     from PIL import Image
     from extensions.llm import codex
@@ -93,7 +93,7 @@ def codex_generate(prompt: str, out_png: Path, portrait: bool, log_dir: Path | N
     work.mkdir(parents=True, exist_ok=True)
     for f in work.glob("*.png"):
         f.unlink()
-    ratio = "竖版 9:16" if portrait else "横版 16:9"
+    ratio = {"3:4": "竖版 3:4", "1:1": "方形 1:1"}.get(ratio) or ("竖版 9:16" if portrait else "横版 16:9")
     task = (f"用图像生成工具生成一张{ratio}的图片。画面要求：\n{prompt}\n\n"
             "画面里不要出现任何文字、字母、数字、水印或 logo。"
             "生成后把图片保存为当前目录下的 img.png（PNG 格式），不要做其他事情，最后只回复 OK。")
@@ -175,33 +175,40 @@ def generate(prompt: str, negative: str, out_png: Path, w: int, h: int, seed: in
     raise RuntimeError("ComfyUI 生成超时")
 
 
-@register("ai_image")
-def render(spec: dict, duration: float, style: dict, out_dir: Path, ctx: dict) -> Path:
-    from renderers.hyperframes import hf
-    prompt = (spec.get("prompt") or "").strip()
-    if not prompt:
-        raise ValueError("ai_image spec 缺少 prompt")
+def image_png(prompt: str, style: dict, cache_dir: Path, ratio: str = "9:16", negative: str = "",
+              seed: int | None = None, log_dir: Path | None = None) -> Path:
+    """生成一张图（带缓存），返回 PNG。ratio: 9:16 | 3:4 | 1:1 | 16:9。"""
     which = _which()
     if not which:
         raise SkipTool(ready()[1])
-    W, H = ctx.get("size", (1080, 1920))
-    gw, gh = (832, 1216) if H > W else (1216, 832)
+    gw, gh = {"9:16": (832, 1216), "3:4": (896, 1152), "1:1": (1024, 1024), "16:9": (1216, 832)}.get(ratio, (832, 1216))
     hint = style.get("image_hint") or STYLE_HINT.get(style.get("id"), "")
     full = f"{prompt}, {hint}, high quality, detailed".strip(", ")
-    neg = spec.get("negative") or NEG
-    seed = int(spec.get("seed") or int(hashlib.md5(full.encode()).hexdigest()[:8], 16))
-    cache = settings.STORAGE / (ctx.get("task_id") or "_shared") / "ai_images"
-    cache.mkdir(parents=True, exist_ok=True)
-    key = [full, neg, seed, gw, gh] if which == "comfyui" else ["codex", full, H > W]
-    png = cache / (hashlib.md5(json.dumps(key).encode()).hexdigest()[:12] + ".png")
+    neg = negative or NEG
+    seed = int(seed or int(hashlib.md5(full.encode()).hexdigest()[:8], 16))
+    cache_dir = Path(cache_dir)
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    key = [full, neg, seed, gw, gh] if which == "comfyui" else ["codex", full, gh > gw] + ([ratio] if ratio not in ("9:16", "16:9") else [])
+    png = cache_dir / (hashlib.md5(json.dumps(key).encode()).hexdigest()[:12] + ".png")
     if not png.exists():
         t0 = time.time()
         if which == "comfyui":
             generate(full, neg, png, gw, gh, seed)
         else:
-            codex_generate(full + (f"\n避免：{spec['negative']}" if spec.get("negative") else ""), png, H > W,
-                           log_dir=ctx.get("log_dir"))
+            codex_generate(full + (f"\n避免：{negative}" if negative else ""), png, gh > gw, log_dir=log_dir, ratio=ratio)
         logger.info(f"[ai_image] {which} 生成 {png.name} {time.time() - t0:.0f}s")
+    return png
+
+
+@register("ai_image")
+def render(spec: dict, duration: float, style: dict, out_dir: Path, ctx: dict) -> Path:
+    prompt = (spec.get("prompt") or "").strip()
+    if not prompt:
+        raise ValueError("ai_image spec 缺少 prompt")
+    W, H = ctx.get("size", (1080, 1920))
+    png = image_png(prompt, style, settings.STORAGE / (ctx.get("task_id") or "_shared") / "ai_images",
+                    "9:16" if H > W else "16:9", spec.get("negative") or "", spec.get("seed"), ctx.get("log_dir"))
+    seed = int(spec.get("seed") or int(hashlib.md5(png.stem.encode()).hexdigest()[:8], 16))
     return kenburns(png, spec, style, duration, out_dir, ctx, "ai_image", seed)
 
 

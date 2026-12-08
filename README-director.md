@@ -13,6 +13,7 @@
 | 3 新闻能力 | 联网查证、webpage 工具、热点雷达、定时任务 | ✅ |
 | 4 原理/专业 | diagram、machine、math（Manim）、chart、code 工具 | ✅ |
 | 5 自检与批量 | 关键帧自检、成片质检、ai_image、批量任务 | ✅ |
+| 6 图文 | 长文图文（小红书式分页）、图集轮播（抖音式）、图文发布草稿、图文转视频 | ✅ |
 
 ## 环境要求
 - Windows 10/11，Python 3.11+（本机 3.12），Node 22.19+（本机 26），FFmpeg 7+
@@ -51,6 +52,8 @@ git clone --depth 1 https://github.com/wheresryan22/anatomy.git vendor\anatomy
 .\.venv\Scripts\python.exe -m extensions.cli make "主题" --no-publish                 # 不整理发布草稿
 .\.venv\Scripts\python.exe -m extensions.publish <任务id>                            # 给已有成片整理/更新发布草稿
 .\.venv\Scripts\python.exe -m extensions.publish <任务id> --only bilibili --force    # 只重写某个平台
+.\.venv\Scripts\python.exe -m extensions.cli carousel "主题"                       # 长文图文（3:4 分页）
+.\.venv\Scripts\python.exe -m extensions.cli carousel "主题" --kind gallery --size 9:16 --video   # 图集轮播 + 转视频
 .\.venv\Scripts\python.exe -m extensions.batch run tasks.yaml                     # 批量（格式见 extensions/batch.py 顶部）
 .\.venv\Scripts\python.exe -m extensions.batch status
 ```
@@ -149,6 +152,19 @@ stock 工具需要 Pexels / Pixabay / Coverr 的免费 key，填在 `config.toml
 按平台缓存：口播没改就复用上次的文案（约 5 秒），只重做变化的平台。工作台「⑤ 各平台发布草稿」可查看、复制、下载和重写。
 注意：海外平台拿到的是**中文配音 + 英文文案/字幕**；要英文配音版，用 `--lang en` 另出一条。
 
+## 图文（可以代替视频，也可以都要）
+工作台「① 输入」选 **产出：视频 / 图文 / 都要**，图文再选体裁：
+- **长文图文**（小红书式，1080×1440）：封面左上角标“全文约 N 字 · 阅读约 M 分钟”（中文按 400 字/分钟），
+  正文（小标题 / 段落 / 金句 / 列表 / 大数字 / 配图）自动排版分页、每页带页码和进度条，结尾页是要点回顾 + 互动提问 + 话题 + 资料来源。约 6~12 页。
+- **图集轮播**（抖音式，9:16 或 3:4）：封面 + 4~7 张大图配一句标题和短文 + 结尾页。竖图铺满，横图/图解完整显示、模糊铺底。
+
+配图来源：AI 生图（Codex / ComfyUI）、图库照片（Pexels / Pixabay 图片接口，Codex 看图挑对题的，都不对题改 AI 生图）、
+上传视频截帧、数据图 / 图解 / 代码（用视频的画面工具渲染后裁出内容区）。需要查证的剧本（新闻 / 专业）同样先查证，只用带出处的事实。
+工作台「🖼️ 图文」可逐块改文字、换配图（来源 / 描述 / 检索词）、增删块，点「出图」重排（配图有缓存，只改文字几秒出图）；
+「转成视频」= 每页推拉镜头 + 左滑翻页转场 + 背景音乐（不配音）。成片库可按“图文”筛选、预览、下载 zip。批量任务也可选产出。
+输出在 `storage/ext/<任务id>/carousel/`：`pages/01.png…`、`<任务id>_图文.zip`、`carousel.mp4`、`drafts.json` 和 `图文发布草稿.md`（小红书 / 抖音图文的标题、正文、话题；封面就是第 1 张）。
+`.env` 的 `CAROUSEL_AUTHOR` 可在封面左下角署名（如 `@你的账号`）。音乐在发布 App 里选，图文只导出图片。
+
 ## 扩展
 - 新剧本：`extensions/playbooks/<id>.yaml`（字段参考 knowledge_card.yaml）
 - 新风格：`extensions/styles/<id>.yaml`（字段见 `extensions/styles/README.md`）
@@ -156,7 +172,8 @@ stock 工具需要 Pexels / Pixabay / Coverr 的免费 key，填在 `config.toml
 
 ## 输出
 每个任务落盘到 `storage/ext/<任务id>/`：`storyboard.json`、`timeline.json`、`audio/`、`segments/`、
-`compose/`（可用 `npx hyperframes preview compose` 打开复查）、`final.mp4`、`cover.png`、`report.json`、`publish/`（发布草稿）、`logs/`。
+`compose/`（可用 `npx hyperframes preview compose` 打开复查）、`final.mp4`、`cover.png`、`report.json`、`publish/`（发布草稿）、
+`carousel.json` + `carousel/`（图文）、`logs/`。
 
 ## 上传视频直接做素材
 工作台「上传视频」：除了转写语音（带时间），还会检测镜头切换、抽帧拼成带时间码的缩略图墙，让 Codex 看图写出场景表

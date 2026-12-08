@@ -10,6 +10,7 @@ import streamlit as st
 from extensions import adapter, catalog, library, settings
 from extensions.director.storyboard import usable_tools
 from extensions.job import Job
+from extensions.ui import carousel_panel
 from extensions.ui.common import VOICE_NAMES, VOICES, busy, job_label, status_panel, tool_status
 from extensions.visuals import available_tools
 
@@ -64,8 +65,9 @@ if job is None:
         vfile = st.file_uploader("视频（转写语音 + 分析画面，成片可直接剪用原视频片段和截图；纯音频只转写）", type=["mp4", "mov", "mkv", "webm", "mp3", "wav", "m4a"])
     with tab_file:
         dfile = st.file_uploader("文档（txt / md）", type=["txt", "md"])
+    out_sel, ckind, csize = carousel_panel.output_controls({}, "_new")
     c1, c2 = st.columns(2)
-    landscape = c1.toggle("横屏 16:9", value=False)
+    landscape = c1.toggle("横屏 16:9（视频）", value=False)
     auto = c2.toggle("自动识别类型和风格", value=True)
     if st.button("开始分析", type="primary"):
         up_dir = settings.STORAGE / "_uploads"
@@ -86,7 +88,7 @@ if job is None:
             st.warning("请输入主题、链接或上传文件")
             st.stop()
         nj = Job.create(inp)
-        nj.update(size=[1920, 1080] if landscape else [1080, 1920])
+        nj.update(size=[1920, 1080] if landscape else [1080, 1920], output=out_sel, carousel_kind=ckind, carousel_size=csize)
         if auto:
             nj.start(["ingest", "classify"])
         else:
@@ -147,15 +149,21 @@ with st.form("meta"):
         cur_b = state.get("bgm") or ""
         bgm = v3.selectbox("背景音乐", bgms, index=bgms.index(cur_b) if cur_b in bgms else 0,
                            format_func=lambda b: "随机" if not b else ("不要背景音乐" if b == "none" else Path(b).name))
+    out_sel, ckind, csize = carousel_panel.output_controls(state, "_meta")
+    st.caption("产出和体裁改了之后先点“保存设置”，按钮会随之变化。")
+    OUT = state.get("output") or "video"
     c1, c2 = st.columns(2)
     save_meta = c1.form_submit_button("保存设置", disabled=running)
-    gen_sb = c2.form_submit_button("生成分镜", type="primary", disabled=running)
+    gen_label = {"video": "生成分镜", "carousel": "写图文稿", "both": "生成分镜 + 写图文稿"}[OUT]
+    gen_sb = c2.form_submit_button(gen_label, type="primary", disabled=running)
     if save_meta or gen_sb:
         rate = f"{rate_v:+d}%"
         job.update(genre=genre, style=style, lang=lang, topic=topic, cast=cast, voice=voice or None,
-                   rate=None if rate == pb_rate else rate, bgm=bgm or None)
+                   rate=None if rate == pb_rate else rate, bgm=bgm or None,
+                   output=out_sel, carousel_kind=ckind, carousel_size=csize)
         if gen_sb:
-            job.start(["storyboard"])
+            job.start({"video": ["storyboard"], "carousel": ["carousel_write"],
+                       "both": ["storyboard", "carousel_write"]}[out_sel])
         st.rerun()
 
 src_f = job.dir / "input" / "source.json"
@@ -195,6 +203,14 @@ if res_f.exists() or job.needs_research():
                      help="重新联网查证后，需要再点「重写分镜」才会用上新结果"):
             job.start(["research"])
             st.rerun()
+
+# ---------------- 图文 ----------------
+OUT = state.get("output") or "video"
+if OUT in ("carousel", "both"):
+    carousel_panel.show(job, running)
+    if OUT == "carousel":
+        st.stop()
+    st.divider()
 
 sb = job.storyboard
 if not sb:

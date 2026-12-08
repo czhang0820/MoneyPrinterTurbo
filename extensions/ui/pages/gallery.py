@@ -1,4 +1,4 @@
-"""成片库：所有出过片的任务（封面、时长、风格、质检、发布草稿），一键在工作台打开；下方是全部任务表。"""
+"""成片库：所有出过片 / 出过图文的任务（封面、时长、风格、质检、发布草稿），一键在工作台打开；下方是全部任务表。"""
 from __future__ import annotations
 
 import json
@@ -38,9 +38,11 @@ def _jobs(limit: int) -> list[dict]:
         d = settings.task_dir(j["task_id"])
         rep = _rj(d / "report.json")
         final = j.get("final")
-        out.append({**j, "_dir": str(d), "_rep": rep,
-                    "_final": final if final and Path(final).exists() else None,
-                    "_cover": str(_cover(d) or "")})
+        car = j.get("carousel") or {}
+        pages = [p for p in car.get("files") or [] if Path(p).exists()]
+        final = final if final and Path(final).exists() else None
+        out.append({**j, "_dir": str(d), "_rep": rep, "_final": final, "_pages": pages,
+                    "_cover": str((_cover(d) if final else None) or (pages[0] if pages else "") or _cover(d) or "")})
     return out
 
 
@@ -51,9 +53,10 @@ def _open(tid: str) -> None:
 
 limit = st.sidebar.number_input("最多读取任务数", 20, 1000, 200, 20)
 jobs = _jobs(int(limit))
-done = [j for j in jobs if j["_final"]]
+done = [j for j in jobs if j["_final"] or j["_pages"]]
 
-f = st.columns([2, 1, 1, 1, 1])
+f = st.columns([2, 1, 1, 1, 1, 1])
+kind_f = f[5].selectbox("类型", ["", "video", "carousel"], format_func={"": "全部", "video": "🎬 视频", "carousel": "🖼️ 图文"}.get)
 q = f[0].text_input("搜索标题 / 主题 / 任务号", "")
 genres = sorted({j.get("genre") for j in done if j.get("genre")})
 g = f[1].selectbox("剧本", [""] + genres, format_func=lambda i: "全部" if not i else PBS.get(i, {}).get("name", i))
@@ -79,11 +82,15 @@ def _keep(j: dict) -> bool:
         return False
     if qa_f == "none" and qa:
         return False
+    if kind_f == "video" and not j["_final"]:
+        return False
+    if kind_f == "carousel" and not j["_pages"]:
+        return False
     return True
 
 
 shown = [j for j in done if _keep(j)]
-st.caption(f"共 {len(done)} 条成片，显示 {len(shown)} 条 · 任务目录 {settings.STORAGE}")
+st.caption(f"共 {len(done)} 条作品，显示 {len(shown)} 条 · 任务目录 {settings.STORAGE}")
 
 for row in range(0, len(shown), cols_n):
     cols = st.columns(cols_n)
@@ -93,8 +100,9 @@ for row in range(0, len(shown), cols_n):
             if j["_cover"]:
                 st.image(j["_cover"], width="stretch")
             st.markdown(f"**{j.get('title') or j.get('topic') or tid}**")
-            dur = rep.get("duration") or j.get("duration")
-            meta = [f"{dur:.0f}s" if dur else "",
+            dur = (rep.get("duration") or j.get("duration")) if j["_final"] else None
+            car = j.get("carousel") or {}
+            meta = [f"{dur:.0f}s" if dur else "", f"🖼️ {len(j['_pages'])} 页" if j["_pages"] else "",
                     PBS.get(j.get("genre"), {}).get("name", j.get("genre") or ""),
                     STS.get(j.get("style"), {}).get("name", j.get("style") or ""),
                     SOURCE.get(j.get("source"), "")]
@@ -116,19 +124,30 @@ for row in range(0, len(shown), cols_n):
                 badges.append("⏳ 运行中")
             st.caption(" ".join(badges) or "—")
             with st.popover("▶️ 预览", width="stretch"):
-                st.video(j["_final"])
-                st.caption(j["_final"])
+                if j["_final"]:
+                    st.video(j["_final"])
+                    st.caption(j["_final"])
+                if j["_pages"]:
+                    pc = st.columns(3)
+                    for k, p in enumerate(j["_pages"]):
+                        pc[k % 3].image(p, caption=f"{k + 1}/{len(j['_pages'])}", width="stretch")
+                    if car.get("video") and Path(car["video"]).exists():
+                        st.video(car["video"])
             b1, b2 = st.columns(2)
             if b1.button("打开", key=f"op_{tid}", width="stretch"):
                 _open(tid)
-            b2.download_button("下载", data=lambda p=j["_final"]: Path(p).read_bytes(), file_name=f"{tid}.mp4",
-                               mime="video/mp4", key=f"dlb_{tid}", width="stretch", on_click="ignore")
+            if j["_final"]:
+                b2.download_button("下载", data=lambda p=j["_final"]: Path(p).read_bytes(), file_name=f"{tid}.mp4",
+                                   mime="video/mp4", key=f"dlb_{tid}", width="stretch", on_click="ignore")
+            elif car.get("zip") and Path(car["zip"]).exists():
+                b2.download_button("下载 zip", data=lambda p=car["zip"]: Path(p).read_bytes(), file_name=Path(car["zip"]).name,
+                                   mime="application/zip", key=f"dlz_{tid}", width="stretch", on_click="ignore")
 
 st.divider()
 with st.expander(f"全部任务（{len(jobs)}，含未出片 / 失败 / 进行中）"):
     rows = [{"任务": j["task_id"], "标题": j.get("title") or j.get("topic") or "", "状态": j.get("status", ""),
              "步骤": j.get("step", ""), "剧本": j.get("genre", ""), "风格": j.get("style", ""),
-             "来源": j.get("source", ""), "成片": "✅" if j["_final"] else "", "错误": (j.get("error") or "")[:60]}
+             "来源": j.get("source", ""), "成片": "✅" if j["_final"] else "", "图文": f"{len(j['_pages'])} 页" if j["_pages"] else "", "错误": (j.get("error") or "")[:60]}
             for j in jobs]
     st.dataframe(rows, hide_index=True, width="stretch")
     ids = [j["task_id"] for j in jobs]

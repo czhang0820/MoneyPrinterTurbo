@@ -34,6 +34,13 @@ with tab_new:
     qa = c2[0].checkbox("自检（关键帧 + 成片质检）", value=True)
     landscape = c2[1].checkbox("横屏 16:9")
     publish = c2[2].checkbox("整理各平台发布草稿", value=True)
+    c4 = st.columns(4)
+    outs = {"video": "🎬 视频", "carousel": "🖼️ 图文", "both": "都要"}
+    output = c4[0].selectbox("产出", list(outs), format_func=outs.get)
+    ckind = c4[1].selectbox("图文体裁", ["article", "gallery"], disabled=output == "video",
+                            format_func={"article": "长文图文", "gallery": "图集轮播"}.get)
+    csize = c4[2].selectbox("图集尺寸", ["9:16", "3:4"], disabled=output == "video" or ckind == "article")
+    cvideo = c4[3].checkbox("图文再转成视频", disabled=output == "video")
     with st.expander("YAML 示例"):
         st.code(batch.__doc__.split("tasks.yaml：")[1].split("python -m")[0], language="yaml")
     if st.button("开始批量", type="primary", disabled=not text.strip()):
@@ -50,6 +57,10 @@ with tab_new:
                 t.setdefault("lang", lang)
                 t.setdefault("bgm", bgm)
                 t.setdefault("publish", publish)
+                t.setdefault("output", output)
+                t.setdefault("carousel_kind", ckind)
+                t.setdefault("carousel_size", csize)
+                t.setdefault("carousel_video", cvideo)
                 if cast:
                     t.setdefault("cast", cast)
             b = batch.create(spec, name)
@@ -76,7 +87,7 @@ with tab_list:
                     q = it.get("qa") or {}
                     rows.append({"#": it["n"], "主题": it.get("title") or it["task"].get("topic") or it["task"].get("url")
                                  or it["task"].get("file"), "状态": it["status"], "任务": it.get("task_id") or "",
-                                 "时长": it.get("duration"), "质检": ("✅" if q.get("pass") else "⚠️") if q else "",
+                                 "时长": it.get("duration"), "图文页数": it.get("pages"), "质检": ("✅" if q.get("pass") else "⚠️") if q else "",
                                  "字错率": q.get("cer"), "画面分": q.get("score"), "用时(s)": it.get("elapsed"),
                                  "错误": it.get("error", "")[:80]})
                 st.dataframe(rows, hide_index=True, width="stretch")

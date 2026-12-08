@@ -1,7 +1,9 @@
 """批量任务：一个 YAML（或一行一个主题）→ 逐条建任务 → 出片 + 自检 → 汇总。
 
 tasks.yaml：
-  defaults: {playbook: auto, style: auto, lang: auto, quality: standard, qa: true, landscape: false, bgm: random, cast: "", publish: true}
+  defaults: {playbook: auto, style: auto, lang: auto, quality: standard, qa: true, landscape: false, bgm: random, cast: "", publish: true,
+             output: video, carousel_kind: article, carousel_size: "3:4", carousel_video: false}
+  # output: video | carousel（图文）| both；carousel_kind: article（长文）| gallery（图集）；carousel_video: 图文再转成视频
   tasks:
     - 为什么飞机能飞起来？                    # 一句话
     - {topic: 高压锅为什么快, playbook: principle, style: tech_launch}
@@ -62,7 +64,13 @@ def _input(t: dict) -> dict:
 
 
 def _steps(t: dict) -> list[str]:
-    s = ["ingest", "classify", "storyboard", "audio", "visuals"]
+    out = t.get("output") or "video"
+    s = ["ingest", "classify"]
+    if out in ("carousel", "both"):
+        s += ["carousel_write", "carousel"] + (["carousel_video"] if t.get("carousel_video") else [])             + (["carousel_publish"] if t.get("publish", True) else [])
+    if out == "carousel":
+        return s
+    s += ["storyboard", "audio", "visuals"]
     if t.get("qa", True):
         s.append("qa_keyframes")
     s.append("compose")
@@ -108,13 +116,19 @@ def _run_item(b: dict, it: dict) -> None:
             upd["cast"] = t["cast"]
         if t.get("bgm") and t["bgm"] != "random":
             upd["bgm"] = t["bgm"]
+        out = t.get("output") or "video"
+        upd["output"] = out
+        if out != "video":
+            kind = t.get("carousel_kind") or "article"
+            upd.update(carousel_kind=kind, carousel_size="3:4" if kind == "article" else (t.get("carousel_size") or "9:16"))
         job.update(**upd)
         job.run_steps(_steps(t), quality=t.get("quality", "standard"))
         st = job.state
         if st.get("status") == "error":
             raise RuntimeError(st.get("error"))
         rep = _rj(job.dir / "report.json", {})
-        it.update(status="done", final=st.get("final"), title=st.get("title"),
+        it.update(status="done", final=st.get("final") or (st.get("carousel") or {}).get("zip"), title=st.get("title"),
+                  pages=(st.get("carousel") or {}).get("pages"),
                   duration=rep.get("duration"), qa=rep.get("qa"), elapsed=round(time.time() - it["started"]))
     except Exception as e:
         logger.error(f"[batch {b['id']}] 第 {it['n']} 条失败：{e}")

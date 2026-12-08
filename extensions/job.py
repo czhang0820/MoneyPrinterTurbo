@@ -198,23 +198,11 @@ class Job:
         from extensions.director import research as rmod
         from extensions.director import storyboard as sbm
         st = self.state
-        content = st.get("content") or {}
-        topic = st.get("topic") or content.get("text", "")
-        material = topic
-        if content.get("kind") in ("url", "video", "file") and content.get("text"):
-            material = f"{topic}\n\n参考素材（摘录）：\n{content['text'][:5000]}"
-        res = None
-        if self.needs_research():
-            res = self.research or self.run_research()
-            if not res["facts"]:
-                raise RuntimeError("查证没有找到任何有出处的事实，已停止写稿（见 research.json 的 summary/unknowns）")
+        material, res, src = self._material()
         examples = library.pick_examples(st["genre"], k=2)
-        from extensions import source_video
-        src = source_video.load(self)
         sb = sbm.generate(material, st["genre"], st.get("style"), st.get("lang", "zh"), log_dir=self.logs,
                           examples=examples, research=rmod.for_prompt(res) if res else None,
-                          cast=st.get("cast") or None,
-                          source=source_video.for_prompt(src, st.get("lang", "zh")) if src else None)
+                          cast=st.get("cast") or None, source=src)
         if res:
             sb = rmod.ensure_source_card(sb, res, st.get("lang", "zh"))
         self.save_storyboard(sb)
@@ -382,11 +370,87 @@ class Job:
         return report
 
     # ---------- 后台执行 ----------
+    # ---------- 图文 ----------
+    @property
+    def carousel(self) -> dict | None:
+        return _rj(self.dir / "carousel.json")
+
+    def save_carousel(self, c: dict) -> None:
+        _wj(self.dir / "carousel.json", c)
+
+    def carousel_opts(self) -> tuple[str, str]:
+        """(体裁 article|gallery, 尺寸 3:4|9:16)。"""
+        st = self.state
+        kind = st.get("carousel_kind") or "article"
+        return kind, st.get("carousel_size") or ("3:4" if kind == "article" else "9:16")
+
+    def _material(self) -> tuple[str, dict | None, str | None]:
+        """写稿用的（素材文本, 查证结果, 上传视频说明）；需要查证的剧本先查证。"""
+        from extensions import source_video
+        st = self.state
+        content = st.get("content") or {}
+        topic = st.get("topic") or content.get("text", "")
+        material = topic
+        if content.get("kind") in ("url", "video", "file") and content.get("text"):
+            material = f"{topic}\n\n参考素材（摘录）：\n{content['text'][:5000]}"
+        res = None
+        if self.needs_research():
+            res = self.research or self.run_research()
+            if not res["facts"]:
+                raise RuntimeError("查证没有找到任何有出处的事实，已停止写稿（见 research.json 的 summary/unknowns）")
+        src = source_video.load(self)
+        return material, res, source_video.for_prompt(src, st.get("lang", "zh")) if src else None
+
+    def run_carousel_write(self) -> dict:
+        from extensions.carousel import writer
+        from extensions.director import research as rmod
+        st = self.state
+        material, res, src = self._material()
+        kind, _ = self.carousel_opts()
+        c = writer.generate(material, kind, self.style()["id"], st.get("lang", "zh"), st.get("genre"),
+                            log_dir=self.logs, research=rmod.for_prompt(res) if res else None, source=src)
+        if res and not c.get("sources"):
+            c["sources"] = [{"title": s["title"], "url": s["url"], "published": s.get("published", "")}
+                            for s in res["sources"][:5]]
+        self.save_carousel(c)
+        self.update(title=st.get("title") or c.get("title"), carousel_title=c.get("title"))
+        return c
+
+    def render_carousel(self, progress=None) -> dict:
+        """配图 + 排版出图 + 打包 zip。配图有缓存，只改文字时很快。"""
+        import zipfile
+        from extensions import source_video
+        from extensions.carousel import images, render, writer
+        c = self.carousel or self.run_carousel_write()
+        kind, size = self.carousel_opts()
+        if c.get("kind") != kind:  # 换了体裁：重写稿子
+            c = self.run_carousel_write()
+        st = self.state
+        c["words"] = writer.count_words(writer.text_of(c), c.get("lang", "zh"))
+        c["read_min"] = writer.read_minutes(c["words"], c.get("lang", "zh"))
+        style = self.style()
+        ctx = {"task_id": self.id, "log_dir": self.logs, "source_video": source_video.load(self)}
+        r = images.fetch_all(c, style, self.dir / "carousel" / "img", "1:1" if kind == "article" else size, ctx,
+                             progress=progress)
+        self.save_carousel(c)
+        files = render.render(c, style, self.dir / "carousel", size)
+        zf = self.dir / "carousel" / f"{self.id}_图文.zip"
+        with zipfile.ZipFile(zf, "w", zipfile.ZIP_STORED) as z:
+            for f in files:
+                z.write(f, f.name)
+        info = {"kind": kind, "size": size, "style": style["id"], "pages": len(files), "files": [str(f) for f in files],
+                "zip": str(zf), "images_failed": r["failed"], "words": c["words"], "read_min": c["read_min"],
+                "at": datetime.now().isoformat(timespec="seconds")}
+        self.update(carousel=info, title=st.get("title") or c.get("title"))
+        return info
+
     def run_steps(self, steps: list[str], **kw) -> None:
         """在当前线程顺序执行步骤并把进度写进 job.json（界面轮询显示）。"""
         names = {"ingest": "读取输入", "classify": "判断类型", "research": "联网查证", "storyboard": "写分镜", "audio": "配音",
                  "visuals": "渲染画面", "compose": "合成成片",
-                 "qa_keyframes": "关键帧自检", "qa_final": "成片质检", "publish": "整理发布草稿"}
+                 "qa_keyframes": "关键帧自检", "qa_final": "成片质检", "publish": "整理发布草稿",
+                 "carousel_write": "写图文稿", "carousel": "图文配图出图", "carousel_publish": "整理图文发布草稿",
+                 "carousel_video": "图文转视频"}
         try:
             for s in steps:
                 self.update(status="running", step=names.get(s, s), error="", progress=0)
@@ -413,6 +477,21 @@ class Job:
                 elif s == "qa_final":
                     from extensions.qa import final as qa_final
                     qa_final.run(self)
+                elif s == "carousel_write":
+                    self.run_carousel_write()
+                elif s == "carousel":
+                    self.render_carousel(progress=lambda d, n: self.update(progress=round(d / max(n, 1), 2)))
+                elif s == "carousel_video":
+                    from extensions.carousel import video as cvideo
+                    cvideo.make(self, quality=kw.get("quality", "standard"))
+                elif s == "carousel_publish":
+                    try:
+                        from extensions.carousel import publish as cpub
+                        cpub.make(self)
+                        self.update(carousel_publish_error="")
+                    except Exception as e:  # noqa: BLE001
+                        logger.warning(f"[job {self.id}] 图文发布草稿失败：{e}")
+                        self.update(carousel_publish_error=f"{type(e).__name__}: {e}"[:300])
                 elif s == "publish":  # 发布草稿失败不影响成片：记下错误继续
                     try:
                         from extensions import publish

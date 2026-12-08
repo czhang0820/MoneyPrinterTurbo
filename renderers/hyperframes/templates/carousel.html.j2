@@ -1,0 +1,306 @@
+<!doctype html>
+{#- 图文轮播：所有页放在一个 HTML 里，JS 量出溢出自动分页，Python 逐页截图。
+    kind = article（长文分页）| gallery（大图配短文）。每页 .page 固定 W×H，纵向排列。 -#}
+<html lang="{{ lang }}">
+<head>
+<meta charset="UTF-8" />
+<style>
+  :root { --bg: {{ p.bg }}; --bg2: {{ p.bg2 or p.bg }}; --ink: {{ p.ink }}; --muted: {{ p.muted or p.ink }};
+          --accent: {{ p.accent }}; --accent2: {{ p.accent2 or p.accent }}; --card: {{ p.card }};
+          --font-display: {{ fonts.display }}; --font-body: {{ fonts.body }}; --font-kicker: {{ fonts.kicker or fonts.body }};
+          --dw: {{ fonts.display_weight or 900 }}; --bw: {{ fonts.body_weight or 400 }};
+          --W: {{ W }}px; --H: {{ H }}px; --pad: {{ pad }}px; --fs: {{ fs }}px; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: {{ W }}px; background: #222; }
+  .page { position: relative; width: var(--W); height: var(--H); overflow: hidden; background: var(--bg); color: var(--ink);
+          font-family: var(--font-body); font-weight: var(--bw); }
+  em { font-style: normal; color: var(--accent); font-weight: 700; }
+  .lang-zh .nw { white-space: nowrap; }
+
+  /* ---------- 通用：页眉页脚 ---------- */
+  .head { position: absolute; left: var(--pad); right: var(--pad); top: 56px; height: 56px; display: flex; align-items: center;
+          justify-content: space-between; font-family: var(--font-kicker); font-size: 26px; color: var(--muted);
+          letter-spacing: .06em; border-bottom: 2px solid color-mix(in srgb, var(--ink) 14%, transparent); }
+  .head .t { max-width: 70%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pno { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--accent); }
+  .pno b { color: var(--ink); }
+  .foot { position: absolute; left: var(--pad); right: var(--pad); bottom: 44px; height: 6px; border-radius: 3px;
+          background: color-mix(in srgb, var(--ink) 10%, transparent); overflow: hidden; }
+  .foot i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+
+  /* ---------- 长文：封面 ---------- */
+  .cover .meta { position: absolute; left: var(--pad); top: 64px; display: flex; gap: 14px; align-items: center;
+                 font-family: var(--font-kicker); font-size: 28px; font-weight: 700; color: var(--ink); }
+  .cover .meta span { padding: 10px 20px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 14%, var(--bg)); }
+  .cover .meta span.hot { background: var(--accent); color: var(--bg); }
+  .cover .kicker { font-family: var(--font-kicker); font-size: 34px; letter-spacing: .2em; color: var(--accent); font-weight: 800; }
+  .cover .title { font-family: var(--font-display); font-weight: var(--dw); line-height: 1.16; letter-spacing: .01em; text-wrap: balance; }
+  .cover .sub { font-size: 38px; line-height: 1.5; color: var(--muted); text-wrap: pretty; }
+  .cover .bar { width: 110px; height: 12px; border-radius: 6px; background: var(--accent); }
+  .cover .author { position: absolute; left: var(--pad); bottom: 70px; font-size: 28px; color: var(--muted); font-weight: 700; }
+  .cover.has-img .txt { position: absolute; left: var(--pad); right: var(--pad); top: 150px; display: flex; flex-direction: column; gap: 26px; }
+  .cover.has-img .img { position: absolute; left: var(--pad); right: var(--pad); bottom: 130px; border-radius: 28px; overflow: hidden;
+                        box-shadow: 0 24px 60px rgba(0,0,0,.18); background: var(--card); }
+  .cover.has-img .img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cover.no-img .txt { position: absolute; left: var(--pad); right: var(--pad); top: 0; bottom: 0; display: flex; flex-direction: column;
+                       justify-content: center; gap: 34px; }
+
+  /* ---------- 长文：正文 ---------- */
+  .body { position: absolute; left: var(--pad); right: var(--pad); top: 150px; bottom: 84px; overflow: hidden; }
+  .body > * { margin-bottom: calc(var(--fs) * .85); }
+  .b-p { font-size: var(--fs); line-height: 1.78; text-align: justify; text-wrap: pretty; }
+  .lang-zh .b-p:not(.cont) { text-indent: 0; }
+  .b-h2 { font-family: var(--font-display); font-weight: var(--dw); font-size: calc(var(--fs) * 1.3); line-height: 1.3;
+          padding-left: 26px; border-left: 10px solid var(--accent); margin-top: calc(var(--fs) * .4); }
+  .body > .b-h2:first-child { margin-top: 0; }
+  .b-quote { font-family: var(--font-display); font-weight: 700; font-size: calc(var(--fs) * 1.18); line-height: 1.55;
+             padding: 34px 40px 34px 92px; position: relative; background: color-mix(in srgb, var(--accent) 8%, var(--bg)); border-radius: 18px; }
+  .b-quote::before { content: "“"; position: absolute; left: 22px; top: 4px; font-size: 130px; line-height: 1; color: var(--accent); font-family: Georgia, serif; }
+  .b-list .lead { font-size: var(--fs); line-height: 1.7; margin-bottom: 14px; }
+  .b-list ol { list-style: none; display: flex; flex-direction: column; gap: 16px; }
+  .b-list li { display: flex; gap: 20px; align-items: flex-start; font-size: var(--fs); line-height: 1.6; }
+  .b-list li .n { flex: 0 0 auto; width: calc(var(--fs) * 1.35); height: calc(var(--fs) * 1.35); border-radius: 50%; background: var(--accent);
+                  color: var(--bg); font-weight: 800; font-size: calc(var(--fs) * .72); display: flex; align-items: center; justify-content: center;
+                  margin-top: calc(var(--fs) * .12); }
+  .b-stat { display: flex; align-items: baseline; gap: 30px; padding: 26px 0; border-top: 3px solid var(--ink); border-bottom: 3px solid var(--ink); }
+  .b-stat .v { font-family: var(--font-display); font-weight: var(--dw); font-size: calc(var(--fs) * 2.9); color: var(--accent); line-height: 1;
+               white-space: nowrap; }
+  .b-stat .l { font-size: calc(var(--fs) * .95); line-height: 1.5; font-weight: 700; }
+  .b-image img { display: block; width: 100%; max-height: {{ (H * 0.46) | int }}px; object-fit: cover; border-radius: 22px; background: var(--card); }
+  .b-image img.contain { object-fit: contain; background: var(--card); }
+  .b-image.tool img { width: auto; max-width: 100%; height: auto; max-height: {{ (H * 0.58) | int }}px; margin: 0 auto; object-fit: contain;
+                      background: transparent; border-radius: 0; }
+  .b-image figcaption { font-size: calc(var(--fs) * .66); color: var(--muted); margin-top: 12px; text-align: center; }
+
+  /* ---------- 结尾页 ---------- */
+  .end .wrap { position: absolute; left: var(--pad); right: var(--pad); top: 150px; bottom: 84px; display: flex; flex-direction: column; gap: 40px; }
+  .end h3 { font-family: var(--font-display); font-weight: var(--dw); font-size: 60px; }
+  .end .sum { display: flex; flex-direction: column; gap: 22px; }
+  .end .sum div { font-size: 40px; line-height: 1.5; padding: 22px 28px; background: var(--card); border-radius: 18px; border-left: 10px solid var(--accent); }
+  .end .q { font-size: 42px; line-height: 1.5; font-weight: 800; padding: 34px 38px; border-radius: 22px; background: var(--accent); color: var(--bg); }
+  .end .q small { display: block; font-size: 28px; font-weight: 700; opacity: .85; margin-bottom: 8px; letter-spacing: .1em; }
+  .end .src { font-size: 24px; line-height: 1.55; color: var(--muted); margin-top: auto; }
+  .end .src b { color: var(--ink); }
+  .end .tags { font-size: 28px; color: var(--accent); font-weight: 700; line-height: 1.6; }
+
+  /* ---------- 图集 ---------- */
+  .g { background: #111; }
+  .g .bgimg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .g .blur { position: absolute; inset: -60px; width: calc(100% + 120px); height: calc(100% + 120px); object-fit: cover; filter: blur(40px) brightness(.7); }
+  .g .fit { position: absolute; left: 50px; right: 50px; top: {{ (H * 0.12) | int }}px; height: {{ (H * 0.46) | int }}px; display: flex; align-items: center; justify-content: center; }
+  .g .fit img { max-width: 100%; max-height: 100%; border-radius: 26px; box-shadow: 0 30px 80px rgba(0,0,0,.45); }
+  .g .scrim { position: absolute; left: 0; right: 0; bottom: 0; height: 62%; background: linear-gradient(to bottom, rgba(0,0,0,0), rgba(0,0,0,.55) 35%, rgba(0,0,0,.82)); }
+  .g .txt { position: absolute; left: var(--pad); right: var(--pad); bottom: {{ (H * 0.075) | int }}px; color: #fff; display: flex; flex-direction: column; gap: 22px; }
+  .g .kicker { align-self: flex-start; font-family: var(--font-kicker); font-size: 30px; font-weight: 800; letter-spacing: .12em; padding: 8px 20px;
+               background: var(--accent); color: #fff; border-radius: 8px; }
+  .g .heading { font-family: var(--font-display); font-weight: var(--dw); font-size: {{ 88 if H > W * 1.5 else 76 }}px; line-height: 1.18; text-wrap: balance;
+                text-shadow: 0 4px 24px rgba(0,0,0,.4); }
+  .g .heading em { color: var(--accent); }
+  .g .heading.long { font-size: {{ 60 if H > W * 1.5 else 54 }}px; line-height: 1.4; }
+  .end.gend .wrap { justify-content: center; }
+  .g.full .cap { display: none; }
+  .g .text { font-size: {{ 42 if H > W * 1.5 else 38 }}px; line-height: 1.6; opacity: .94; text-wrap: pretty; }
+  .g .text em { color: #fff; background: color-mix(in srgb, var(--accent) 70%, transparent); padding: 0 .15em; }
+  .g .cap { position: absolute; right: var(--pad); top: {{ (H * 0.12 + H * 0.46 + 16) | int }}px; font-size: 24px; color: rgba(255,255,255,.7); }
+  .g .gno { position: absolute; right: 44px; top: 50px; font-size: 28px; font-weight: 800; color: #fff; padding: 8px 18px; border-radius: 999px;
+            background: rgba(0,0,0,.35); font-variant-numeric: tabular-nums; }
+  .g .dots { position: absolute; left: 0; right: 0; bottom: 30px; display: flex; justify-content: center; gap: 12px; }
+  .g .dots i { width: 12px; height: 12px; border-radius: 50%; background: rgba(255,255,255,.4); }
+  .g .dots i.on { background: #fff; width: 34px; border-radius: 6px; }
+  .g.cover .heading { font-size: {{ 120 if H > W * 1.5 else 104 }}px; }
+  .g.cover .txt { bottom: {{ (H * 0.09) | int }}px; }
+  .g.cover .swipe { font-size: 30px; opacity: .8; font-weight: 700; letter-spacing: .1em; }
+
+  {{ css_page or '' }}
+</style>
+</head>
+<body class="lang-{{ lang }} theme-{{ style_id }}">
+<div id="pages">
+{%- if kind == 'article' %}
+  {#- ---------- 长文封面 ---------- #}
+  <section class="page cover {{ 'has-img' if c.cover.img else 'no-img' }}" data-kind="cover">
+    <div class="meta"><span class="hot">{{ t.words }}</span><span>{{ t.read }}</span></div>
+    <div class="txt">
+      {% if c.cover.kicker %}<div class="kicker">{{ c.cover.kicker }}</div>{% endif %}
+      <div class="title" id="ctitle">{{ c.cover.title_html }}</div>
+      <div class="bar"></div>
+      {% if c.cover.subtitle %}<div class="sub">{{ c.cover.subtitle_html }}</div>{% endif %}
+    </div>
+    {% if c.cover.img %}<div class="img" id="cimg"><img src="{{ c.cover.img }}" /></div>{% endif %}
+    {% if author %}<div class="author">{{ author }}</div>{% endif %}
+  </section>
+  {#- 正文原料：JS 搬进分页 #}
+  <div id="flow" style="display:none">
+    {%- for b in c.blocks %}
+    {%- if b.type == 'p' %}<p class="b-p" data-split="1" data-text="{{ b.text }}"></p>
+    {%- elif b.type == 'h2' %}<h2 class="b-h2" data-text="{{ b.text }}"></h2>
+    {%- elif b.type == 'quote' %}<blockquote class="b-quote" data-text="{{ b.text }}"></blockquote>
+    {%- elif b.type == 'list' %}<div class="b-list">{% if b.text %}<div class="lead" data-text="{{ b.text }}"></div>{% endif %}<ol>
+      {%- for it in b['items'] %}<li><span class="n">{{ loop.index }}</span><span data-text="{{ it }}"></span></li>{% endfor %}</ol></div>
+    {%- elif b.type == 'stat' %}<div class="b-stat"><div class="v">{{ b.value }}</div><div class="l" data-text="{{ b.text }}"></div></div>
+    {%- elif b.type == 'image' and b.img %}<figure class="b-image{{ ' tool' if b.tool else '' }}"><img src="{{ b.img }}" />{% if b.image.caption %}<figcaption>{{ b.image.caption }}</figcaption>{% endif %}</figure>
+    {%- endif %}
+    {%- endfor %}
+  </div>
+{%- else %}
+  {#- ---------- 图集封面 ---------- #}
+  <section class="page g cover" data-kind="cover" data-img="{{ c.cover.img or '' }}">
+    <div class="scrim"></div>
+    <div class="txt">
+      {% if c.cover.kicker %}<div class="kicker">{{ c.cover.kicker }}</div>{% endif %}
+      <div class="heading">{{ c.cover.title_html }}</div>
+      {% if c.cover.subtitle %}<div class="text">{{ c.cover.subtitle_html }}</div>{% endif %}
+      <div class="swipe">{{ t.swipe }}</div>
+    </div>
+  </section>
+  {%- for s in c.slides %}
+  <section class="page g slide" data-kind="slide" data-img="{{ s.img or '' }}" data-fit="{{ 1 if s.fit else '' }}">
+    <div class="scrim"></div>
+    {% if s.image.caption %}<div class="cap">{{ s.image.caption }}</div>{% endif %}
+    <div class="txt">
+      {% if s.kicker %}<div class="kicker">{{ s.kicker }}</div>{% endif %}
+      <div class="heading{{ ' long' if s.long else '' }}">{{ s.heading_html }}</div>
+      {% if s.text %}<div class="text">{{ s.text_html }}</div>{% endif %}
+    </div>
+  </section>
+  {%- endfor %}
+{%- endif %}
+  {#- ---------- 结尾页 ---------- #}
+  <section class="page end" data-kind="end">
+    <div class="head"><div class="t">{{ c.title }}</div><div class="pno"></div></div>
+    <div class="wrap">
+      {% if c.summary %}<h3>{{ t.summary }}</h3>
+      <div class="sum">{% for s in c.summary %}<div>{{ s }}</div>{% endfor %}</div>{% endif %}
+      {% if c.question %}<div class="q"><small>{{ t.ask }}</small>{{ c.question }}</div>{% endif %}
+      {% if c.hashtags %}<div class="tags">{% for h in c.hashtags %}#{{ h }} {% endfor %}</div>{% endif %}
+      {% if c.sources %}<div class="src"><b>{{ t.sources }}</b><br />{% for s in c.sources[:5] %}{{ loop.index }}. {{ s.title }}{% if s.published %}（{{ s.published }}）{% endif %}<br />{% endfor %}</div>{% endif %}
+    </div>
+    <div class="foot"><i style="width:100%"></i></div>
+  </section>
+</div>
+<script>
+const KIND = {{ kind | tojson }}, LANG = {{ lang | tojson }}, TITLE = {{ title_raw | tojson }};
+const root = document.getElementById("pages");
+const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+function rich(s) {  // [[强调]] → <em>；中文里的数字/英文串不断开
+  let h = esc(s).replace(/\[\[(.+?)\]\]/g, "<em>$1</em>").replace(/\[\[|\]\]/g, "");
+  if (LANG !== "en") h = h.replace(/(<[^>]+>)|([0-9A-Za-z][0-9A-Za-z°%.+\-]*)/g, (m, tag, w) => tag ? tag : `<span class="nw">${w}</span>`);
+  return h;
+}
+document.querySelectorAll("[data-text]").forEach(el => { if (!el.dataset.split) el.innerHTML = rich(el.dataset.text); });
+
+const SNAP = LANG === "en" ? /\s/ : /[，。！？；、,.!?;:：”」）)]/;
+function cutAt(t, n) {  // 不把 [[强调]] 切开
+  const pre = t.slice(0, n), o = pre.lastIndexOf("[["), c = pre.lastIndexOf("]]");
+  if (o > c) n = o;
+  if (t[n - 1] === "]" && t[n] === "]") n += 1;
+  if (t[n - 1] === "[" && t[n] === "[") n -= 1;
+  return n;
+}
+function fitChars(p, body, text) {  // 二分出当前页最多能放多少字，再退到最近的标点
+  let lo = 0, hi = text.length;
+  while (lo < hi) { const mid = (lo + hi + 1) >> 1; p.innerHTML = rich(text.slice(0, cutAt(text, mid))); if (over(body)) hi = mid - 1; else lo = mid; }
+  let n = lo;
+  for (let j = n; j > Math.max(0, n - 24); j--) if (SNAP.test(text[j - 1])) { n = j; break; }
+  return cutAt(text, n);
+}
+function newPage() {
+  const pg = document.createElement("section");
+  pg.className = "page article"; pg.dataset.kind = "body";
+  pg.innerHTML = `<div class="head"><div class="t">${esc(TITLE)}</div><div class="pno"></div></div><div class="body"></div><div class="foot"><i></i></div>`;
+  root.insertBefore(pg, root.querySelector('[data-kind="end"]'));
+  return pg.querySelector(".body");
+}
+const over = body => body.scrollHeight > body.clientHeight + 1;
+function paginate() {
+  const flow = document.getElementById("flow");
+  const blocks = [...flow.children];
+  let body = newPage();
+  for (const b of blocks) {
+    if (b.dataset.split) {  // 段落：往当前页塞到放不下为止（在标点处断开），剩下的接到下一页
+      let rest = b.dataset.text, cont = false;
+      while (rest) {
+        const p = document.createElement("p"); p.className = "b-p" + (cont ? " cont" : ""); body.appendChild(p);
+        p.innerHTML = rich(rest);
+        if (!over(body)) break;
+        let n = fitChars(p, body, rest);
+        if (n < 12 && body.children.length > 1) { p.remove(); body = newPage(); continue; }
+        if (n < 1) n = rest.length;
+        p.innerHTML = rich(rest.slice(0, n)); p.classList.add("brk");
+        rest = rest.slice(n).replace(/^\s+/, ""); cont = true; body = newPage();
+      }
+      continue;
+    }
+    body.appendChild(b);
+    if (!over(body)) continue;
+    if (b.classList.contains("b-image")) {  // 图片：剩余空间够大就压低高度放下
+      const img = b.querySelector("img");
+      const cap = b.querySelector("figcaption"), room = body.clientHeight - b.offsetTop - (cap ? cap.offsetHeight + 14 : 0) - parseFloat(getComputedStyle(b).marginBottom) - 6;
+      if (room >= (b.classList.contains("tool") ? 560 : 360)) { img.style.maxHeight = img.style.height = room + "px"; if (!over(body)) continue; img.style.maxHeight = img.style.height = ""; }
+    }
+    if (body.children.length > 1) {
+      b.remove(); body = newPage(); body.appendChild(b);
+    }
+    // 小标题不落在页尾
+  }
+  document.querySelectorAll(".body").forEach((bd, i, all) => {
+    const last = bd.lastElementChild;
+    if (last && last.classList.contains("b-h2") && i + 1 < all.length) all[i + 1].insertBefore(last, all[i + 1].firstChild);
+  });
+  // 删掉空页
+  document.querySelectorAll(".body").forEach(bd => { if (!bd.children.length) bd.parentElement.remove(); });
+}
+async function gallery() {
+  for (const pg of document.querySelectorAll(".g[data-img]")) {
+    const src = pg.dataset.img;
+    if (!src) { pg.style.background = "linear-gradient(160deg, var(--accent2), var(--accent))"; continue; }
+    const im = new Image(); im.src = src;
+    try { await im.decode(); } catch (e) {}
+    const portrait = im.naturalHeight >= im.naturalWidth * 1.15;
+    const ratio = im.naturalHeight / Math.max(1, im.naturalWidth), pr = pg.clientHeight / pg.clientWidth;
+    if (portrait && ratio > pr * 0.72 && !pg.dataset.fit) {
+      pg.insertAdjacentHTML("afterbegin", `<img class="bgimg" src="${src}">`); pg.classList.add("full");
+    } else {  // 横图/方图：模糊铺底 + 完整显示在上半部分
+      pg.insertAdjacentHTML("afterbegin", `<img class="blur" src="${src}"><div class="fit"><img src="${src}"></div>`);
+    }
+  }
+  for (const im of document.querySelectorAll(".g img")) { try { await im.decode(); } catch (e) {} }
+}
+function coverFit() {
+  const t = document.getElementById("ctitle"); if (!t) return;
+  const img = document.getElementById("cimg"), H = {{ H }};
+  for (let fs = {{ 112 if H > W * 1.2 else 96 }}; fs >= 56; fs -= 4) {
+    t.style.fontSize = fs + "px";
+    const lines = Math.round(t.scrollHeight / (fs * 1.16));
+    if (lines <= 3) break;
+  }
+  if (img) {
+    const txt = document.querySelector(".cover .txt");
+    const top = txt.offsetTop + txt.offsetHeight + 50;
+    img.style.top = top + "px";
+    if (H - 130 - top < 300) img.remove();
+  }
+}
+function numbers() {
+  const pages = [...document.querySelectorAll(".page")], n = pages.length;
+  pages.forEach((pg, i) => {
+    const pn = pg.querySelector(".pno"); if (pn) pn.innerHTML = `<b>${String(i + 1).padStart(2, "0")}</b> / ${String(n).padStart(2, "0")}`;
+    const f = pg.querySelector(".foot i"); if (f) f.style.width = ((i + 1) / n * 100) + "%";
+    if (pg.classList.contains("g")) {
+      if (i > 0) pg.insertAdjacentHTML("beforeend", `<div class="gno">${i + 1}/${n}</div>`);
+      pg.insertAdjacentHTML("beforeend", `<div class="dots">${pages.map((_, j) => `<i class="${j === i ? "on" : ""}"></i>`).join("")}</div>`);
+    }
+  });
+  window.__pages = pages.map(p => p.dataset.kind);
+}
+const imgs = [...document.images];
+document.fonts.ready.then(() => Promise.all(imgs.map(i => i.complete ? 1 : new Promise(r => { i.onload = i.onerror = r; })))).then(async () => {
+  if (KIND === "article") { coverFit(); paginate(); } else { await gallery(); }
+  if (KIND === "article") document.querySelectorAll(".end").forEach(e => e.classList.add("article"));
+  else document.querySelectorAll(".end").forEach(e => e.classList.add("gend"));
+  numbers();
+  window.__ready = true;
+});
+</script>
+</body>
+</html>

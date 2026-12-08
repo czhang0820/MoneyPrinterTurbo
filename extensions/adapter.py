@@ -65,6 +65,42 @@ def download_stock(url: str, save_dir: Path) -> str:
     return material.save_video(url, str(save_dir))
 
 
+# ---------- 图库照片（图文配图；原项目只搜视频，这里用同一组 key 直接调图片接口） ----------
+
+def photo_providers() -> list[str]:
+    return [p for p in stock_providers() if p in ("pexels", "pixabay")]
+
+
+def search_photos(term: str, orientation: str = "vertical", limit: int = 6) -> list[dict]:
+    """返回 [{provider, url, width, height, page}]，按素材源优先级，取到即止。"""
+    import requests
+    from app.services import material
+    cfg = _config()
+    for p in photo_providers():
+        try:
+            key = material.get_api_key(f"{p}_api_keys")
+            if p == "pexels":
+                r = requests.get("https://api.pexels.com/v1/search", headers={"Authorization": key},
+                                 params={"query": term, "orientation": "portrait" if orientation == "vertical" else orientation,
+                                         "per_page": limit}, proxies=cfg.proxy, timeout=(20, 40))
+                r.raise_for_status()
+                items = [{"provider": p, "url": i["src"].get("large2x") or i["src"]["original"], "width": i["width"],
+                          "height": i["height"], "page": i.get("url", "")} for i in r.json().get("photos", [])]
+            else:
+                r = requests.get("https://pixabay.com/api/", params={
+                    "key": key, "q": term, "image_type": "photo", "orientation": orientation, "per_page": max(3, limit),
+                    "safesearch": "true"}, proxies=cfg.proxy, timeout=(20, 40))
+                r.raise_for_status()
+                items = [{"provider": p, "url": i.get("largeImageURL") or i["webformatURL"], "width": i["imageWidth"],
+                          "height": i["imageHeight"], "page": i.get("pageURL", "")} for i in r.json().get("hits", [])]
+        except Exception as e:  # noqa: BLE001
+            logger.warning(f"[adapter] {p} 图片搜索失败：{e}")
+            continue
+        if items:
+            return items[:limit]
+    return []
+
+
 # ---------- 资源 ----------
 
 def bgm_files() -> list[Path]:

@@ -1,6 +1,6 @@
 # AGENTS.md — 智能导演式短视频系统（基于 MoneyPrinterTurbo fork）
 
-> 随阶段更新。当前进度：**阶段 5 完成**（全部阶段完成：自检回路、ai_image、批量任务）。用户文档见 `README-director.md`。
+> 随阶段更新。当前进度：**阶段 5 完成** + 图文（长文分页 / 图集轮播）。用户文档见 `README-director.md`。
 
 ## 1. 目录结构
 ```
@@ -14,6 +14,7 @@ AI_Videos/                         MoneyPrinterTurbo fork（app/ webui/ resource
 │  ├─ job.py                       可续跑任务（状态落盘、缓存、后台线程执行）
 │  ├─ pipeline.py                  一键出片（CLI 用，内部走 Job；默认带自检）
 │  ├─ publish/                    __init__.py（各平台文案 + 封面 + 中英字幕 → publish/）platforms.yaml（平台规则）
+│  ├─ carousel/                  writer.py（Codex 写图文稿）images.py（配图）render.py（分页出图）publish.py video.py（图文转视频）
 │  ├─ batch.py                     批量任务（YAML/逐行 → 逐条 Job.run_steps，状态在 storage/ext/_batch/B*.json）
 │  ├─ qa/                          keyframes.py（codex -i 看关键帧 + 自动修）final.py（ASR 字错率 + 成片抽帧 + report.md）
 │  ├─ pipeline_checks.py           成片规格检查
@@ -31,7 +32,7 @@ AI_Videos/                         MoneyPrinterTurbo fork（app/ webui/ resource
 │  ├─ radar/                       feeds.yaml fetch.py store.py(SQLite) draft.py cli.py
 │  └─ ui/                          app.py（st.navigation 总入口）common.py pages/{workbench,gallery,radar,styles_admin,batch,system}.py
 ├─ scripts/                       radar_run.bat radar_task.ps1（计划任务 register/unregister/status/run）
-├─ renderers/hyperframes/          HyperFrames 0.10.22 + GSAP 3.15 + three 0.187（npm 锁定）、hf.py、three_kit/kit3d.js、templates/{motion_card,master,webpage,panel,chart,code,clip,scene3d}.html.j2
+├─ renderers/hyperframes/          HyperFrames 0.10.22 + GSAP 3.15 + three 0.187（npm 锁定）、hf.py、three_kit/kit3d.js、templates/{motion_card,master,webpage,panel,chart,code,clip,scene3d,carousel}.html.j2
 ├─ vendor/                        hyperframes（参考）、seecode、anatomy（运行时用；git 忽略）
 └─ storage/ext/<任务id>/           job.json storyboard.json timeline.json audio/ segments/ compose/ final.mp4 cover.png report.json logs/
 ```
@@ -55,10 +56,11 @@ AI_Videos/                         MoneyPrinterTurbo fork（app/ webui/ resource
 | `qa.final` | `run(job)` → `qa/qa.json`、`qa/report.md`，并写 `report.json.qa`；`char_error_rate(ref, hyp)` |
 | `publish` | `make(job, platforms=None, force=False)` → publish/drafts.json、发布草稿.md、covers/、subtitles/；`cover_image(job, out)`、`caption_lines(job)` |
 | `batch` | `parse(text)`、`create(spec)`、`run(bid)`、`start(bid)`、`list_batches()` |
+| `carousel` | `writer.generate(topic, kind, style_id, lang, genre, log_dir, research, source)`；`images.fetch_all(c, style, out_dir, ratio, ctx)`；`render.render(c, style, out_dir, size)`；`publish.make(job)`；`video.make(job)` |
 | `visuals.base.tool_ready(name)` | 工具在本机是否可用（storyboard 只提供可用工具给大模型） |
 | `ingest` | `load(inp{kind: text/url/video/file,...}, work_dir, log_dir) -> {kind, title, text, meta}` |
 | `library` | `save(task_id, storyboard, note, rating)`、`items(genre)`、`pick_examples(genre, k=2)` |
-| `job.Job` | `create(inp)`、`run_ingest/run_classify/run_storyboard/build_audio/render_segment(i, force)/render_all/compose`、`start(steps)` 后台执行；步骤名 `ingest classify research storyboard audio visuals segment:<i> qa_keyframes compose qa_final publish` |
+| `job.Job` | `create(inp)`、`run_ingest/run_classify/run_storyboard/build_audio/render_segment(i, force)/render_all/compose`、`start(steps)` 后台执行；步骤名 `ingest classify research storyboard audio visuals segment:<i> qa_keyframes compose qa_final publish carousel_write carousel carousel_video carousel_publish` |
 | `visuals` | `render_visual(seg, duration, style, out_dir, ctx) -> {video, first_frame, tool, requested_tool, fallback_chain, errors}` |
 | 画面工具 | `@register("name") def render(spec, duration, style, out_dir, ctx) -> Path(mp4)`；不可用抛 `SkipTool`；降级链见 `visuals/base.py:FALLBACKS` |
 | `renderers.hyperframes.hf` | `render_card`、`panel_layout`、`render_panel(template, spec, style, …, files, **ctx)`、`compose`、`caption_groups`、`mix_audio`、`fix_final_loudness`、`first_frame` |
@@ -147,3 +149,11 @@ start.bat                                                            # 界面 ht
 - 风格系统：master.html.j2 新增 `skin` 质感层、字幕 mode box/underline/pop、转场 flash/whip/wipe/push/blur/cut（`hf.compose` 传 `skin=_D(...)`）。
   Jinja 数字字面量要写 0.12 不能写 .12；`is number` 对布尔也为真，判断时加 `is not boolean`。
   `extensions/style_reel.py` 渲染完整效果样片（静音、假词级时间），缓存 `_previews/<id>/reel_<hash>`；样图 `_previews/_sample.png`。
+- 图文：job.json `output`（video|carousel|both）、`carousel_kind`（article|gallery）、`carousel_size`（3:4|9:16，长文固定 3:4）、`carousel`（出图结果）；
+  稿子在 carousel.json（image = {source: none|ai|stock|frame|chart|diagram|code, prompt, query, t, spec, caption, file}）。
+  carousel.html.j2 一份 HTML 放全部页：JS 按溢出二分逐字填满一页（在标点处断开、不切开 [[强调]]），小标题不落页尾，
+  图片剩余空间够就压低高度（图解需 ≥ 560px）；Playwright 逐个 `.page` 截图。hf._env 不自动转义：render.py 先整体 html.escape 再传模板。
+  图集页 JS 必须 `await img.decode()` 后再读 naturalWidth（否则全部当横图）。配图缓存键含来源/描述/比例（图解类再含风格）。
+  `ai_image.image_png(prompt, style, cache_dir, ratio)` 是生图公共入口（9:16/16:9 的 Codex 缓存键与旧版一致）。
+  图库照片走 `adapter.search_photos`（同一组 Pexels/Pixabay key 直接调图片接口），Codex 看候选挑对题的，都不对题改 AI 生图。
+
