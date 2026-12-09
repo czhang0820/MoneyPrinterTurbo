@@ -11,9 +11,17 @@
 import { install as installPeople } from "./people.js";
 import { install as installAnimals } from "./animals_more.js";
 import { install as installFriends } from "./friends.js";
+import { install as installRigKids, loadRigs } from "./rigkid.js";
 const NS = "http://www.w3.org/2000/svg";
 
 export function run(build, opt) {
+  const ready = loadRigs().then((rigData) => start(build, opt, rigData));
+  const hf = window.__hf ??= {};
+  (hf.buildReady ??= {}).kidkit = ready;
+  return ready;
+}
+
+async function start(build, opt, rigData) {
   // 属性值出现 NaN / undefined 时直接报错，并指出 scene.js 的行号（否则浏览器只说“Expected number”）
   if (!Element.prototype.__kkGuard) {
     const sa = Element.prototype.setAttribute;
@@ -1600,20 +1608,43 @@ export function run(build, opt) {
       const gl = Array.from({ length: 14 }, () => ({ x: r() * W * 1.6 - W * 0.3, y: y + 60 + r() * (H - y), w: 30 + r() * 50 }));
       const glEls = gl.map((q) => el("path", { d: `M0 0 Q${q.w * 0.46} -4 ${q.w} 0 M${q.w * 0.28} 7 q${q.w * 0.2} -2 ${q.w * 0.46} 0`,
         fill: "none", stroke: "#ffffef", "stroke-width": 2.5, "stroke-linecap": "round", opacity: 0.62 }, glints));
-      const wave = (yy, amp, k, ph) => { let d = `M${-W} ${H * 2} L${-W} ${yy}`;
-        for (let xx = -W; xx <= W * 2; xx += 30) d += ` L${xx} ${(yy + amp * Math.sin(xx * k + ph)).toFixed(1)}`;
-        return d + ` L${W * 2} ${H * 2} Z`; };
+      const waveEdge = (surface, step = 30) => {
+        let d = `M${-W} ${surface(-W)}`;
+        for (let xx = -W + step; xx < W * 2; xx += step) d += `L${xx} ${surface(xx).toFixed(2)}`;
+        return d + `L${W * 2} ${surface(W * 2)}`;
+      };
+      const submerged = (edge) => edge + `V${H * 2}H${-W}Z`;
       const o = {
         g, y,
         set({ t = 0, speed = 1, amp = 14 } = {}) {
-          back.setAttribute("d", wave(y - 18, amp, 0.012, t * 1.7 * speed + 1));
-          front.setAttribute("d", wave(y, amp, 0.009, -t * 2.2 * speed));
+          back.setAttribute("d", submerged(waveEdge((x) => y - 18 + amp * Math.sin(x * 0.012 + t * 1.7 * speed + 1))));
+          front.setAttribute("d", submerged(waveEdge((x) => o.surface(x, t, speed, amp))));
           gl.forEach((q, i) => { const xx = ((q.x + t * 60 * speed) % (W * 1.6) + W * 1.6) % (W * 1.6) - W * 0.3;
             glEls[i].setAttribute("transform", `translate(${xx.toFixed(1)} ${q.y.toFixed(1)})`); });
           return o;
         },
         // 某个 x 处水面的高度（让船、鸭子随波起伏）
         surface(x, t = 0, speed = 1, amp = 14) { return y + amp * Math.sin(x * 0.009 - t * 2.2 * speed); },
+        // 在船之后创建。与河面使用同一渐变，遮住近侧水线以下的船壳和桨叶。
+        foreground(level, frontLayer = layer, fill = depth) {
+          const group = el("g", {}, L(frontLayer));
+          const veil = el("path", { fill, "data-foreground-water": "" }, group);
+          const edge = el("path", { fill: "none", stroke: "#e5f7ee", "stroke-width": 1.8, opacity: 0.28 }, group);
+          const effects = el("g", {}, group);
+          let clock = { t: 0, speed: 1, amp: 4 };
+          const near = {
+            g: group, effects,
+            surface(x) { return level + o.surface(x, clock.t, clock.speed, clock.amp) - y; },
+            set(p = {}) {
+              Object.assign(clock, p);
+              const path = waveEdge(near.surface, 12);
+              veil.setAttribute("d", submerged(path));
+              edge.setAttribute("d", path);
+              return near;
+            },
+          };
+          return near.set();
+        },
       };
       return o.set({});
     },
@@ -1683,26 +1714,50 @@ export function run(build, opt) {
       line(hull, `M${-rimX + 34} -13 Q${-w * 0.16} 7 0 4 Q${w * 0.31} 5 ${rimX - 38} -13`, ink(color), 1.4).setAttribute("opacity", 0.35);
       contour(hull, `M${-rimX} -81 Q0 -76 ${rimX} -82 Q${rimX + 8} -80 ${rimX + 5} -72
         Q0 -62 ${-rimX - 4} -72 Q${-rimX - 8} -78 ${-rimX} -81 Z`, wash(mix(color, "#936246", 0.61)), ink(color), 2.3);
+      const rowing = el("g", {}, root);
       const st = { x, y, rot: 0, s: 1 };
+      let foreground, waterOffset;
       const o = {
-        root, inside, hull,
-        set(p = {}) { Object.assign(st, p); root.setAttribute("transform", tf(st.x, st.y, st.s, st.rot)); return o; },
+        root, inside, hull, rowing,
+        get foreground() { return foreground; },
+        get waterOffset() { return waterOffset; },
+        rotation: () => st.rot,
+        scale: () => st.s,
+        worldPoint(x, y) {
+          const rad = st.rot * Math.PI / 180, sn = Math.sin(rad), cs = Math.cos(rad);
+          return [st.x + st.s * (x * cs - y * sn), st.y + st.s * (x * sn + y * cs)];
+        },
+        floatOn(surface, draft = 1 / 3) {
+          foreground = surface;
+          waterOffset = 62 - 140 * clamp(draft);
+          return o.set();
+        },
+        set(p = {}) {
+          Object.assign(st, p);
+          if (foreground && p.y == null) st.y = foreground.surface(st.x) - waterOffset * st.s;
+          root.setAttribute("transform", tf(st.x, st.y, st.s, st.rot));
+          return o;
+        },
         seats(n) { return Array.from({ length: n }, (_, i) => ({ x: (n === 1 ? 0 : -w * 0.36 + (w * 0.72) * i / (n - 1)), y: -60 })); },
         // 让角色坐进船里（角色坐标改为船内坐标）
-        seat(actor, i, n, s = 0.62) { const p = o.seats(n)[i]; o.inside.appendChild(actor.root); actor.set({ x: p.x, y: p.y, s, sit: true }); return actor; },
+        seat(actor, i, n, s = 0.62) { const p = o.seats(n)[i]; o.inside.appendChild(actor.root); actor.mountBoat?.(o); actor.set({ x: p.x, y: p.y, s, sit: true }); return actor; },
       };
       return o.set({});
     },
     // 船桨 / 木棍类道具：不放进任何层，交给角色 kid.hold(K.paddle(), "R", {rot}) 拿在手里；原点在握把处
-    paddle(len = 260, color = "#a8703f") {
+    paddle(len = 260, color = "#a8703f", topGrip = false) {
       const g = el("g", {});
-      el("rect", { x: -8, y: -40, width: 16, height: len + 40, rx: 8, fill: wash(color), ...stroke, stroke: ink(color), "stroke-width": 2.8 }, g);
-      contour(g, `M-12 ${len - 18} C-32 ${len - 2} -37 ${len + 55} -21 ${len + 74}
+      const top = topGrip ? -7 : -40;
+      const shaft = el("rect", { x: -8, y: top, width: 16, height: len - top, rx: 8, fill: wash(color), ...stroke, stroke: ink(color), "stroke-width": 2.8 }, g);
+      if (topGrip) el("rect", { x: -17, y: -9, width: 34, height: 10, rx: 5, fill: wash(color),
+        ...stroke, stroke: ink(color), "stroke-width": 2.4 }, g);
+      const blade = el("g", {}, g);
+      contour(blade, `M-12 ${len - 18} C-32 ${len - 2} -37 ${len + 55} -21 ${len + 74}
         C-11 ${len + 92} 12 ${len + 90} 22 ${len + 73} C39 ${len + 48} 29 ${len - 5} 13 ${len - 17} Q0 ${len - 30} -12 ${len - 18} Z`,
         wash(shade(color, 0.28)), ink(color), 2.7);
-      line(g, `M-11 ${len + 2} Q-22 ${len + 27} -15 ${len + 59} M4 ${len + 20} Q12 ${len + 43} 5 ${len + 70}`,
+      line(blade, `M-11 ${len + 2} Q-22 ${len + 27} -15 ${len + 59} M4 ${len + 20} Q12 ${len + 43} 5 ${len + 70}`,
         shade(color, 0.5), 1.5);
-      return { g };
+      return { g, shaft, blade, kind: "paddle", len, color };
     },
     // 任意道具：先建一个不在层里的组，自己往里画（K.el(tag, attrs, prop.g)），再 hold 或 place
     prop() { return { g: el("g", {}) }; },
@@ -1763,6 +1818,12 @@ export function run(build, opt) {
       const vis = Math.max(0, Math.min(b.x + b.w, W) - Math.max(b.x, 0)) * Math.max(0, Math.min(b.y + b.h, H) - Math.max(b.y, 0)) / (b.w * b.h);
       if (vis < 0.6 && vis > 0) note(`t=${t.toFixed(1)}s ${nm} 有 ${(100 - vis * 100).toFixed(0)}% 在画面外`);
       if (isPerson(a) && b.h < H * 0.1 && vis > 0.5) note(`t=${t.toFixed(1)}s ${nm} 太小（高 ${(b.h / H * 100).toFixed(0)}% 画面），主角至少占画面高度 12%`);
+      if (isPerson(a) && a.headNode && a.headNode.getCTM) {
+        const m = a.headNode.getCTM();
+        const sx = Math.hypot(m.a, m.b), sy = Math.hypot(m.c, m.d);
+        if (sx > 0 && sy > 0 && Math.abs(sx / sy - 1) > 0.08)
+          note(`t=${t.toFixed(1)}s ${nm} 被非等比缩放（横 ${sx.toFixed(2)} / 竖 ${sy.toFixed(2)}，人物被拉长或压扁）：只能用 set({s}) 等比缩放，不要把角色放进 scale(x y) 不相等的组里`);
+      }
       if (isPerson(a) && b.y + b.h * 0.35 > CAP_TOP && vis > 0.5) note(`t=${t.toFixed(1)}s ${nm} 的脸进入了底部歌词区（y>${Math.round(CAP_TOP)}），请把角色往上放`);
     }
     // 人物的头互相遮挡
@@ -1780,33 +1841,37 @@ export function run(build, opt) {
   const kit = {
     W, H, D, PAL, svg, defs, layers, fx, el, grad, lerp, clamp, ease, span, rand, rng, shade, stroke, OUT, SW, tf,
     hex, mix, ink, paint, radial, wash, contour, line, oval, dot, patch, fabricPattern, glossEye, kidHair, kidHat, SKIN,
-    envAt, beatIndex, beatPhase, beatPulse, actors, kid, animal,
+    envAt, wordAt, beatIndex, beatPhase, beatPulse, actors, kid, animal, kidPoses,
+    rigData, cast: opt.cast || {}, paddleProp: scenery.paddle,
   };
-  const EXTRA_ANIMALS = {}, PEOPLE = {}, FRIENDS = {};
+  const EXTRA_ANIMALS = {}, PEOPLE = {}, FRIENDS = {}, RIG_KIDS = {};
+  installRigKids(kit, RIG_KIDS);
   installAnimals(kit, EXTRA_ANIMALS);
   installPeople(kit, PEOPLE);
   installFriends(kit, FRIENDS);
-  const person = (role, spec = {}, layer = "mid") => {
-    if (!Object.hasOwn(PEOPLE, role)) throw new Error(`K.person 没有「${role}」（可用 ${Object.keys(PEOPLE).join(" ") || "无"}）`);
+  const personSvg = (role, spec = {}, layer = "mid") => {
+    if (!Object.hasOwn(PEOPLE, role)) throw new Error(`K.personSvg 没有「${role}」（可用 ${Object.keys(PEOPLE).join(" ") || "无"}）`);
     return PEOPLE[role](spec, layer);
   };
+  const person = (role, spec = {}, layer = "mid") => RIG_KIDS.person(role, spec, layer) ?? personSvg(role, spec, layer);
   const friend = (kind, spec = {}, layer = "mid") => {
     if (!Object.hasOwn(FRIENDS, kind)) throw new Error(`K.friend 没有「${kind}」（可用 ${Object.keys(FRIENDS).join(" ") || "无"}）`);
     return FRIENDS[kind](spec, layer);
   };
 
   const K = {
-    person, friend, roster: () => ({ animals: [...Object.keys(animalColors), ...Object.keys(EXTRA_ANIMALS)],
-                                     people: Object.keys(PEOPLE), friends: Object.keys(FRIENDS) }),
+    person, personSvg, friend, roster: () => ({ animals: [...Object.keys(animalColors), ...Object.keys(EXTRA_ANIMALS)],
+                                              people: [...new Set([...RIG_KIDS.roles, ...Object.keys(PEOPLE)])],
+                                              friends: Object.keys(FRIENDS) }),
     W, H, D, PAL, svg, defs, layers, fx, el, grad, lerp, clamp, ease, span, rand, rng, shade, stroke, OUT,
     song: SONG, beats, tempo: SONG.tempo || 100, beatIndex, beatPhase, beatPulse, sing: envAt, wordAt, lineAt, capTop: CAP_TOP,
     camera(p = {}) { Object.assign(cam, p); applyCam(); },
-    kid, animal, ...scenery, ...effects, cast: opt.cast || {},
+    kid: RIG_KIDS.kid, kidSvg: kid, kids: RIG_KIDS.looks, animal, ...scenery, ...effects, cast: opt.cast || {},
     // 按导演定好的角色表建角色（保证各段外观一致）：K.actor("mia")
     actor(id, layer = "mid") {
       const c = (opt.cast || {})[id];
       if (!c) throw new Error(`角色表里没有 ${id}（可用：${Object.keys(opt.cast || {}).join("、")}）`);
-      if (c.type === "kid") return kid({ ...c, name: id }, layer);
+      if (c.type === "kid") return RIG_KIDS.kid({ ...c, name: id }, layer);
       if (c.type === "person") return person(c.role, { ...c, name: id }, layer);
       if (Object.hasOwn(FRIENDS, c.type)) return friend(c.type, { ...c, name: id }, layer);
       return animal(c.type, { ...c, name: id }, layer);
@@ -1815,6 +1880,7 @@ export function run(build, opt) {
   applyCam();
   const update = build(K);
   if (typeof update !== "function") throw new Error("build(K) 必须返回 (t) => {...}");
+  await RIG_KIDS.ready();
 
   function renderAt(t) { t = Math.max(0, Math.min(D, t)); update(t); applyCam(); }
   window.__kk = {

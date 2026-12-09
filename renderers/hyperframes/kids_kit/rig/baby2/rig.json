@@ -1,0 +1,482 @@
+{
+  "gender": "female",
+  "age": 1,
+  "description": "粉色连体衣、小花口水巾与头顶小揪揪，坐姿及爬姿",
+  "height": 337,
+  "id": "baby2",
+  "resolution": 900,
+  "headPivot": [
+    -1,
+    -179
+  ],
+  "skin": "#fcd7ba",
+  "arms": {
+    "L": {
+      "pivot": [
+        -51,
+        -155
+      ],
+      "upper": 53.74011537017761,
+      "lower": 53.075418038862395,
+      "upperRest": 45.0,
+      "foreRest": -2.2906100426385265,
+      "grip": [
+        0,
+        4
+      ]
+    },
+    "R": {
+      "pivot": [
+        51,
+        -156
+      ],
+      "upper": 53.74011537017761,
+      "lower": 53.600373133029585,
+      "upperRest": -45.0,
+      "foreRest": 8.343891584033095,
+      "grip": [
+        0,
+        4
+      ]
+    }
+  },
+  "legs": {
+    "L": {
+      "pivot": [
+        -32,
+        -40
+      ],
+      "upper": 49.9799959983992,
+      "upperRest": 70.11483488614456,
+      "foreRest": -63.40499807838763
+    },
+    "R": {
+      "pivot": [
+        31,
+        -40
+      ],
+      "upper": 49.24428900898052,
+      "upperRest": -66.03751102542182,
+      "foreRest": 71.98437407939531
+    }
+  },
+  "sprites": {
+    "head": {
+      "file": "head.png",
+      "width": 313.5,
+      "height": 230.5,
+      "x": -165.0,
+      "y": -220.0
+    },
+    "blink": {
+      "file": "blink.png",
+      "width": 136.0,
+      "height": 57.5,
+      "x": -71.0,
+      "y": -88.0
+    },
+    "closed": {
+      "file": "closed.png",
+      "width": 23.0,
+      "height": 5.0,
+      "x": -12.5,
+      "y": -21.5
+    },
+    "small": {
+      "file": "small.png",
+      "width": 30.0,
+      "height": 16.5,
+      "x": -15.75,
+      "y": -29.0
+    },
+    "open": {
+      "file": "open.png",
+      "width": 35.0,
+      "height": 28.5,
+      "x": -18.25,
+      "y": -35.0
+    },
+    "wide": {
+      "file": "wide.png",
+      "width": 41.5,
+      "height": 26.5,
+      "x": -21.5,
+      "y": -34.0
+    },
+    "o": {
+      "file": "o.png",
+      "width": 22.5,
+      "height": 36.0,
+      "x": -12.0,
+      "y": -38.75
+    },
+    "torso": {
+      "file": "torso.png",
+      "width": 203.5,
+      "height": 214.0,
+      "x": -111.0,
+      "y": -190.0
+    },
+    "upperL": {
+      "file": "upperL.png",
+      "width": 74.0,
+      "height": 88.5,
+      "x": -46.0,
+      "y": -17.0
+    },
+    "foreL": {
+      "file": "foreL.png",
+      "width": 50.5,
+      "height": 87.0,
+      "x": -20.5,
+      "y": -18.0
+    },
+    "handL": {
+      "file": "handL.png",
+      "width": 39.5,
+      "height": 54.5,
+      "x": -17.0,
+      "y": -0.5
+    },
+    "gripL": {
+      "file": "gripL.png",
+      "width": 27.0,
+      "height": 24.0,
+      "x": -13.5,
+      "y": -8.5
+    },
+    "pointL": {
+      "file": "pointL.png",
+      "width": 23.5,
+      "height": 33.0,
+      "x": -11.5,
+      "y": -3.0
+    },
+    "thighL": {
+      "file": "thighL.png",
+      "width": 96.5,
+      "height": 104.0,
+      "x": -36.5,
+      "y": -28.5
+    },
+    "shinL": {
+      "file": "shinL.png",
+      "width": 93.0,
+      "height": 101.0,
+      "x": -42.5,
+      "y": -25.5
+    },
+    "upperR": {
+      "file": "upperR.png",
+      "width": 78.0,
+      "height": 88.0,
+      "x": -28.0,
+      "y": -16.5
+    },
+    "foreR": {
+      "file": "foreR.png",
+      "width": 83.5,
+      "height": 87.5,
+      "x": -38.5,
+      "y": -18.0
+    },
+    "handR": {
+      "file": "handR.png",
+      "width": 42.5,
+      "height": 49.5,
+      "x": -24.5,
+      "y": -0.5
+    },
+    "gripR": {
+      "file": "gripR.png",
+      "width": 27.0,
+      "height": 24.0,
+      "x": -13.5,
+      "y": -8.5
+    },
+    "pointR": {
+      "file": "pointR.png",
+      "width": 23.5,
+      "height": 33.0,
+      "x": -12.0,
+      "y": -3.0
+    },
+    "thighR": {
+      "file": "thighR.png",
+      "width": 97.5,
+      "height": 104.5,
+      "x": -61.0,
+      "y": -29.5
+    },
+    "shinR": {
+      "file": "shinR.png",
+      "width": 95.0,
+      "height": 98.0,
+      "x": -55.5,
+      "y": -25.5
+    }
+  },
+  "layerOrder": [
+    "legs",
+    "torso",
+    "arms",
+    "head",
+    "props"
+  ],
+  "parents": {
+    "head": "torso",
+    "upper": "torso",
+    "fore": "upper",
+    "hand": "fore",
+    "thigh": "hip",
+    "shin": "thigh",
+    "blink": "head",
+    "mouth": "head"
+  },
+  "armLayers": "behind",
+  "sourceRest": true,
+  "kind": "baby",
+  "role": "baby",
+  "crawl": {
+    "gender": "female",
+    "age": 1,
+    "description": "粉色连体衣、小花口水巾与头顶小揪揪，坐姿及爬姿",
+    "height": 337,
+    "id": "baby2",
+    "resolution": 900,
+    "headPivot": [
+      193,
+      -40
+    ],
+    "skin": "#fcd2b9",
+    "arms": {
+      "L": {
+        "pivot": [
+          125,
+          -24
+        ],
+        "upper": 73.00684899377592,
+        "lower": 77.78174593052023,
+        "upperRest": -0.7848246029918882,
+        "foreRest": -7.345277751164092,
+        "grip": [
+          0,
+          4
+        ],
+        "handRest": -63.43494882292201
+      },
+      "R": {
+        "pivot": [
+          274,
+          16
+        ],
+        "upper": 63.071388124885914,
+        "lower": 45.221676218380054,
+        "upperRest": -25.34617594194669,
+        "foreRest": -9.749640845079433,
+        "grip": [
+          0,
+          4
+        ],
+        "handRest": -40.86793974504741
+      }
+    },
+    "legs": {
+      "L": {
+        "pivot": [
+          -9,
+          -12
+        ],
+        "upper": 116.1077086157504,
+        "upperRest": 2.4681179138285407,
+        "foreRest": 79.81005628604049
+      },
+      "R": {
+        "pivot": [
+          81,
+          55
+        ],
+        "upper": 42.04759208325728,
+        "upperRest": 2.7263109939062655,
+        "foreRest": 59.76168638224229
+      }
+    },
+    "sprites": {
+      "head": {
+        "file": "crawl_head.png",
+        "width": 497.0,
+        "height": 278.5,
+        "x": -307.5,
+        "y": -258.0
+      },
+      "blink": {
+        "file": "crawl_blink.png",
+        "width": 149.5,
+        "height": 73.5,
+        "x": -27.5,
+        "y": -99.5
+      },
+      "closed": {
+        "file": "crawl_closed.png",
+        "width": 24.0,
+        "height": 5.0,
+        "x": 45.0,
+        "y": -16.5
+      },
+      "small": {
+        "file": "crawl_small.png",
+        "width": 32.0,
+        "height": 19.5,
+        "x": 41.25,
+        "y": -25.5
+      },
+      "open": {
+        "file": "crawl_open.png",
+        "width": 37.5,
+        "height": 33.0,
+        "x": 38.5,
+        "y": -32.25
+      },
+      "wide": {
+        "file": "crawl_wide.png",
+        "width": 44.0,
+        "height": 30.5,
+        "x": 35.25,
+        "y": -31.0
+      },
+      "o": {
+        "file": "crawl_o.png",
+        "width": 23.5,
+        "height": 41.5,
+        "x": 45.5,
+        "y": -36.5
+      },
+      "torso": {
+        "file": "crawl_torso.png",
+        "width": 331.5,
+        "height": 162.5,
+        "x": -52.0,
+        "y": -61.0
+      },
+      "upperL": {
+        "file": "crawl_upperL.png",
+        "width": 82.0,
+        "height": 124.5,
+        "x": -40.0,
+        "y": -29.5
+      },
+      "foreL": {
+        "file": "crawl_foreL.png",
+        "width": 74.5,
+        "height": 119.5,
+        "x": -36.5,
+        "y": -23.0
+      },
+      "handL": {
+        "file": "crawl_handL.png",
+        "width": 91.0,
+        "height": 55.5,
+        "x": -22.5,
+        "y": -0.5
+      },
+      "gripL": {
+        "file": "crawl_gripL.png",
+        "width": 27.0,
+        "height": 24.0,
+        "x": -13.5,
+        "y": -8.5
+      },
+      "pointL": {
+        "file": "crawl_pointL.png",
+        "width": 23.5,
+        "height": 33.0,
+        "x": -11.5,
+        "y": -3.0
+      },
+      "thighL": {
+        "file": "crawl_thighL.png",
+        "width": 144.5,
+        "height": 179.5,
+        "x": -90.0,
+        "y": -43.5
+      },
+      "shinL": {
+        "file": "crawl_shinL.png",
+        "width": 83.0,
+        "height": 140.0,
+        "x": -51.5,
+        "y": -19.0
+      },
+      "upperR": {
+        "file": "crawl_upperR.png",
+        "width": 81.5,
+        "height": 107.5,
+        "x": -50.5,
+        "y": -23.5
+      },
+      "foreR": {
+        "file": "crawl_foreR.png",
+        "width": 70.0,
+        "height": 84.0,
+        "x": -40.5,
+        "y": -22.0
+      },
+      "handR": {
+        "file": "crawl_handR.png",
+        "width": 61.0,
+        "height": 67.5,
+        "x": -25.0,
+        "y": -0.5
+      },
+      "gripR": {
+        "file": "crawl_gripR.png",
+        "width": 27.0,
+        "height": 24.0,
+        "x": -13.5,
+        "y": -8.5
+      },
+      "pointR": {
+        "file": "crawl_pointR.png",
+        "width": 23.5,
+        "height": 33.0,
+        "x": -12.0,
+        "y": -3.0
+      },
+      "thighR": {
+        "file": "crawl_thighR.png",
+        "width": 75.5,
+        "height": 80.5,
+        "x": -46.0,
+        "y": -22.5
+      },
+      "shinR": {
+        "file": "crawl_shinR.png",
+        "width": 58.5,
+        "height": 66.0,
+        "x": -33.5,
+        "y": -15.0
+      }
+    },
+    "layerOrder": [
+      "legs",
+      "torso",
+      "arms",
+      "head",
+      "props"
+    ],
+    "parents": {
+      "head": "torso",
+      "upper": "torso",
+      "fore": "upper",
+      "hand": "fore",
+      "thigh": "hip",
+      "shin": "thigh",
+      "blink": "head",
+      "mouth": "head"
+    },
+    "armLayers": "behind",
+    "scale": 0.79,
+    "farSide": "R",
+    "sourceRest": true
+  }
+}

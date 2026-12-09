@@ -1,0 +1,238 @@
+{
+  "gender": "female",
+  "age": 3,
+  "description": "短卷发、草莓图案背心裙和红雨靴",
+  "height": 437,
+  "id": "anan",
+  "resolution": 900,
+  "headPivot": [
+    1,
+    -141
+  ],
+  "skin": "#fcc3a6",
+  "arms": {
+    "L": {
+      "pivot": [
+        -44,
+        -100
+      ],
+      "upper": 34.40930106817051,
+      "lower": 43.01162633521314,
+      "upperRest": 35.53767779197438,
+      "foreRest": 0.0,
+      "grip": [
+        0,
+        4
+      ]
+    },
+    "R": {
+      "pivot": [
+        45,
+        -100
+      ],
+      "upper": 34.828149534535996,
+      "lower": 43.829214001622255,
+      "upperRest": -39.17365797044423,
+      "foreRest": 4.395826604080355,
+      "grip": [
+        0,
+        4
+      ]
+    }
+  },
+  "legs": {
+    "L": {
+      "pivot": [
+        -27,
+        21
+      ],
+      "upper": 47.01063709417264,
+      "upperRest": 1.2188752351312977,
+      "foreRest": 1.7548558473488094
+    },
+    "R": {
+      "pivot": [
+        26,
+        21
+      ],
+      "upper": 47.0,
+      "upperRest": 0.0,
+      "foreRest": -1.4878675288277747
+    }
+  },
+  "sprites": {
+    "head": {
+      "file": "head.png",
+      "width": 226.5,
+      "height": 147.5,
+      "x": -113.0,
+      "y": -145.0
+    },
+    "blink": {
+      "file": "blink.png",
+      "width": 87.5,
+      "height": 34.5,
+      "x": -44.0,
+      "y": -61.0
+    },
+    "closed": {
+      "file": "closed.png",
+      "width": 17.0,
+      "height": 5.0,
+      "x": -8.5,
+      "y": -19.5
+    },
+    "small": {
+      "file": "small.png",
+      "width": 21.0,
+      "height": 11.5,
+      "x": -10.25,
+      "y": -24.5
+    },
+    "open": {
+      "file": "open.png",
+      "width": 24.5,
+      "height": 19.5,
+      "x": -12.0,
+      "y": -28.5
+    },
+    "wide": {
+      "file": "wide.png",
+      "width": 29.5,
+      "height": 18.0,
+      "x": -14.5,
+      "y": -27.75
+    },
+    "o": {
+      "file": "o.png",
+      "width": 15.5,
+      "height": 24.5,
+      "x": -7.5,
+      "y": -31.0
+    },
+    "torso": {
+      "file": "torso.png",
+      "width": 167.0,
+      "height": 199.5,
+      "x": -82.0,
+      "y": -152.0
+    },
+    "upperL": {
+      "file": "upperL.png",
+      "width": 53.5,
+      "height": 56.5,
+      "x": -24.0,
+      "y": -13.0
+    },
+    "foreL": {
+      "file": "foreL.png",
+      "width": 26.5,
+      "height": 58.5,
+      "x": -14.5,
+      "y": -8.0
+    },
+    "handL": {
+      "file": "handL.png",
+      "width": 30.5,
+      "height": 42.0,
+      "x": -14.5,
+      "y": -0.5
+    },
+    "gripL": {
+      "file": "gripL.png",
+      "width": 27.0,
+      "height": 24.0,
+      "x": -13.5,
+      "y": -8.5
+    },
+    "pointL": {
+      "file": "pointL.png",
+      "width": 23.5,
+      "height": 33.0,
+      "x": -11.5,
+      "y": -3.0
+    },
+    "thighL": {
+      "file": "thighL.png",
+      "width": 39.5,
+      "height": 75.5,
+      "x": -18.5,
+      "y": -17.5
+    },
+    "shinL": {
+      "file": "shinL.png",
+      "width": 43.0,
+      "height": 107.0,
+      "x": -21.5,
+      "y": -10.0
+    },
+    "upperR": {
+      "file": "upperR.png",
+      "width": 52.0,
+      "height": 56.5,
+      "x": -29.0,
+      "y": -13.0
+    },
+    "foreR": {
+      "file": "foreR.png",
+      "width": 26.5,
+      "height": 59.5,
+      "x": -15.0,
+      "y": -8.0
+    },
+    "handR": {
+      "file": "handR.png",
+      "width": 30.0,
+      "height": 40.5,
+      "x": -17.0,
+      "y": -0.5
+    },
+    "gripR": {
+      "file": "gripR.png",
+      "width": 27.0,
+      "height": 24.0,
+      "x": -13.5,
+      "y": -8.5
+    },
+    "pointR": {
+      "file": "pointR.png",
+      "width": 23.5,
+      "height": 33.0,
+      "x": -12.0,
+      "y": -3.0
+    },
+    "thighR": {
+      "file": "thighR.png",
+      "width": 42.0,
+      "height": 75.5,
+      "x": -23.5,
+      "y": -17.5
+    },
+    "shinR": {
+      "file": "shinR.png",
+      "width": 44.0,
+      "height": 106.5,
+      "x": -21.0,
+      "y": -10.0
+    }
+  },
+  "layerOrder": [
+    "legs",
+    "torso",
+    "arms",
+    "head",
+    "props"
+  ],
+  "parents": {
+    "head": "torso",
+    "upper": "torso",
+    "fore": "upper",
+    "hand": "fore",
+    "thigh": "hip",
+    "shin": "thigh",
+    "blink": "head",
+    "mouth": "head"
+  },
+  "kind": "kid",
+  "role": "kid"
+}

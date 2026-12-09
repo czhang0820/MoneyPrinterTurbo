@@ -1,0 +1,239 @@
+{
+  "gender": "female",
+  "age": 33,
+  "description": "白色高帽、双排扣厨师服、红领巾和深灰长裤",
+  "height": 720,
+  "id": "chef",
+  "resolution": 900,
+  "headPivot": [
+    0.5,
+    -122.5
+  ],
+  "skin": "#fbbda0",
+  "arms": {
+    "L": {
+      "pivot": [
+        -30.5,
+        -95.0
+      ],
+      "upper": 44.11632350955823,
+      "lower": 43.96020928066653,
+      "upperRest": 35.3112134396332,
+      "foreRest": -1.4404027292443828,
+      "grip": [
+        0,
+        4
+      ]
+    },
+    "R": {
+      "pivot": [
+        32,
+        -95
+      ],
+      "upper": 45.70010940905941,
+      "lower": 43.829214001622255,
+      "upperRest": -36.995271142707146,
+      "foreRest": 2.2174397763432694,
+      "grip": [
+        0,
+        4
+      ]
+    }
+  },
+  "legs": {
+    "L": {
+      "pivot": [
+        -23.0,
+        5.5
+      ],
+      "upper": 70.71421356417676,
+      "upperRest": 4.460848258516557,
+      "foreRest": 0.6348516610420516
+    },
+    "R": {
+      "pivot": [
+        24.5,
+        5.5
+      ],
+      "upper": 70.95244886541973,
+      "upperRest": -6.473955968672311,
+      "foreRest": 0.9464158170161365
+    }
+  },
+  "sprites": {
+    "head": {
+      "file": "head.png",
+      "width": 218.0,
+      "height": 164.5,
+      "x": -109.5,
+      "y": -155.5
+    },
+    "blink": {
+      "file": "blink.png",
+      "width": 75.0,
+      "height": 29.5,
+      "x": -38.0,
+      "y": -54.0
+    },
+    "closed": {
+      "file": "closed.png",
+      "width": 16.0,
+      "height": 5.0,
+      "x": -8.0,
+      "y": -16.5
+    },
+    "small": {
+      "file": "small.png",
+      "width": 19.5,
+      "height": 9.5,
+      "x": -9.5,
+      "y": -20.5
+    },
+    "open": {
+      "file": "open.png",
+      "width": 22.5,
+      "height": 16.5,
+      "x": -11.0,
+      "y": -24.0
+    },
+    "wide": {
+      "file": "wide.png",
+      "width": 27.0,
+      "height": 15.0,
+      "x": -13.25,
+      "y": -23.25
+    },
+    "o": {
+      "file": "o.png",
+      "width": 14.0,
+      "height": 20.5,
+      "x": -6.75,
+      "y": -26.0
+    },
+    "torso": {
+      "file": "torso.png",
+      "width": 96.5,
+      "height": 150.0,
+      "x": -47.5,
+      "y": -133.5
+    },
+    "upperL": {
+      "file": "upperL.png",
+      "width": 33.5,
+      "height": 63.0,
+      "x": -14.0,
+      "y": -7.5
+    },
+    "foreL": {
+      "file": "foreL.png",
+      "width": 31.0,
+      "height": 55.0,
+      "x": -16.0,
+      "y": -9.0
+    },
+    "handL": {
+      "file": "handL.png",
+      "width": 26.5,
+      "height": 58.0,
+      "x": -14.0,
+      "y": -7.0
+    },
+    "gripL": {
+      "file": "gripL.png",
+      "width": 27.0,
+      "height": 24.0,
+      "x": -13.5,
+      "y": -8.5
+    },
+    "pointL": {
+      "file": "pointL.png",
+      "width": 23.5,
+      "height": 33.0,
+      "x": -11.5,
+      "y": -3.0
+    },
+    "thighL": {
+      "file": "thighL.png",
+      "width": 50.0,
+      "height": 105.0,
+      "x": -24.5,
+      "y": -19.0
+    },
+    "shinL": {
+      "file": "shinL.png",
+      "width": 40.5,
+      "height": 112.5,
+      "x": -21.5,
+      "y": -14.5
+    },
+    "upperR": {
+      "file": "upperR.png",
+      "width": 35.0,
+      "height": 64.5,
+      "x": -20.0,
+      "y": -7.5
+    },
+    "foreR": {
+      "file": "foreR.png",
+      "width": 34.5,
+      "height": 53.5,
+      "x": -20.0,
+      "y": -9.0
+    },
+    "handR": {
+      "file": "handR.png",
+      "width": 26.0,
+      "height": 57.5,
+      "x": -13.5,
+      "y": -7.0
+    },
+    "gripR": {
+      "file": "gripR.png",
+      "width": 27.0,
+      "height": 24.0,
+      "x": -13.5,
+      "y": -8.5
+    },
+    "pointR": {
+      "file": "pointR.png",
+      "width": 23.5,
+      "height": 33.0,
+      "x": -12.0,
+      "y": -3.0
+    },
+    "thighR": {
+      "file": "thighR.png",
+      "width": 53.0,
+      "height": 105.0,
+      "x": -28.0,
+      "y": -19.0
+    },
+    "shinR": {
+      "file": "shinR.png",
+      "width": 40.0,
+      "height": 112.0,
+      "x": -21.5,
+      "y": -14.5
+    }
+  },
+  "layerOrder": [
+    "legs",
+    "torso",
+    "arms",
+    "head",
+    "props"
+  ],
+  "parents": {
+    "head": "torso",
+    "upper": "torso",
+    "fore": "upper",
+    "hand": "fore",
+    "thigh": "hip",
+    "shin": "thigh",
+    "blink": "head",
+    "mouth": "head"
+  },
+  "armLayers": "shoulders_behind",
+  "kind": "adult",
+  "role": "chef"
+}

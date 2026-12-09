@@ -1,0 +1,242 @@
+{
+  "gender": "female",
+  "age": 30,
+  "description": "及肩棕发，暖黄色针织开衫、奶油色衬衫、鼠尾草绿长裙和棕鞋",
+  "height": 720,
+  "id": "mom",
+  "resolution": 900,
+  "headScale": 1.25,
+  "assemblyHeight": 480.0,
+  "headPivot": [
+    -1,
+    -132
+  ],
+  "skin": "#fcb793",
+  "arms": {
+    "L": {
+      "pivot": [
+        -35,
+        -99
+      ],
+      "upper": 49.24428900898052,
+      "lower": 35.510561809129406,
+      "upperRest": 29.167613379577798,
+      "foreRest": 3.1798301198642314,
+      "grip": [
+        0,
+        4
+      ]
+    },
+    "R": {
+      "pivot": [
+        33,
+        -99
+      ],
+      "upper": 50.24937810560445,
+      "lower": 35.805027579936315,
+      "upperRest": -31.159304508344384,
+      "foreRest": -4.750418570833297,
+      "grip": [
+        0,
+        4
+      ]
+    }
+  },
+  "legs": {
+    "L": {
+      "pivot": [
+        -25,
+        3
+      ],
+      "upper": 85.28774824088158,
+      "upperRest": 4.7078522443722255,
+      "foreRest": -3.4758748417324954
+    },
+    "R": {
+      "pivot": [
+        25,
+        3
+      ],
+      "upper": 85.0235261559999,
+      "upperRest": -1.3478872801985986,
+      "foreRest": 0.7318273717993642
+    }
+  },
+  "sprites": {
+    "head": {
+      "file": "head.png",
+      "width": 198.5,
+      "height": 149.5,
+      "x": -94.5,
+      "y": -120.0
+    },
+    "blink": {
+      "file": "blink.png",
+      "width": 77.5,
+      "height": 31.5,
+      "x": -39.5,
+      "y": -55.5
+    },
+    "closed": {
+      "file": "closed.png",
+      "width": 17.0,
+      "height": 5.0,
+      "x": -9.5,
+      "y": -17.5
+    },
+    "small": {
+      "file": "small.png",
+      "width": 21.0,
+      "height": 10.0,
+      "x": -11.25,
+      "y": -21.75
+    },
+    "open": {
+      "file": "open.png",
+      "width": 24.5,
+      "height": 17.5,
+      "x": -13.0,
+      "y": -25.5
+    },
+    "wide": {
+      "file": "wide.png",
+      "width": 29.5,
+      "height": 16.0,
+      "x": -15.5,
+      "y": -24.75
+    },
+    "o": {
+      "file": "o.png",
+      "width": 15.5,
+      "height": 22.0,
+      "x": -8.5,
+      "y": -27.75
+    },
+    "torso": {
+      "file": "torso.png",
+      "width": 156.0,
+      "height": 263.5,
+      "x": -80.0,
+      "y": -143.0
+    },
+    "upperL": {
+      "file": "upperL.png",
+      "width": 29.5,
+      "height": 66.5,
+      "x": -13.5,
+      "y": -7.0
+    },
+    "foreL": {
+      "file": "foreL.png",
+      "width": 33.0,
+      "height": 48.0,
+      "x": -16.5,
+      "y": -9.5
+    },
+    "handL": {
+      "file": "handL.png",
+      "width": 48.5,
+      "height": 48.5,
+      "x": -15.0,
+      "y": 0.5
+    },
+    "gripL": {
+      "file": "gripL.png",
+      "width": 27.0,
+      "height": 24.0,
+      "x": -13.5,
+      "y": -8.5
+    },
+    "pointL": {
+      "file": "pointL.png",
+      "width": 23.5,
+      "height": 33.0,
+      "x": -11.5,
+      "y": -3.0
+    },
+    "thighL": {
+      "file": "thighL.png",
+      "width": 30.5,
+      "height": 105.5,
+      "x": -15.0,
+      "y": -11.5
+    },
+    "shinL": {
+      "file": "shinL.png",
+      "width": 35.5,
+      "height": 118.0,
+      "x": -19.0,
+      "y": -7.5
+    },
+    "upperR": {
+      "file": "upperR.png",
+      "width": 29.0,
+      "height": 50.0,
+      "x": -16.5,
+      "y": 10.5
+    },
+    "foreR": {
+      "file": "foreR.png",
+      "width": 30.0,
+      "height": 48.0,
+      "x": -16.5,
+      "y": -9.5
+    },
+    "handR": {
+      "file": "handR.png",
+      "width": 28.0,
+      "height": 46.5,
+      "x": -19.0,
+      "y": 0.5
+    },
+    "gripR": {
+      "file": "gripR.png",
+      "width": 27.0,
+      "height": 24.0,
+      "x": -13.5,
+      "y": -8.5
+    },
+    "pointR": {
+      "file": "pointR.png",
+      "width": 23.5,
+      "height": 33.0,
+      "x": -12.0,
+      "y": -3.0
+    },
+    "thighR": {
+      "file": "thighR.png",
+      "width": 30.0,
+      "height": 105.5,
+      "x": -15.0,
+      "y": -11.5
+    },
+    "shinR": {
+      "file": "shinR.png",
+      "width": 35.0,
+      "height": 118.0,
+      "x": -15.0,
+      "y": -7.5
+    }
+  },
+  "layerOrder": [
+    "legs",
+    "torso",
+    "arms",
+    "head",
+    "props"
+  ],
+  "parents": {
+    "head": "torso",
+    "upper": "torso",
+    "fore": "upper",
+    "hand": "fore",
+    "thigh": "hip",
+    "shin": "thigh",
+    "blink": "head",
+    "mouth": "head"
+  },
+  "armLayers": "shoulders_behind",
+  "legMotion": 0.42,
+  "kind": "adult",
+  "role": "mom"
+}

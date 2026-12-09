@@ -252,6 +252,38 @@ def lines_of(words: list[dict]) -> list[dict]:
     return out
 
 
+def force_align(voc_path: Path, lyrics: str, heard_lines: list[dict]) -> dict | None:
+    """有歌词时用 MMS_FA 强制对齐（跟主唱、修 Whisper 漏听 / 时间塌掉）；失败返回 None 保留 Whisper。"""
+    if not lyrics.strip():
+        return None
+    try:
+        import librosa
+        from extensions.kidsong import align
+        x = _read(voc_path)
+        x = librosa.resample(x.astype(np.float32), orig_sr=SR, target_sr=align.SR)
+        res = align.align(x, lyrics, heard_lines)
+        if res and res["score"] >= 0.03:
+            return res
+        logger.warning(f"[kidsong] 歌词对齐置信太低，保留 Whisper 时间：{res and res['score']}")
+    except Exception as e:  # noqa: BLE001
+        logger.warning(f"[kidsong] 歌词对齐失败，保留 Whisper 时间：{e}")
+    return None
+
+
+def realign(song_json: Path) -> dict:
+    """已处理过的歌重新对齐歌词（不重新分离 / 转写）。"""
+    song_json = Path(song_json)
+    song = json.loads(song_json.read_text(encoding="utf-8"))
+    heard = song.get("asr_lines") or song["lines"]
+    res = force_align(Path(song["files"]["vocals"]), song.get("lyrics", ""), heard)
+    if res:
+        song.setdefault("asr_words", song["words"])
+        song.setdefault("asr_lines", song["lines"])
+        song.update(words=res["words"], lines=res["lines"], align={k: res[k] for k in ("score", "blocks")})
+        song_json.write_text(json.dumps(song, ensure_ascii=False, indent=1), encoding="utf-8")
+    return song
+
+
 def process(src: Path, work: Path, lyrics: str = "", trim: tuple[float, float] | None = None) -> dict:
     """完整处理；trim 给定时用手动区间（秒，原音频时间）。"""
     work = Path(work)
@@ -274,12 +306,16 @@ def process(src: Path, work: Path, lyrics: str = "", trim: tuple[float, float] |
     s0 = region[0]
     kept = [dict(w, start=round(float(w["start"] - s0), 3), end=round(float(w["end"] - s0), 3))
             for w in words if region[0] <= w["start"] < region[1] and w.get("lyric", True)]
-    lines = lines_of(kept)
+    lines = lines_asr = lines_of(kept)
+    words_out = [{k: w[k] for k in ("text", "start", "end", "line")} for w in kept]
+    aligned = force_align(Path(files["vocals"]), lyrics, lines)
+    if aligned:
+        words_out, lines = aligned["words"], aligned["lines"]
     tempo, beats = beats_of(Path(files["mix"]))
     song = {"src": str(src), "source_duration": round(total, 2), "region": [round(float(region[0]), 2), round(float(region[1]), 2)],
             "duration": round(region[1] - region[0], 3), "tempo": round(tempo, 1), "beats": beats,
             "env_fps": ENV_FPS, "env": envelope(Path(files["vocals"])),
-            "words": [{k: w[k] for k in ("text", "start", "end", "line")} for w in kept], "lines": lines,
-            "all_words": words, "files": files, "lyrics": lyrics}
+            "words": words_out, "lines": lines, "align": {k: aligned[k] for k in ("score", "blocks")} if aligned else None,
+            "asr_words": [{k: w[k] for k in ("text", "start", "end", "line")} for w in kept], "asr_lines": lines_asr, "all_words": words, "files": files, "lyrics": lyrics}
     (work / "song.json").write_text(json.dumps(song, ensure_ascii=False, indent=1), encoding="utf-8")
     return song

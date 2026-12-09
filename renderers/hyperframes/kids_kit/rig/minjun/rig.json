@@ -1,0 +1,238 @@
+{
+  "gender": "male",
+  "age": 4,
+  "description": "刺猬头，红色白条运动夹克、运动短裤和运动鞋",
+  "height": 454,
+  "id": "minjun",
+  "resolution": 900,
+  "headPivot": [
+    0,
+    -122
+  ],
+  "skin": "#fccaad",
+  "arms": {
+    "L": {
+      "pivot": [
+        -43,
+        -90
+      ],
+      "upper": 39.66106403010388,
+      "lower": 43.01162633521314,
+      "upperRest": 33.690067525979785,
+      "foreRest": 1.8476102659945965,
+      "grip": [
+        0,
+        4
+      ]
+    },
+    "R": {
+      "pivot": [
+        43,
+        -90
+      ],
+      "upper": 41.617304093369626,
+      "lower": 40.496913462633174,
+      "upperRest": -35.21759296819271,
+      "foreRest": 2.312350045204809,
+      "grip": [
+        0,
+        4
+      ]
+    }
+  },
+  "legs": {
+    "L": {
+      "pivot": [
+        -28,
+        0
+      ],
+      "upper": 82.0,
+      "upperRest": 0.0,
+      "foreRest": 4.455602833326317
+    },
+    "R": {
+      "pivot": [
+        27,
+        0
+      ],
+      "upper": 82.0,
+      "upperRest": 0.0,
+      "foreRest": -5.194428907734799
+    }
+  },
+  "sprites": {
+    "head": {
+      "file": "head.png",
+      "width": 197.5,
+      "height": 153.5,
+      "x": -81.0,
+      "y": -149.0
+    },
+    "blink": {
+      "file": "blink.png",
+      "width": 86.5,
+      "height": 34.5,
+      "x": -44.0,
+      "y": -62.0
+    },
+    "closed": {
+      "file": "closed.png",
+      "width": 17.0,
+      "height": 5.0,
+      "x": -8.5,
+      "y": -17.5
+    },
+    "small": {
+      "file": "small.png",
+      "width": 21.0,
+      "height": 12.5,
+      "x": -10.25,
+      "y": -23.0
+    },
+    "open": {
+      "file": "open.png",
+      "width": 24.5,
+      "height": 22.0,
+      "x": -12.0,
+      "y": -27.75
+    },
+    "wide": {
+      "file": "wide.png",
+      "width": 29.5,
+      "height": 20.0,
+      "x": -14.5,
+      "y": -26.75
+    },
+    "o": {
+      "file": "o.png",
+      "width": 15.5,
+      "height": 27.5,
+      "x": -7.5,
+      "y": -30.5
+    },
+    "torso": {
+      "file": "torso.png",
+      "width": 101.0,
+      "height": 139.5,
+      "x": -51.0,
+      "y": -133.0
+    },
+    "upperL": {
+      "file": "upperL.png",
+      "width": 54.5,
+      "height": 65.0,
+      "x": -31.5,
+      "y": -14.0
+    },
+    "foreL": {
+      "file": "foreL.png",
+      "width": 43.5,
+      "height": 63.0,
+      "x": -15.5,
+      "y": -11.0
+    },
+    "handL": {
+      "file": "handL.png",
+      "width": 35.0,
+      "height": 47.0,
+      "x": -13.0,
+      "y": -0.5
+    },
+    "gripL": {
+      "file": "gripL.png",
+      "width": 27.0,
+      "height": 24.0,
+      "x": -13.5,
+      "y": -8.5
+    },
+    "pointL": {
+      "file": "pointL.png",
+      "width": 23.5,
+      "height": 33.0,
+      "x": -11.5,
+      "y": -3.0
+    },
+    "thighL": {
+      "file": "thighL.png",
+      "width": 62.0,
+      "height": 112.5,
+      "x": -33.0,
+      "y": -19.5
+    },
+    "shinL": {
+      "file": "shinL.png",
+      "width": 45.0,
+      "height": 108.5,
+      "x": -27.5,
+      "y": -10.0
+    },
+    "upperR": {
+      "file": "upperR.png",
+      "width": 57.0,
+      "height": 67.0,
+      "x": -25.0,
+      "y": -14.0
+    },
+    "foreR": {
+      "file": "foreR.png",
+      "width": 40.5,
+      "height": 60.5,
+      "x": -27.0,
+      "y": -11.0
+    },
+    "handR": {
+      "file": "handR.png",
+      "width": 33.5,
+      "height": 45.5,
+      "x": -22.0,
+      "y": -0.5
+    },
+    "gripR": {
+      "file": "gripR.png",
+      "width": 27.0,
+      "height": 24.0,
+      "x": -13.5,
+      "y": -8.5
+    },
+    "pointR": {
+      "file": "pointR.png",
+      "width": 23.5,
+      "height": 33.0,
+      "x": -12.0,
+      "y": -3.0
+    },
+    "thighR": {
+      "file": "thighR.png",
+      "width": 60.5,
+      "height": 112.5,
+      "x": -28.0,
+      "y": -19.5
+    },
+    "shinR": {
+      "file": "shinR.png",
+      "width": 49.0,
+      "height": 109.0,
+      "x": -22.5,
+      "y": -10.0
+    }
+  },
+  "layerOrder": [
+    "legs",
+    "torso",
+    "arms",
+    "head",
+    "props"
+  ],
+  "parents": {
+    "head": "torso",
+    "upper": "torso",
+    "fore": "upper",
+    "hand": "fore",
+    "thigh": "hip",
+    "shin": "thigh",
+    "blink": "head",
+    "mouth": "head"
+  },
+  "kind": "kid",
+  "role": "kid"
+}

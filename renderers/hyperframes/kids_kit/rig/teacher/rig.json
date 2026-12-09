@@ -1,0 +1,242 @@
+{
+  "gender": "female",
+  "age": 27,
+  "description": "低马尾，白衬衫配深蓝背心裙，胸前别名牌，搭配黑色玛丽珍鞋",
+  "height": 720,
+  "id": "teacher",
+  "resolution": 900,
+  "headScale": 1.28,
+  "assemblyHeight": 482.2,
+  "headPivot": [
+    1,
+    -129
+  ],
+  "skin": "#fdc6ac",
+  "arms": {
+    "L": {
+      "pivot": [
+        -31,
+        -99
+      ],
+      "upper": 53.71219600798314,
+      "lower": 51.478150704935004,
+      "upperRest": 24.179107146689176,
+      "foreRest": 4.875496952387969,
+      "grip": [
+        0,
+        4
+      ]
+    },
+    "R": {
+      "pivot": [
+        37,
+        -100
+      ],
+      "upper": 54.62600113499065,
+      "lower": 50.53711507397311,
+      "upperRest": -23.74949449286676,
+      "foreRest": -3.3225857451260055,
+      "grip": [
+        0,
+        4
+      ]
+    }
+  },
+  "legs": {
+    "L": {
+      "pivot": [
+        -19,
+        4
+      ],
+      "upper": 93.13431161500041,
+      "upperRest": 3.077455399424377,
+      "foreRest": -0.5326510196112828
+    },
+    "R": {
+      "pivot": [
+        20,
+        4
+      ],
+      "upper": 93.13431161500041,
+      "upperRest": -3.077455399424377,
+      "foreRest": 1.1683029664280002
+    }
+  },
+  "sprites": {
+    "head": {
+      "file": "head.png",
+      "width": 159.0,
+      "height": 137.5,
+      "x": -62.5,
+      "y": -115.0
+    },
+    "blink": {
+      "file": "blink.png",
+      "width": 78.5,
+      "height": 31.5,
+      "x": -38.5,
+      "y": -53.5
+    },
+    "closed": {
+      "file": "closed.png",
+      "width": 16.0,
+      "height": 5.0,
+      "x": -8.0,
+      "y": -14.5
+    },
+    "small": {
+      "file": "small.png",
+      "width": 19.5,
+      "height": 8.5,
+      "x": -9.5,
+      "y": -18.0
+    },
+    "open": {
+      "file": "open.png",
+      "width": 22.5,
+      "height": 15.0,
+      "x": -11.0,
+      "y": -21.25
+    },
+    "wide": {
+      "file": "wide.png",
+      "width": 27.0,
+      "height": 14.0,
+      "x": -13.25,
+      "y": -20.75
+    },
+    "o": {
+      "file": "o.png",
+      "width": 14.0,
+      "height": 19.0,
+      "x": -6.75,
+      "y": -23.25
+    },
+    "torso": {
+      "file": "torso.png",
+      "width": 128.5,
+      "height": 222.5,
+      "x": -61.5,
+      "y": -140.0
+    },
+    "upperL": {
+      "file": "upperL.png",
+      "width": 29.0,
+      "height": 70.5,
+      "x": -13.5,
+      "y": -6.5
+    },
+    "foreL": {
+      "file": "foreL.png",
+      "width": 32.5,
+      "height": 63.5,
+      "x": -15.5,
+      "y": -9.5
+    },
+    "handL": {
+      "file": "handL.png",
+      "width": 48.5,
+      "height": 41.5,
+      "x": -15.0,
+      "y": 0.5
+    },
+    "gripL": {
+      "file": "gripL.png",
+      "width": 27.0,
+      "height": 24.0,
+      "x": -13.5,
+      "y": -8.5
+    },
+    "pointL": {
+      "file": "pointL.png",
+      "width": 23.5,
+      "height": 33.0,
+      "x": -11.5,
+      "y": -3.0
+    },
+    "thighL": {
+      "file": "thighL.png",
+      "width": 33.0,
+      "height": 115.5,
+      "x": -16.5,
+      "y": -12.5
+    },
+    "shinL": {
+      "file": "shinL.png",
+      "width": 34.5,
+      "height": 118.5,
+      "x": -17.5,
+      "y": -9.0
+    },
+    "upperR": {
+      "file": "upperR.png",
+      "width": 28.0,
+      "height": 71.0,
+      "x": -16.5,
+      "y": -6.5
+    },
+    "foreR": {
+      "file": "foreR.png",
+      "width": 28.5,
+      "height": 63.0,
+      "x": -16.5,
+      "y": -9.5
+    },
+    "handR": {
+      "file": "handR.png",
+      "width": 38.0,
+      "height": 39.5,
+      "x": -25.5,
+      "y": 0.5
+    },
+    "gripR": {
+      "file": "gripR.png",
+      "width": 27.0,
+      "height": 24.0,
+      "x": -13.5,
+      "y": -8.5
+    },
+    "pointR": {
+      "file": "pointR.png",
+      "width": 23.5,
+      "height": 33.0,
+      "x": -12.0,
+      "y": -3.0
+    },
+    "thighR": {
+      "file": "thighR.png",
+      "width": 33.5,
+      "height": 115.5,
+      "x": -17.0,
+      "y": -12.5
+    },
+    "shinR": {
+      "file": "shinR.png",
+      "width": 33.5,
+      "height": 118.5,
+      "x": -17.5,
+      "y": -9.0
+    }
+  },
+  "layerOrder": [
+    "legs",
+    "torso",
+    "arms",
+    "head",
+    "props"
+  ],
+  "parents": {
+    "head": "torso",
+    "upper": "torso",
+    "fore": "upper",
+    "hand": "fore",
+    "thigh": "hip",
+    "shin": "thigh",
+    "blink": "head",
+    "mouth": "head"
+  },
+  "armLayers": "shoulders_behind",
+  "legMotion": 0.68,
+  "kind": "adult",
+  "role": "teacher"
+}

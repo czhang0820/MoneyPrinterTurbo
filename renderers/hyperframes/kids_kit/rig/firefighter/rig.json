@@ -1,0 +1,239 @@
+{
+  "gender": "female",
+  "age": 35,
+  "description": "红色消防头盔、黄黑反光消防服和黑色系带靴",
+  "height": 720,
+  "id": "firefighter",
+  "resolution": 900,
+  "headPivot": [
+    1.0,
+    -134.5
+  ],
+  "skin": "#fac09e",
+  "arms": {
+    "L": {
+      "pivot": [
+        -38.5,
+        -102.5
+      ],
+      "upper": 49.20619879649311,
+      "lower": 45.510987684294435,
+      "upperRest": 42.11703654746046,
+      "foreRest": -6.5061841087917,
+      "grip": [
+        0,
+        4
+      ]
+    },
+    "R": {
+      "pivot": [
+        40.5,
+        -103.5
+      ],
+      "upper": 48.654393429576324,
+      "lower": 45.803929962395145,
+      "upperRest": -39.57940471623763,
+      "foreRest": 3.460063866757878,
+      "grip": [
+        0,
+        4
+      ]
+    }
+  },
+  "legs": {
+    "L": {
+      "pivot": [
+        -26.0,
+        2.5
+      ],
+      "upper": 67.24767653978834,
+      "upperRest": 8.551830233820057,
+      "foreRest": -7.063962704992276
+    },
+    "R": {
+      "pivot": [
+        25.5,
+        2.5
+      ],
+      "upper": 67.17514421272202,
+      "upperRest": -8.13010235415598,
+      "foreRest": 5.493343928015535
+    }
+  },
+  "sprites": {
+    "head": {
+      "file": "head.png",
+      "width": 222.0,
+      "height": 152.0,
+      "x": -100.5,
+      "y": -149.0
+    },
+    "blink": {
+      "file": "blink.png",
+      "width": 80.0,
+      "height": 31.5,
+      "x": -41.0,
+      "y": -58.5
+    },
+    "closed": {
+      "file": "closed.png",
+      "width": 16.0,
+      "height": 5.0,
+      "x": -8.0,
+      "y": -18.0
+    },
+    "small": {
+      "file": "small.png",
+      "width": 20.0,
+      "height": 10.5,
+      "x": -9.75,
+      "y": -22.5
+    },
+    "open": {
+      "file": "open.png",
+      "width": 23.5,
+      "height": 18.5,
+      "x": -11.5,
+      "y": -26.5
+    },
+    "wide": {
+      "file": "wide.png",
+      "width": 28.0,
+      "height": 17.0,
+      "x": -13.75,
+      "y": -25.75
+    },
+    "o": {
+      "file": "o.png",
+      "width": 15.0,
+      "height": 23.5,
+      "x": -7.25,
+      "y": -29.0
+    },
+    "torso": {
+      "file": "torso.png",
+      "width": 112.0,
+      "height": 160.5,
+      "x": -56.0,
+      "y": -145.5
+    },
+    "upperL": {
+      "file": "upperL.png",
+      "width": 34.0,
+      "height": 70.5,
+      "x": -13.5,
+      "y": -8.5
+    },
+    "foreL": {
+      "file": "foreL.png",
+      "width": 39.5,
+      "height": 59.5,
+      "x": -18.0,
+      "y": -10.5
+    },
+    "handL": {
+      "file": "handL.png",
+      "width": 30.0,
+      "height": 49.5,
+      "x": -13.0,
+      "y": -8.0
+    },
+    "gripL": {
+      "file": "gripL.png",
+      "width": 27.0,
+      "height": 24.0,
+      "x": -13.5,
+      "y": -8.5
+    },
+    "pointL": {
+      "file": "pointL.png",
+      "width": 23.5,
+      "height": 33.0,
+      "x": -11.5,
+      "y": -3.0
+    },
+    "thighL": {
+      "file": "thighL.png",
+      "width": 70.5,
+      "height": 103.0,
+      "x": -43.0,
+      "y": -20.5
+    },
+    "shinL": {
+      "file": "shinL.png",
+      "width": 61.0,
+      "height": 112.5,
+      "x": -38.0,
+      "y": -14.5
+    },
+    "upperR": {
+      "file": "upperR.png",
+      "width": 35.5,
+      "height": 70.0,
+      "x": -21.5,
+      "y": -8.5
+    },
+    "foreR": {
+      "file": "foreR.png",
+      "width": 41.5,
+      "height": 58.0,
+      "x": -25.5,
+      "y": -10.5
+    },
+    "handR": {
+      "file": "handR.png",
+      "width": 29.5,
+      "height": 49.5,
+      "x": -16.5,
+      "y": -8.0
+    },
+    "gripR": {
+      "file": "gripR.png",
+      "width": 27.0,
+      "height": 24.0,
+      "x": -13.5,
+      "y": -8.5
+    },
+    "pointR": {
+      "file": "pointR.png",
+      "width": 23.5,
+      "height": 33.0,
+      "x": -12.0,
+      "y": -3.0
+    },
+    "thighR": {
+      "file": "thighR.png",
+      "width": 57.0,
+      "height": 103.5,
+      "x": -27.5,
+      "y": -20.5
+    },
+    "shinR": {
+      "file": "shinR.png",
+      "width": 62.5,
+      "height": 113.5,
+      "x": -22.5,
+      "y": -15.0
+    }
+  },
+  "layerOrder": [
+    "legs",
+    "torso",
+    "arms",
+    "head",
+    "props"
+  ],
+  "parents": {
+    "head": "torso",
+    "upper": "torso",
+    "fore": "upper",
+    "hand": "fore",
+    "thigh": "hip",
+    "shin": "thigh",
+    "blink": "head",
+    "mouth": "head"
+  },
+  "armLayers": "shoulders_behind",
+  "kind": "adult",
+  "role": "firefighter"
+}

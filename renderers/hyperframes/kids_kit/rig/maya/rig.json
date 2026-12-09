@@ -1,0 +1,247 @@
+{
+  "gender": "female",
+  "age": 5,
+  "description": "南亚/东南亚女孩，蜜棕肤色、黑色长卷发、亮黄上衣和绿裙",
+  "height": 466,
+  "id": "maya",
+  "resolution": 900,
+  "headPivot": [
+    1.9000000000000057,
+    -106.20000000000002
+  ],
+  "skin": "#f9a066",
+  "arms": {
+    "L": {
+      "pivot": [
+        -44.8,
+        -75.70000000000002
+      ],
+      "upper": 43.87311249501225,
+      "lower": 44.24409565128436,
+      "upperRest": 26.097817664760704,
+      "foreRest": 12.663112580191736,
+      "grip": [
+        0,
+        4
+      ]
+    },
+    "R": {
+      "pivot": [
+        47.70000000000002,
+        -75.70000000000002
+      ],
+      "upper": 43.829214001622255,
+      "lower": 43.56386116955199,
+      "upperRest": -25.980420656372797,
+      "foreRest": -11.652323373093115,
+      "grip": [
+        0,
+        4
+      ]
+    }
+  },
+  "legs": {
+    "L": {
+      "pivot": [
+        -26.5,
+        56.5
+      ],
+      "upper": 44.31624984133925,
+      "upperRest": 1.5516507051013508,
+      "foreRest": 2.6473412776169774
+    },
+    "R": {
+      "pivot": [
+        23.599999999999994,
+        56.5
+      ],
+      "upper": 44.30553012886767,
+      "upperRest": 0.9052755789157726,
+      "foreRest": -5.608890283208963
+    }
+  },
+  "sprites": {
+    "head": {
+      "file": "head.png",
+      "width": 195.5,
+      "height": 152.5,
+      "x": -79.5,
+      "y": -142.6
+    },
+    "blink": {
+      "file": "blink.png",
+      "width": 95.5,
+      "height": 34.5,
+      "x": -48.0,
+      "y": -64.1
+    },
+    "closed": {
+      "file": "closed.png",
+      "width": 17.0,
+      "height": 5.5,
+      "x": -8.5,
+      "y": -20.05
+    },
+    "small": {
+      "file": "small.png",
+      "width": 22.0,
+      "height": 9.5,
+      "x": -10.75,
+      "y": -23.8
+    },
+    "open": {
+      "file": "open.png",
+      "width": 25.5,
+      "height": 17.0,
+      "x": -12.5,
+      "y": -27.55
+    },
+    "wide": {
+      "file": "wide.png",
+      "width": 30.5,
+      "height": 15.5,
+      "x": -15.0,
+      "y": -26.8
+    },
+    "o": {
+      "file": "o.png",
+      "width": 16.5,
+      "height": 21.0,
+      "x": -8.0,
+      "y": -29.55
+    },
+    "backHair": {
+      "file": "backHair.png",
+      "width": 180.5,
+      "height": 115.0,
+      "x": -92.5,
+      "y": -27.6
+    },
+    "torso": {
+      "file": "torso.png",
+      "width": 169.5,
+      "height": 205.0,
+      "x": -85.1,
+      "y": -116.8
+    },
+    "upperL": {
+      "file": "upperL.png",
+      "width": 38.0,
+      "height": 67.5,
+      "x": -15.5,
+      "y": -14.0
+    },
+    "foreL": {
+      "file": "foreL.png",
+      "width": 28.0,
+      "height": 54.5,
+      "x": -14.5,
+      "y": -9.0
+    },
+    "handL": {
+      "file": "handL.png",
+      "width": 33.0,
+      "height": 45.0,
+      "x": -11.0,
+      "y": -4.5
+    },
+    "gripL": {
+      "file": "gripL.png",
+      "width": 27.0,
+      "height": 24.0,
+      "x": -13.5,
+      "y": -8.5
+    },
+    "pointL": {
+      "file": "pointL.png",
+      "width": 23.5,
+      "height": 33.0,
+      "x": -11.5,
+      "y": -3.0
+    },
+    "thighL": {
+      "file": "thighL.png",
+      "width": 36.5,
+      "height": 71.0,
+      "x": -18.0,
+      "y": -15.0
+    },
+    "shinL": {
+      "file": "shinL.png",
+      "width": 40.5,
+      "height": 112.0,
+      "x": -20.0,
+      "y": -10.5
+    },
+    "upperR": {
+      "file": "upperR.png",
+      "width": 37.0,
+      "height": 67.5,
+      "x": -21.5,
+      "y": -14.0
+    },
+    "foreR": {
+      "file": "foreR.png",
+      "width": 27.0,
+      "height": 53.5,
+      "x": -15.0,
+      "y": -9.0
+    },
+    "handR": {
+      "file": "handR.png",
+      "width": 32.0,
+      "height": 45.0,
+      "x": -20.5,
+      "y": -4.5
+    },
+    "gripR": {
+      "file": "gripR.png",
+      "width": 27.0,
+      "height": 24.0,
+      "x": -13.5,
+      "y": -8.5
+    },
+    "pointR": {
+      "file": "pointR.png",
+      "width": 23.5,
+      "height": 33.0,
+      "x": -12.0,
+      "y": -3.0
+    },
+    "thighR": {
+      "file": "thighR.png",
+      "width": 37.0,
+      "height": 71.5,
+      "x": -19.5,
+      "y": -15.5
+    },
+    "shinR": {
+      "file": "shinR.png",
+      "width": 40.0,
+      "height": 112.0,
+      "x": -20.0,
+      "y": -10.5
+    }
+  },
+  "layerOrder": [
+    "legs",
+    "backHair",
+    "torso",
+    "arms",
+    "head",
+    "props"
+  ],
+  "parents": {
+    "head": "torso",
+    "upper": "torso",
+    "fore": "upper",
+    "hand": "fore",
+    "thigh": "hip",
+    "shin": "thigh",
+    "blink": "head",
+    "mouth": "head",
+    "backHair": "head"
+  },
+  "kind": "kid",
+  "role": "kid"
+}

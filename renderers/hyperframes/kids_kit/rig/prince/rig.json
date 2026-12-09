@@ -1,0 +1,248 @@
+{
+  "gender": "male",
+  "age": 16,
+  "description": "金冠、蓝色金边礼服与披风，蓝长裤和浅棕靴",
+  "height": 699,
+  "id": "prince",
+  "resolution": 900,
+  "headPivot": [
+    1,
+    -122
+  ],
+  "skin": "#fbc3a2",
+  "arms": {
+    "L": {
+      "pivot": [
+        -36,
+        -92
+      ],
+      "upper": 47.92702786528704,
+      "lower": 41.340053217188775,
+      "upperRest": 23.355564859286005,
+      "foreRest": 8.796730281996332,
+      "grip": [
+        0,
+        4
+      ]
+    },
+    "R": {
+      "pivot": [
+        42,
+        -92
+      ],
+      "upper": 50.566787519082126,
+      "lower": 40.496913462633174,
+      "upperRest": -24.537728476577794,
+      "foreRest": -8.367514446410109,
+      "grip": [
+        0,
+        4
+      ]
+    }
+  },
+  "legs": {
+    "L": {
+      "pivot": [
+        -19,
+        8
+      ],
+      "upper": 80.15609770940699,
+      "upperRest": 3.576334374997351,
+      "foreRest": 3.7294251583134757
+    },
+    "R": {
+      "pivot": [
+        24,
+        8
+      ],
+      "upper": 80.15609770940699,
+      "upperRest": -3.576334374997351,
+      "foreRest": -3.7294251583134694
+    }
+  },
+  "sprites": {
+    "head": {
+      "file": "head.png",
+      "width": 174.0,
+      "height": 155.5,
+      "x": -78.0,
+      "y": -148.0
+    },
+    "blink": {
+      "file": "blink.png",
+      "width": 89.5,
+      "height": 38.5,
+      "x": -44.0,
+      "y": -56.5
+    },
+    "closed": {
+      "file": "closed.png",
+      "width": 14.0,
+      "height": 5.0,
+      "x": -5.0,
+      "y": -12.5
+    },
+    "small": {
+      "file": "small.png",
+      "width": 17.5,
+      "height": 8.5,
+      "x": -6.5,
+      "y": -16.0
+    },
+    "open": {
+      "file": "open.png",
+      "width": 20.5,
+      "height": 15.0,
+      "x": -8.0,
+      "y": -19.25
+    },
+    "wide": {
+      "file": "wide.png",
+      "width": 24.5,
+      "height": 14.0,
+      "x": -10.0,
+      "y": -18.75
+    },
+    "o": {
+      "file": "o.png",
+      "width": 13.0,
+      "height": 19.0,
+      "x": -4.25,
+      "y": -21.25
+    },
+    "back": {
+      "file": "back.png",
+      "width": 173.0,
+      "height": 163.5,
+      "x": -83.5,
+      "y": -88.0
+    },
+    "torso": {
+      "file": "torso.png",
+      "width": 89.5,
+      "height": 137.5,
+      "x": -42.0,
+      "y": -133.0
+    },
+    "upperL": {
+      "file": "upperL.png",
+      "width": 28.0,
+      "height": 71.0,
+      "x": -14.5,
+      "y": -12.5
+    },
+    "foreL": {
+      "file": "foreL.png",
+      "width": 31.5,
+      "height": 61.5,
+      "x": -17.5,
+      "y": -10.0
+    },
+    "handL": {
+      "file": "handL.png",
+      "width": 31.5,
+      "height": 45.5,
+      "x": -17.0,
+      "y": -0.5
+    },
+    "gripL": {
+      "file": "gripL.png",
+      "width": 27.0,
+      "height": 24.0,
+      "x": -13.5,
+      "y": -8.5
+    },
+    "pointL": {
+      "file": "pointL.png",
+      "width": 23.5,
+      "height": 33.0,
+      "x": -11.5,
+      "y": -3.0
+    },
+    "thighL": {
+      "file": "thighL.png",
+      "width": 38.5,
+      "height": 113.0,
+      "x": -18.0,
+      "y": -15.5
+    },
+    "shinL": {
+      "file": "shinL.png",
+      "width": 43.5,
+      "height": 111.5,
+      "x": -21.0,
+      "y": -17.0
+    },
+    "upperR": {
+      "file": "upperR.png",
+      "width": 27.5,
+      "height": 73.5,
+      "x": -12.5,
+      "y": -12.5
+    },
+    "foreR": {
+      "file": "foreR.png",
+      "width": 27.5,
+      "height": 61.0,
+      "x": -12.5,
+      "y": -10.0
+    },
+    "handR": {
+      "file": "handR.png",
+      "width": 41.0,
+      "height": 44.5,
+      "x": -25.5,
+      "y": -0.5
+    },
+    "gripR": {
+      "file": "gripR.png",
+      "width": 27.0,
+      "height": 24.0,
+      "x": -13.5,
+      "y": -8.5
+    },
+    "pointR": {
+      "file": "pointR.png",
+      "width": 23.5,
+      "height": 33.0,
+      "x": -12.0,
+      "y": -3.0
+    },
+    "thighR": {
+      "file": "thighR.png",
+      "width": 42.0,
+      "height": 112.5,
+      "x": -24.0,
+      "y": -15.5
+    },
+    "shinR": {
+      "file": "shinR.png",
+      "width": 43.5,
+      "height": 111.0,
+      "x": -22.5,
+      "y": -16.0
+    }
+  },
+  "layerOrder": [
+    "back",
+    "legs",
+    "torso",
+    "arms",
+    "head",
+    "props"
+  ],
+  "parents": {
+    "head": "torso",
+    "upper": "torso",
+    "fore": "upper",
+    "hand": "fore",
+    "thigh": "hip",
+    "shin": "thigh",
+    "blink": "head",
+    "mouth": "head",
+    "back": "torso"
+  },
+  "sourceRest": true,
+  "kind": "adult",
+  "role": "prince"
+}

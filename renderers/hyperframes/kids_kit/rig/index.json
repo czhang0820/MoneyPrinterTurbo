@@ -1,0 +1,356 @@
+{
+  "version": 1,
+  "looks": [
+    {
+      "id": "anan",
+      "kind": "kid",
+      "role": "kid",
+      "gender": "female",
+      "age": 3,
+      "description": "短卷发、草莓图案背心裙和红雨靴",
+      "height": 437
+    },
+    {
+      "id": "astronaut",
+      "kind": "adult",
+      "role": "astronaut",
+      "gender": "male",
+      "age": 18,
+      "description": "掀起面罩的头盔、乳白色分节宇航服、小背包和蓝色肩带",
+      "height": 705
+    },
+    {
+      "id": "baby",
+      "kind": "baby",
+      "role": "baby",
+      "gender": "male",
+      "age": 1,
+      "description": "浅绿连体衣、星星口水巾与一撮短发，坐姿及爬姿",
+      "height": 332
+    },
+    {
+      "id": "baby2",
+      "kind": "baby",
+      "role": "baby",
+      "gender": "female",
+      "age": 1,
+      "description": "粉色连体衣、小花口水巾与头顶小揪揪，坐姿及爬姿",
+      "height": 337
+    },
+    {
+      "id": "bobo",
+      "kind": "kid",
+      "role": "kid",
+      "gender": "male",
+      "age": 4,
+      "description": "针织毛线帽，橙色绗缝羽绒马甲和蓝色长袖",
+      "height": 452
+    },
+    {
+      "id": "builder",
+      "kind": "adult",
+      "role": "builder",
+      "gender": "male",
+      "age": 36,
+      "description": "黄色安全帽、橙色反光背心、工装裤和工具腰带",
+      "height": 720
+    },
+    {
+      "id": "chef",
+      "kind": "adult",
+      "role": "chef",
+      "gender": "female",
+      "age": 33,
+      "description": "白色高帽、双排扣厨师服、红领巾和深灰长裤",
+      "height": 720
+    },
+    {
+      "id": "dad",
+      "kind": "adult",
+      "role": "dad",
+      "gender": "male",
+      "age": 35,
+      "description": "短棕发，浅蓝色长袖衬衫、卡其裤和棕色系带鞋",
+      "height": 720
+    },
+    {
+      "id": "doctor",
+      "kind": "adult",
+      "role": "doctor",
+      "gender": "male",
+      "age": 39,
+      "description": "白大褂、浅蓝刷手服和听诊器",
+      "height": 720
+    },
+    {
+      "id": "dudu",
+      "kind": "kid",
+      "role": "kid",
+      "gender": "male",
+      "age": 3,
+      "description": "绿色恐龙帽兜卫衣、深蓝短裤与绿鞋",
+      "height": 438
+    },
+    {
+      "id": "farmer",
+      "kind": "adult",
+      "role": "farmer",
+      "gender": "male",
+      "age": 43,
+      "description": "草帽、砖红格子衬衫、牛仔背带裤和苔绿雨靴",
+      "height": 720
+    },
+    {
+      "id": "firefighter",
+      "kind": "adult",
+      "role": "firefighter",
+      "gender": "female",
+      "age": 35,
+      "description": "红色消防头盔、黄黑反光消防服和黑色系带靴",
+      "height": 720
+    },
+    {
+      "id": "grandma",
+      "kind": "elder",
+      "role": "grandma",
+      "gender": "female",
+      "age": 68,
+      "description": "灰白盘髻与老花镜，碎花上衣、紫色针织开衫、蓝灰裤和紫鞋",
+      "height": 676
+    },
+    {
+      "id": "grandpa",
+      "kind": "elder",
+      "role": "grandpa",
+      "gender": "male",
+      "age": 70,
+      "description": "白发微秃，细圆框眼镜，灰色绞花毛背心、蓝灰衬衫和炭灰长裤",
+      "height": 682
+    },
+    {
+      "id": "haoran",
+      "kind": "kid",
+      "role": "kid",
+      "gender": "male",
+      "age": 5,
+      "description": "圆框眼镜，蓝格短袖衬衫、卡其短裤",
+      "height": 467
+    },
+    {
+      "id": "jiajia",
+      "kind": "kid",
+      "role": "kid",
+      "gender": "male",
+      "age": 5,
+      "description": "西瓜头，白色 Polo 衫、领结和深蓝背带短裤",
+      "height": 467
+    },
+    {
+      "id": "kai",
+      "kind": "kid",
+      "role": "kid",
+      "gender": "male",
+      "age": 6,
+      "description": "侧分短发，浅绿色水手服和深蓝短裤",
+      "height": 480
+    },
+    {
+      "id": "leo",
+      "kind": "kid",
+      "role": "kid",
+      "gender": "male",
+      "age": 6,
+      "description": "混血男孩，金棕卷发、蓝色 T 恤和牛仔裤",
+      "height": 484
+    },
+    {
+      "id": "lily",
+      "kind": "kid",
+      "role": "kid",
+      "gender": "female",
+      "age": 4,
+      "description": "齐刘海波波头，红雨衣和白色碎花裙",
+      "height": 450
+    },
+    {
+      "id": "maya",
+      "kind": "kid",
+      "role": "kid",
+      "gender": "female",
+      "age": 5,
+      "description": "南亚/东南亚女孩，蜜棕肤色、黑色长卷发、亮黄上衣和绿裙",
+      "height": 466
+    },
+    {
+      "id": "mei",
+      "kind": "kid",
+      "role": "kid",
+      "gender": "female",
+      "age": 4,
+      "description": "双马尾，浅蓝背带裙、白色圆领衫和黄色袜子",
+      "height": 454
+    },
+    {
+      "id": "minjun",
+      "kind": "kid",
+      "role": "kid",
+      "gender": "male",
+      "age": 4,
+      "description": "刺猬头，红色白条运动夹克、运动短裤和运动鞋",
+      "height": 454
+    },
+    {
+      "id": "mom",
+      "kind": "adult",
+      "role": "mom",
+      "gender": "female",
+      "age": 30,
+      "description": "及肩棕发，暖黄色针织开衫、奶油色衬衫、鼠尾草绿长裙和棕鞋",
+      "height": 720
+    },
+    {
+      "id": "nini",
+      "kind": "kid",
+      "role": "kid",
+      "gender": "female",
+      "age": 3,
+      "description": "丸子头和薄荷色发卡，粉色毛衣配紫色百褶裙",
+      "height": 437
+    },
+    {
+      "id": "nurse",
+      "kind": "adult",
+      "role": "nurse",
+      "gender": "female",
+      "age": 32,
+      "description": "浅粉护士帽、粉色短袖护士服和米白鞋",
+      "height": 720
+    },
+    {
+      "id": "pirate",
+      "kind": "adult",
+      "role": "pirate",
+      "gender": "male",
+      "age": 14,
+      "description": "绣星三角帽、红白条纹衫、红腰带和双皮靴",
+      "height": 646
+    },
+    {
+      "id": "police",
+      "kind": "adult",
+      "role": "police",
+      "gender": "male",
+      "age": 37,
+      "description": "藏蓝警帽、藏蓝制服、金色胸章和腰带",
+      "height": 720
+    },
+    {
+      "id": "prince",
+      "kind": "adult",
+      "role": "prince",
+      "gender": "male",
+      "age": 16,
+      "description": "金冠、蓝色金边礼服与披风，蓝长裤和浅棕靴",
+      "height": 699
+    },
+    {
+      "id": "princess",
+      "kind": "adult",
+      "role": "princess",
+      "gender": "female",
+      "age": 15,
+      "description": "小皇冠与棕色盘发，粉色绣花蓬蓬长裙、蝴蝶结和粉鞋",
+      "height": 647
+    },
+    {
+      "id": "sakura",
+      "kind": "kid",
+      "role": "kid",
+      "gender": "female",
+      "age": 5,
+      "description": "双麻花辫，浅粉和服风小外套、浅粉裙与白长袜",
+      "height": 468
+    },
+    {
+      "id": "sam",
+      "kind": "kid",
+      "role": "kid",
+      "gender": "male",
+      "age": 5,
+      "description": "非裔男孩，深棕肤色、短卷发、橙色卫衣和灰色短裤",
+      "height": 468
+    },
+    {
+      "id": "tao",
+      "kind": "kid",
+      "role": "kid",
+      "gender": "male",
+      "age": 5,
+      "description": "短寸头，橙白条纹衫和背带牛仔短裤",
+      "height": 467
+    },
+    {
+      "id": "teacher",
+      "kind": "adult",
+      "role": "teacher",
+      "gender": "female",
+      "age": 27,
+      "description": "低马尾，白衬衫配深蓝背心裙，胸前别名牌，搭配黑色玛丽珍鞋",
+      "height": 720
+    },
+    {
+      "id": "teacher_m",
+      "kind": "adult",
+      "role": "teacher",
+      "gender": "male",
+      "age": 29,
+      "description": "侧分短发和棕色圆框眼镜，酒红针织毛衣、奶油色衬衫领与深灰蓝长裤",
+      "height": 720
+    },
+    {
+      "id": "tiantian",
+      "kind": "kid",
+      "role": "kid",
+      "gender": "female",
+      "age": 4,
+      "description": "哪吒双髻，红色中式盘扣小棉袄和绣花布鞋",
+      "height": 452
+    },
+    {
+      "id": "xiaobao",
+      "kind": "kid",
+      "role": "kid",
+      "gender": "male",
+      "age": 3,
+      "description": "蘑菇头，黄色连帽卫衣和绿色短裤",
+      "height": 438
+    },
+    {
+      "id": "xinxin",
+      "kind": "kid",
+      "role": "kid",
+      "gender": "female",
+      "age": 6,
+      "description": "高马尾，紫色运动外套、白色百褶短裙和运动鞋",
+      "height": 480
+    },
+    {
+      "id": "yoyo",
+      "kind": "kid",
+      "role": "kid",
+      "gender": "female",
+      "age": 3,
+      "description": "齐耳短发，淡蓝小熊连帽衫和粉色打底裤",
+      "height": 436
+    },
+    {
+      "id": "yuna",
+      "kind": "kid",
+      "role": "kid",
+      "gender": "female",
+      "age": 4,
+      "description": "长直发与黄色发箍，黄色连衣裙、白色凉鞋",
+      "height": 455
+    }
+  ]
+}

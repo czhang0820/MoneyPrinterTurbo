@@ -1,0 +1,239 @@
+{
+  "gender": "female",
+  "age": 32,
+  "description": "浅粉护士帽、粉色短袖护士服和米白鞋",
+  "height": 720,
+  "id": "nurse",
+  "resolution": 900,
+  "headPivot": [
+    0.0,
+    -128.0
+  ],
+  "skin": "#fbc5a8",
+  "arms": {
+    "L": {
+      "pivot": [
+        -38.5,
+        -103.0
+      ],
+      "upper": 54.11330705103875,
+      "lower": 49.81214711292819,
+      "upperRest": 31.780915092983413,
+      "foreRest": 3.8236188874496975,
+      "grip": [
+        0,
+        4
+      ]
+    },
+    "R": {
+      "pivot": [
+        39.0,
+        -103.0
+      ],
+      "upper": 54.53897688809353,
+      "lower": 45.348649373492925,
+      "upperRest": -31.504266719204193,
+      "foreRest": -2.7114354132332075,
+      "grip": [
+        0,
+        4
+      ]
+    }
+  },
+  "legs": {
+    "L": {
+      "pivot": [
+        -24.5,
+        2.5
+      ],
+      "upper": 77.19617866190009,
+      "upperRest": 4.085616779974877,
+      "foreRest": 2.522847558341984
+    },
+    "R": {
+      "pivot": [
+        23.0,
+        2.5
+      ],
+      "upper": 77.1621668954417,
+      "upperRest": -3.7152891054287687,
+      "foreRest": -1.5425200635259375
+    }
+  },
+  "sprites": {
+    "head": {
+      "file": "head.png",
+      "width": 172.0,
+      "height": 147.5,
+      "x": -107.5,
+      "y": -142.5
+    },
+    "blink": {
+      "file": "blink.png",
+      "width": 81.0,
+      "height": 31.5,
+      "x": -40.0,
+      "y": -59.5
+    },
+    "closed": {
+      "file": "closed.png",
+      "width": 16.0,
+      "height": 5.0,
+      "x": -8.0,
+      "y": -18.0
+    },
+    "small": {
+      "file": "small.png",
+      "width": 20.0,
+      "height": 12.0,
+      "x": -9.75,
+      "y": -23.25
+    },
+    "open": {
+      "file": "open.png",
+      "width": 23.5,
+      "height": 21.0,
+      "x": -11.5,
+      "y": -27.75
+    },
+    "wide": {
+      "file": "wide.png",
+      "width": 28.0,
+      "height": 19.0,
+      "x": -13.75,
+      "y": -26.75
+    },
+    "o": {
+      "file": "o.png",
+      "width": 15.0,
+      "height": 26.0,
+      "x": -7.25,
+      "y": -30.25
+    },
+    "torso": {
+      "file": "torso.png",
+      "width": 104.0,
+      "height": 151.0,
+      "x": -52.5,
+      "y": -139.0
+    },
+    "upperL": {
+      "file": "upperL.png",
+      "width": 35.5,
+      "height": 72.0,
+      "x": -13.0,
+      "y": -8.0
+    },
+    "foreL": {
+      "file": "foreL.png",
+      "width": 24.0,
+      "height": 62.5,
+      "x": -10.0,
+      "y": -8.0
+    },
+    "handL": {
+      "file": "handL.png",
+      "width": 27.0,
+      "height": 38.5,
+      "x": -10.5,
+      "y": -6.5
+    },
+    "gripL": {
+      "file": "gripL.png",
+      "width": 27.0,
+      "height": 24.0,
+      "x": -13.5,
+      "y": -8.5
+    },
+    "pointL": {
+      "file": "pointL.png",
+      "width": 23.5,
+      "height": 33.0,
+      "x": -11.5,
+      "y": -3.0
+    },
+    "thighL": {
+      "file": "thighL.png",
+      "width": 54.0,
+      "height": 111.5,
+      "x": -26.5,
+      "y": -20.0
+    },
+    "shinL": {
+      "file": "shinL.png",
+      "width": 51.5,
+      "height": 115.0,
+      "x": -21.0,
+      "y": -13.0
+    },
+    "upperR": {
+      "file": "upperR.png",
+      "width": 36.0,
+      "height": 72.0,
+      "x": -22.5,
+      "y": -7.5
+    },
+    "foreR": {
+      "file": "foreR.png",
+      "width": 25.5,
+      "height": 55.0,
+      "x": -16.0,
+      "y": -8.0
+    },
+    "handR": {
+      "file": "handR.png",
+      "width": 28.0,
+      "height": 42.0,
+      "x": -16.5,
+      "y": -6.5
+    },
+    "gripR": {
+      "file": "gripR.png",
+      "width": 27.0,
+      "height": 24.0,
+      "x": -13.5,
+      "y": -8.5
+    },
+    "pointR": {
+      "file": "pointR.png",
+      "width": 23.5,
+      "height": 33.0,
+      "x": -12.0,
+      "y": -3.0
+    },
+    "thighR": {
+      "file": "thighR.png",
+      "width": 52.0,
+      "height": 111.0,
+      "x": -25.5,
+      "y": -20.0
+    },
+    "shinR": {
+      "file": "shinR.png",
+      "width": 40.5,
+      "height": 114.5,
+      "x": -21.0,
+      "y": -13.0
+    }
+  },
+  "layerOrder": [
+    "legs",
+    "torso",
+    "arms",
+    "head",
+    "props"
+  ],
+  "parents": {
+    "head": "torso",
+    "upper": "torso",
+    "fore": "upper",
+    "hand": "fore",
+    "thigh": "hip",
+    "shin": "thigh",
+    "blink": "head",
+    "mouth": "head"
+  },
+  "armLayers": "shoulders_behind",
+  "kind": "adult",
+  "role": "nurse"
+}

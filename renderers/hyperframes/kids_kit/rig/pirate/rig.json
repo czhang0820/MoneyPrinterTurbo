@@ -1,0 +1,239 @@
+{
+  "gender": "male",
+  "age": 14,
+  "description": "绣星三角帽、红白条纹衫、红腰带和双皮靴",
+  "height": 646,
+  "id": "pirate",
+  "resolution": 900,
+  "headPivot": [
+    3,
+    -101
+  ],
+  "skin": "#fcc2a3",
+  "arms": {
+    "L": {
+      "pivot": [
+        -34,
+        -71
+      ],
+      "upper": 43.829214001622255,
+      "lower": 46.32493928760188,
+      "upperRest": 34.77783136636388,
+      "foreRest": -2.1169186446900667,
+      "grip": [
+        0,
+        4
+      ]
+    },
+    "R": {
+      "pivot": [
+        40,
+        -72
+      ],
+      "upper": 45.79301256742124,
+      "lower": 46.61544808322666,
+      "upperRest": -31.6075022462489,
+      "foreRest": -3.7872935987381595,
+      "grip": [
+        0,
+        4
+      ]
+    }
+  },
+  "legs": {
+    "L": {
+      "pivot": [
+        -19,
+        7
+      ],
+      "upper": 91.54780172128658,
+      "upperRest": 6.271077449501146,
+      "foreRest": -0.9565317795563972
+    },
+    "R": {
+      "pivot": [
+        23,
+        7
+      ],
+      "upper": 91.19758768739445,
+      "upperRest": -3.772283609379837,
+      "foreRest": -0.1729026196577279
+    }
+  },
+  "sprites": {
+    "head": {
+      "file": "head.png",
+      "width": 205.0,
+      "height": 151.5,
+      "x": -103.5,
+      "y": -145.0
+    },
+    "blink": {
+      "file": "blink.png",
+      "width": 90.5,
+      "height": 40.0,
+      "x": -44.5,
+      "y": -57.5
+    },
+    "closed": {
+      "file": "closed.png",
+      "width": 14.0,
+      "height": 5.0,
+      "x": -7.0,
+      "y": -13.5
+    },
+    "small": {
+      "file": "small.png",
+      "width": 17.5,
+      "height": 10.0,
+      "x": -8.5,
+      "y": -17.75
+    },
+    "open": {
+      "file": "open.png",
+      "width": 20.5,
+      "height": 17.5,
+      "x": -10.0,
+      "y": -21.5
+    },
+    "wide": {
+      "file": "wide.png",
+      "width": 24.5,
+      "height": 16.0,
+      "x": -12.0,
+      "y": -20.75
+    },
+    "o": {
+      "file": "o.png",
+      "width": 13.0,
+      "height": 22.0,
+      "x": -6.25,
+      "y": -23.75
+    },
+    "torso": {
+      "file": "torso.png",
+      "width": 99.5,
+      "height": 166.5,
+      "x": -40.0,
+      "y": -112.0
+    },
+    "upperL": {
+      "file": "upperL.png",
+      "width": 31.5,
+      "height": 62.5,
+      "x": -11.0,
+      "y": -9.0
+    },
+    "foreL": {
+      "file": "foreL.png",
+      "width": 31.5,
+      "height": 63.5,
+      "x": -13.0,
+      "y": -9.0
+    },
+    "handL": {
+      "file": "handL.png",
+      "width": 30.5,
+      "height": 42.0,
+      "x": -13.0,
+      "y": -0.5
+    },
+    "gripL": {
+      "file": "gripL.png",
+      "width": 27.0,
+      "height": 24.0,
+      "x": -13.5,
+      "y": -8.5
+    },
+    "pointL": {
+      "file": "pointL.png",
+      "width": 23.5,
+      "height": 33.0,
+      "x": -11.5,
+      "y": -3.0
+    },
+    "thighL": {
+      "file": "thighL.png",
+      "width": 49.5,
+      "height": 127.0,
+      "x": -24.5,
+      "y": -18.5
+    },
+    "shinL": {
+      "file": "shinL.png",
+      "width": 47.0,
+      "height": 124.0,
+      "x": -25.5,
+      "y": -16.0
+    },
+    "upperR": {
+      "file": "upperR.png",
+      "width": 27.5,
+      "height": 64.5,
+      "x": -15.5,
+      "y": -9.0
+    },
+    "foreR": {
+      "file": "foreR.png",
+      "width": 27.0,
+      "height": 64.0,
+      "x": -15.0,
+      "y": -9.0
+    },
+    "handR": {
+      "file": "handR.png",
+      "width": 30.0,
+      "height": 39.0,
+      "x": -19.5,
+      "y": -0.5
+    },
+    "gripR": {
+      "file": "gripR.png",
+      "width": 27.0,
+      "height": 24.0,
+      "x": -13.5,
+      "y": -8.5
+    },
+    "pointR": {
+      "file": "pointR.png",
+      "width": 23.5,
+      "height": 33.0,
+      "x": -12.0,
+      "y": -3.0
+    },
+    "thighR": {
+      "file": "thighR.png",
+      "width": 50.5,
+      "height": 126.5,
+      "x": -26.5,
+      "y": -18.5
+    },
+    "shinR": {
+      "file": "shinR.png",
+      "width": 47.0,
+      "height": 123.5,
+      "x": -23.5,
+      "y": -16.0
+    }
+  },
+  "layerOrder": [
+    "legs",
+    "torso",
+    "arms",
+    "head",
+    "props"
+  ],
+  "parents": {
+    "head": "torso",
+    "upper": "torso",
+    "fore": "upper",
+    "hand": "fore",
+    "thigh": "hip",
+    "shin": "thigh",
+    "blink": "head",
+    "mouth": "head"
+  },
+  "sourceRest": true,
+  "kind": "adult",
+  "role": "pirate"
+}

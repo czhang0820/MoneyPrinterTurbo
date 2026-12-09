@@ -191,7 +191,8 @@ def _exec(prompt, schema, images, web_search, effort, model, timeout, log_dir, t
 
 
 def run_agent(prompt: str, cwd: Path, *, effort: str = "medium", timeout: int = 2400,
-              log_dir: Path | None = None, tag: str = "agent", web_search: bool = False) -> str:
+              log_dir: Path | None = None, tag: str = "agent", web_search: bool = False,
+              model: str | None = None, images: list[str | Path] | None = None) -> str:
     """让 codex 在 cwd 里以 workspace-write 沙箱自主干活（写文件、跑 node），返回最后一条消息。"""
     exe = settings.codex_bin()
     cwd = Path(cwd).resolve()
@@ -199,7 +200,9 @@ def run_agent(prompt: str, cwd: Path, *, effort: str = "medium", timeout: int = 
     eff = _effort(effort)
     timeout = _timeout(timeout, effort, eff)
     cmd = [exe, "exec", "--skip-git-repo-check", "--ephemeral", "-s", "workspace-write",
-           "--color", "never", "-C", str(cwd), "-o", str(out_file)] + _common_args(eff, None)
+           "--color", "never", "-C", str(cwd), "-o", str(out_file)] + _common_args(eff, model)
+    for img in images or []:
+        cmd += ["-i", str(Path(img).resolve())]
     if web_search:
         cmd += ["-c", 'web_search="live"']
     cmd += ["-"]

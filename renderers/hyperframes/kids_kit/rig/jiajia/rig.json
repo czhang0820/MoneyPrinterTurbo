@@ -1,0 +1,238 @@
+{
+  "gender": "male",
+  "age": 5,
+  "description": "西瓜头，白色 Polo 衫、领结和深蓝背带短裤",
+  "height": 467,
+  "id": "jiajia",
+  "resolution": 900,
+  "headPivot": [
+    0.5999999999999943,
+    -100.0
+  ],
+  "skin": "#fcc7a9",
+  "arms": {
+    "L": {
+      "pivot": [
+        -44.30000000000001,
+        -65.0
+      ],
+      "upper": 46.40797345284537,
+      "lower": 41.38526307757388,
+      "upperRest": 30.709674918182277,
+      "foreRest": 5.246447756342594,
+      "grip": [
+        0,
+        4
+      ]
+    },
+    "R": {
+      "pivot": [
+        44.0,
+        -65.0
+      ],
+      "upper": 46.314576539141534,
+      "lower": 40.445642534147,
+      "upperRest": -29.77556998148103,
+      "foreRest": -5.053975280255511,
+      "grip": [
+        0,
+        4
+      ]
+    }
+  },
+  "legs": {
+    "L": {
+      "pivot": [
+        -26.400000000000006,
+        6.300000000000011
+      ],
+      "upper": 94.90189671444926,
+      "upperRest": 0.36224456963626234,
+      "foreRest": 6.203550573258458
+    },
+    "R": {
+      "pivot": [
+        23.900000000000006,
+        6.300000000000011
+      ],
+      "upper": 94.94740649433241,
+      "upperRest": -1.81064399686157,
+      "foreRest": -4.124527234090223
+    }
+  },
+  "sprites": {
+    "head": {
+      "file": "head.png",
+      "width": 163.5,
+      "height": 148.5,
+      "x": -82.5,
+      "y": -145.5
+    },
+    "blink": {
+      "file": "blink.png",
+      "width": 92.5,
+      "height": 32.5,
+      "x": -46.5,
+      "y": -60.0
+    },
+    "closed": {
+      "file": "closed.png",
+      "width": 17.0,
+      "height": 5.5,
+      "x": -8.2,
+      "y": -17.85
+    },
+    "small": {
+      "file": "small.png",
+      "width": 21.0,
+      "height": 9.5,
+      "x": -9.95,
+      "y": -21.6
+    },
+    "open": {
+      "file": "open.png",
+      "width": 24.5,
+      "height": 17.0,
+      "x": -11.7,
+      "y": -25.35
+    },
+    "wide": {
+      "file": "wide.png",
+      "width": 29.5,
+      "height": 15.5,
+      "x": -14.2,
+      "y": -24.6
+    },
+    "o": {
+      "file": "o.png",
+      "width": 15.5,
+      "height": 21.0,
+      "x": -7.2,
+      "y": -27.35
+    },
+    "torso": {
+      "file": "torso.png",
+      "width": 93.0,
+      "height": 137.0,
+      "x": -46.4,
+      "y": -111.0
+    },
+    "upperL": {
+      "file": "upperL.png",
+      "width": 34.0,
+      "height": 67.5,
+      "x": -15.0,
+      "y": -11.5
+    },
+    "foreL": {
+      "file": "foreL.png",
+      "width": 26.5,
+      "height": 51.0,
+      "x": -12.0,
+      "y": -8.5
+    },
+    "handL": {
+      "file": "handL.png",
+      "width": 33.0,
+      "height": 46.0,
+      "x": -12.0,
+      "y": -3.5
+    },
+    "gripL": {
+      "file": "gripL.png",
+      "width": 27.0,
+      "height": 24.0,
+      "x": -13.5,
+      "y": -8.5
+    },
+    "pointL": {
+      "file": "pointL.png",
+      "width": 23.5,
+      "height": 33.0,
+      "x": -11.5,
+      "y": -3.0
+    },
+    "thighL": {
+      "file": "thighL.png",
+      "width": 53.5,
+      "height": 124.0,
+      "x": -26.5,
+      "y": -18.0
+    },
+    "shinL": {
+      "file": "shinL.png",
+      "width": 38.5,
+      "height": 115.5,
+      "x": -19.0,
+      "y": -10.0
+    },
+    "upperR": {
+      "file": "upperR.png",
+      "width": 35.0,
+      "height": 67.0,
+      "x": -18.5,
+      "y": -11.5
+    },
+    "foreR": {
+      "file": "foreR.png",
+      "width": 28.0,
+      "height": 50.0,
+      "x": -14.5,
+      "y": -8.5
+    },
+    "handR": {
+      "file": "handR.png",
+      "width": 31.5,
+      "height": 45.0,
+      "x": -18.0,
+      "y": -3.5
+    },
+    "gripR": {
+      "file": "gripR.png",
+      "width": 27.0,
+      "height": 24.0,
+      "x": -13.5,
+      "y": -8.5
+    },
+    "pointR": {
+      "file": "pointR.png",
+      "width": 23.5,
+      "height": 33.0,
+      "x": -12.0,
+      "y": -3.0
+    },
+    "thighR": {
+      "file": "thighR.png",
+      "width": 53.5,
+      "height": 124.0,
+      "x": -26.5,
+      "y": -18.0
+    },
+    "shinR": {
+      "file": "shinR.png",
+      "width": 38.5,
+      "height": 115.5,
+      "x": -19.0,
+      "y": -10.0
+    }
+  },
+  "layerOrder": [
+    "legs",
+    "torso",
+    "arms",
+    "head",
+    "props"
+  ],
+  "parents": {
+    "head": "torso",
+    "upper": "torso",
+    "fore": "upper",
+    "hand": "fore",
+    "thigh": "hip",
+    "shin": "thigh",
+    "blink": "head",
+    "mouth": "head"
+  },
+  "kind": "kid",
+  "role": "kid"
+}

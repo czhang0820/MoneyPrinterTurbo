@@ -1,0 +1,239 @@
+{
+  "gender": "male",
+  "age": 18,
+  "description": "掀起面罩的头盔、乳白色分节宇航服、小背包和蓝色肩带",
+  "height": 705,
+  "id": "astronaut",
+  "resolution": 900,
+  "headPivot": [
+    0,
+    -100
+  ],
+  "skin": "#fcc2a3",
+  "arms": {
+    "L": {
+      "pivot": [
+        -44,
+        -74
+      ],
+      "upper": 44.01136216933077,
+      "lower": 53.0,
+      "upperRest": 21.317912275461552,
+      "foreRest": 10.572879526384156,
+      "grip": [
+        0,
+        4
+      ]
+    },
+    "R": {
+      "pivot": [
+        46,
+        -74
+      ],
+      "upper": 45.880278987817846,
+      "lower": 51.62363799656123,
+      "upperRest": -20.409882833803987,
+      "foreRest": -11.124909071384309,
+      "grip": [
+        0,
+        4
+      ]
+    }
+  },
+  "legs": {
+    "L": {
+      "pivot": [
+        -29,
+        6
+      ],
+      "upper": 97.082439194738,
+      "upperRest": 2.36137465817562,
+      "foreRest": 2.833054249559185
+    },
+    "R": {
+      "pivot": [
+        30,
+        6
+      ],
+      "upper": 97.02061636580135,
+      "upperRest": -1.181188913326638,
+      "foreRest": -3.3668534957987717
+    }
+  },
+  "sprites": {
+    "head": {
+      "file": "head.png",
+      "width": 179.5,
+      "height": 151.5,
+      "x": -90.0,
+      "y": -140.0
+    },
+    "blink": {
+      "file": "blink.png",
+      "width": 87.5,
+      "height": 40.5,
+      "x": -42.0,
+      "y": -59.5
+    },
+    "closed": {
+      "file": "closed.png",
+      "width": 13.0,
+      "height": 5.0,
+      "x": -5.5,
+      "y": -16.5
+    },
+    "small": {
+      "file": "small.png",
+      "width": 15.5,
+      "height": 8.5,
+      "x": -6.5,
+      "y": -20.0
+    },
+    "open": {
+      "file": "open.png",
+      "width": 18.5,
+      "height": 15.0,
+      "x": -8.0,
+      "y": -23.25
+    },
+    "wide": {
+      "file": "wide.png",
+      "width": 22.0,
+      "height": 14.0,
+      "x": -9.75,
+      "y": -22.75
+    },
+    "o": {
+      "file": "o.png",
+      "width": 11.5,
+      "height": 19.0,
+      "x": -4.5,
+      "y": -25.25
+    },
+    "torso": {
+      "file": "torso.png",
+      "width": 94.5,
+      "height": 102.5,
+      "x": -46.5,
+      "y": -95.0
+    },
+    "upperL": {
+      "file": "upperL.png",
+      "width": 32.0,
+      "height": 66.0,
+      "x": -16.0,
+      "y": -11.5
+    },
+    "foreL": {
+      "file": "foreL.png",
+      "width": 32.5,
+      "height": 73.5,
+      "x": -16.5,
+      "y": -10.0
+    },
+    "handL": {
+      "file": "handL.png",
+      "width": 38.0,
+      "height": 44.5,
+      "x": -16.5,
+      "y": -0.5
+    },
+    "gripL": {
+      "file": "gripL.png",
+      "width": 27.0,
+      "height": 24.0,
+      "x": -13.5,
+      "y": -8.5
+    },
+    "pointL": {
+      "file": "pointL.png",
+      "width": 23.5,
+      "height": 33.0,
+      "x": -11.5,
+      "y": -3.0
+    },
+    "thighL": {
+      "file": "thighL.png",
+      "width": 69.0,
+      "height": 133.0,
+      "x": -36.0,
+      "y": -19.5
+    },
+    "shinL": {
+      "file": "shinL.png",
+      "width": 65.0,
+      "height": 124.5,
+      "x": -24.0,
+      "y": -15.5
+    },
+    "upperR": {
+      "file": "upperR.png",
+      "width": 30.0,
+      "height": 69.0,
+      "x": -15.0,
+      "y": -11.5
+    },
+    "foreR": {
+      "file": "foreR.png",
+      "width": 32.5,
+      "height": 73.5,
+      "x": -16.5,
+      "y": -11.5
+    },
+    "handR": {
+      "file": "handR.png",
+      "width": 42.5,
+      "height": 44.5,
+      "x": -27.5,
+      "y": -0.5
+    },
+    "gripR": {
+      "file": "gripR.png",
+      "width": 27.0,
+      "height": 24.0,
+      "x": -13.5,
+      "y": -8.5
+    },
+    "pointR": {
+      "file": "pointR.png",
+      "width": 23.5,
+      "height": 33.0,
+      "x": -12.0,
+      "y": -3.0
+    },
+    "thighR": {
+      "file": "thighR.png",
+      "width": 70.5,
+      "height": 133.5,
+      "x": -32.0,
+      "y": -19.5
+    },
+    "shinR": {
+      "file": "shinR.png",
+      "width": 83.0,
+      "height": 125.0,
+      "x": -39.5,
+      "y": -16.0
+    }
+  },
+  "layerOrder": [
+    "legs",
+    "torso",
+    "arms",
+    "head",
+    "props"
+  ],
+  "parents": {
+    "head": "torso",
+    "upper": "torso",
+    "fore": "upper",
+    "hand": "fore",
+    "thigh": "hip",
+    "shin": "thigh",
+    "blink": "head",
+    "mouth": "head"
+  },
+  "sourceRest": true,
+  "kind": "adult",
+  "role": "astronaut"
+}

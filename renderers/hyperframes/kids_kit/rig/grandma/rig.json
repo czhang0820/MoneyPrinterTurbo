@@ -1,0 +1,247 @@
+{
+  "gender": "female",
+  "age": 68,
+  "description": "灰白盘髻与老花镜，碎花上衣、紫色针织开衫、蓝灰裤和紫鞋",
+  "height": 676,
+  "id": "grandma",
+  "resolution": 900,
+  "headPivot": [
+    2,
+    -137
+  ],
+  "skin": "#fbc4a0",
+  "arms": {
+    "L": {
+      "pivot": [
+        -36,
+        -110
+      ],
+      "upper": 49.193495504995376,
+      "lower": 47.80167361086848,
+      "upperRest": 26.56505117707799,
+      "foreRest": 10.7842978675626,
+      "grip": [
+        0,
+        4
+      ]
+    },
+    "R": {
+      "pivot": [
+        40,
+        -110
+      ],
+      "upper": 48.76474136094644,
+      "lower": 50.0,
+      "upperRest": -28.141601232261724,
+      "foreRest": -8.728296413582296,
+      "grip": [
+        0,
+        4
+      ]
+    }
+  },
+  "legs": {
+    "L": {
+      "pivot": [
+        -26,
+        -1
+      ],
+      "upper": 72.0,
+      "upperRest": 0.0,
+      "foreRest": 6.581944655178014
+    },
+    "R": {
+      "pivot": [
+        25,
+        -1
+      ],
+      "upper": 72.0,
+      "upperRest": 0.0,
+      "foreRest": -5.128191041852832
+    }
+  },
+  "sprites": {
+    "head": {
+      "file": "head.png",
+      "width": 216.0,
+      "height": 152.5,
+      "x": -107.5,
+      "y": -150.0
+    },
+    "blink": {
+      "file": "blink.png",
+      "width": 83.0,
+      "height": 33.5,
+      "x": -42.5,
+      "y": -63.5
+    },
+    "closed": {
+      "file": "closed.png",
+      "width": 18.0,
+      "height": 5.0,
+      "x": -8.0,
+      "y": -17.5
+    },
+    "small": {
+      "file": "small.png",
+      "width": 23.0,
+      "height": 11.5,
+      "x": -10.25,
+      "y": -22.5
+    },
+    "open": {
+      "file": "open.png",
+      "width": 27.0,
+      "height": 19.5,
+      "x": -12.25,
+      "y": -26.5
+    },
+    "wide": {
+      "file": "wide.png",
+      "width": 31.5,
+      "height": 18.0,
+      "x": -14.5,
+      "y": -25.75
+    },
+    "o": {
+      "file": "o.png",
+      "width": 17.0,
+      "height": 24.5,
+      "x": -7.25,
+      "y": -29.0
+    },
+    "torso": {
+      "file": "torso.png",
+      "width": 117.0,
+      "height": 150.5,
+      "x": -59.0,
+      "y": -148.0
+    },
+    "pelvis": {
+      "file": "pelvis.png",
+      "width": 118.0,
+      "height": 36.0,
+      "x": -59.5,
+      "y": -14.0
+    },
+    "upperL": {
+      "file": "upperL.png",
+      "width": 31.5,
+      "height": 68.0,
+      "x": -18.0,
+      "y": -8.0
+    },
+    "foreL": {
+      "file": "foreL.png",
+      "width": 33.0,
+      "height": 60.5,
+      "x": -17.5,
+      "y": -10.0
+    },
+    "handL": {
+      "file": "handL.png",
+      "width": 56.0,
+      "height": 51.0,
+      "x": -13.0,
+      "y": 0.5
+    },
+    "gripL": {
+      "file": "gripL.png",
+      "width": 27.0,
+      "height": 24.0,
+      "x": -13.5,
+      "y": -8.5
+    },
+    "pointL": {
+      "file": "pointL.png",
+      "width": 23.5,
+      "height": 33.0,
+      "x": -11.5,
+      "y": -3.0
+    },
+    "thighL": {
+      "file": "thighL.png",
+      "width": 69.5,
+      "height": 107.0,
+      "x": -42.5,
+      "y": -21.0
+    },
+    "shinL": {
+      "file": "shinL.png",
+      "width": 57.5,
+      "height": 107.0,
+      "x": -34.0,
+      "y": -13.0
+    },
+    "upperR": {
+      "file": "upperR.png",
+      "width": 27.5,
+      "height": 67.5,
+      "x": -13.0,
+      "y": -8.0
+    },
+    "foreR": {
+      "file": "foreR.png",
+      "width": 32.5,
+      "height": 62.5,
+      "x": -17.5,
+      "y": -10.0
+    },
+    "handR": {
+      "file": "handR.png",
+      "width": 54.0,
+      "height": 53.0,
+      "x": -43.0,
+      "y": 0.5
+    },
+    "gripR": {
+      "file": "gripR.png",
+      "width": 27.0,
+      "height": 24.0,
+      "x": -13.5,
+      "y": -8.5
+    },
+    "pointR": {
+      "file": "pointR.png",
+      "width": 23.5,
+      "height": 33.0,
+      "x": -12.0,
+      "y": -3.0
+    },
+    "thighR": {
+      "file": "thighR.png",
+      "width": 69.5,
+      "height": 107.0,
+      "x": -26.0,
+      "y": -21.0
+    },
+    "shinR": {
+      "file": "shinR.png",
+      "width": 51.0,
+      "height": 106.5,
+      "x": -27.5,
+      "y": -13.0
+    }
+  },
+  "layerOrder": [
+    "legs",
+    "torso",
+    "arms",
+    "head",
+    "props"
+  ],
+  "parents": {
+    "head": "torso",
+    "upper": "torso",
+    "fore": "upper",
+    "hand": "fore",
+    "thigh": "hip",
+    "shin": "thigh",
+    "blink": "head",
+    "mouth": "head",
+    "pelvis": "hip"
+  },
+  "armLayers": "shoulders_behind",
+  "kind": "elder",
+  "role": "grandma"
+}

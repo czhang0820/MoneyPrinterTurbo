@@ -1,0 +1,239 @@
+{
+  "gender": "male",
+  "age": 36,
+  "description": "黄色安全帽、橙色反光背心、工装裤和工具腰带",
+  "height": 720,
+  "id": "builder",
+  "resolution": 900,
+  "headPivot": [
+    1.0,
+    -131.5
+  ],
+  "skin": "#fbc29e",
+  "arms": {
+    "L": {
+      "pivot": [
+        -40.5,
+        -105.0
+      ],
+      "upper": 45.79301256742124,
+      "lower": 39.30012722625717,
+      "upperRest": 31.6075022462489,
+      "foreRest": 5.1166049266758975,
+      "grip": [
+        0,
+        4
+      ]
+    },
+    "R": {
+      "pivot": [
+        41.5,
+        -105.5
+      ],
+      "upper": 45.7083143421413,
+      "lower": 39.60113634733226,
+      "upperRest": -30.211322385834826,
+      "foreRest": -7.092625892148604,
+      "grip": [
+        0,
+        4
+      ]
+    }
+  },
+  "legs": {
+    "L": {
+      "pivot": [
+        -25.5,
+        4.5
+      ],
+      "upper": 70.40063920164361,
+      "upperRest": 6.115503566285407,
+      "foreRest": -0.4749541341285859
+    },
+    "R": {
+      "pivot": [
+        26.0,
+        4.5
+      ],
+      "upper": 70.45565981523414,
+      "upperRest": -6.519801751656986,
+      "foreRest": 2.2571906288669332
+    }
+  },
+  "sprites": {
+    "head": {
+      "file": "head.png",
+      "width": 230.5,
+      "height": 147.5,
+      "x": -120.0,
+      "y": -145.0
+    },
+    "blink": {
+      "file": "blink.png",
+      "width": 78.5,
+      "height": 31.0,
+      "x": -37.5,
+      "y": -60.5
+    },
+    "closed": {
+      "file": "closed.png",
+      "width": 18.0,
+      "height": 5.0,
+      "x": -8.5,
+      "y": -19.0
+    },
+    "small": {
+      "file": "small.png",
+      "width": 23.0,
+      "height": 12.0,
+      "x": -10.75,
+      "y": -24.25
+    },
+    "open": {
+      "file": "open.png",
+      "width": 27.0,
+      "height": 21.0,
+      "x": -12.75,
+      "y": -28.75
+    },
+    "wide": {
+      "file": "wide.png",
+      "width": 31.5,
+      "height": 19.0,
+      "x": -15.0,
+      "y": -27.75
+    },
+    "o": {
+      "file": "o.png",
+      "width": 17.0,
+      "height": 26.0,
+      "x": -7.75,
+      "y": -31.25
+    },
+    "torso": {
+      "file": "torso.png",
+      "width": 111.0,
+      "height": 163.5,
+      "x": -55.0,
+      "y": -142.5
+    },
+    "upperL": {
+      "file": "upperL.png",
+      "width": 36.0,
+      "height": 66.0,
+      "x": -15.5,
+      "y": -8.0
+    },
+    "foreL": {
+      "file": "foreL.png",
+      "width": 32.5,
+      "height": 49.5,
+      "x": -15.0,
+      "y": -10.0
+    },
+    "handL": {
+      "file": "handL.png",
+      "width": 31.0,
+      "height": 59.0,
+      "x": -11.0,
+      "y": -7.0
+    },
+    "gripL": {
+      "file": "gripL.png",
+      "width": 27.0,
+      "height": 24.0,
+      "x": -13.5,
+      "y": -8.5
+    },
+    "pointL": {
+      "file": "pointL.png",
+      "width": 23.5,
+      "height": 33.0,
+      "x": -11.5,
+      "y": -3.0
+    },
+    "thighL": {
+      "file": "thighL.png",
+      "width": 58.0,
+      "height": 107.5,
+      "x": -28.5,
+      "y": -22.0
+    },
+    "shinL": {
+      "file": "shinL.png",
+      "width": 45.5,
+      "height": 115.5,
+      "x": -22.0,
+      "y": -14.5
+    },
+    "upperR": {
+      "file": "upperR.png",
+      "width": 36.0,
+      "height": 66.0,
+      "x": -19.5,
+      "y": -8.0
+    },
+    "foreR": {
+      "file": "foreR.png",
+      "width": 32.0,
+      "height": 50.0,
+      "x": -16.5,
+      "y": -10.0
+    },
+    "handR": {
+      "file": "handR.png",
+      "width": 30.5,
+      "height": 59.5,
+      "x": -19.5,
+      "y": -7.0
+    },
+    "gripR": {
+      "file": "gripR.png",
+      "width": 27.0,
+      "height": 24.0,
+      "x": -13.5,
+      "y": -8.5
+    },
+    "pointR": {
+      "file": "pointR.png",
+      "width": 23.5,
+      "height": 33.0,
+      "x": -12.0,
+      "y": -3.0
+    },
+    "thighR": {
+      "file": "thighR.png",
+      "width": 59.0,
+      "height": 107.5,
+      "x": -30.0,
+      "y": -22.0
+    },
+    "shinR": {
+      "file": "shinR.png",
+      "width": 46.5,
+      "height": 115.0,
+      "x": -24.5,
+      "y": -14.5
+    }
+  },
+  "layerOrder": [
+    "legs",
+    "torso",
+    "arms",
+    "head",
+    "props"
+  ],
+  "parents": {
+    "head": "torso",
+    "upper": "torso",
+    "fore": "upper",
+    "hand": "fore",
+    "thigh": "hip",
+    "shin": "thigh",
+    "blink": "head",
+    "mouth": "head"
+  },
+  "armLayers": "shoulders_behind",
+  "kind": "adult",
+  "role": "builder"
+}

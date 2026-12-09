@@ -16,8 +16,10 @@ def kit_hash() -> str:
     """kidkit 及扩展文件的内容哈希（变了就用旧脚本重渲）。"""
     import hashlib
     h = hashlib.md5()
-    for f in sorted(Path(KIT).parent.glob("*.js")):
-        h.update(f.name.encode()); h.update(f.read_bytes())
+    kit = Path(KIT).parent
+    files = sorted(kit.glob("*.js")) + sorted(f for f in (kit / "rig").rglob("*") if f.is_file())
+    for f in files:
+        h.update(f.relative_to(kit).as_posix().encode()); h.update(f.read_bytes())
     return h.hexdigest()[:10]
 
 
@@ -51,6 +53,9 @@ def project(proj: Path, code: str, song_part: dict, cast: dict, palette: dict, d
     hf._project(proj)
     for f in Path(KIT).parent.glob("*.js"):  # kidkit.js + 扩展角色（people / animals_more / friends）
         shutil.copy2(f, proj / ("kidkit.js" if f == Path(KIT) else f.name))
+    rig = Path(KIT).parent / "rig"  # 位图分件角色（rigkid.js 用）
+    if rig.is_dir():
+        shutil.copytree(rig, proj / "rig", dirs_exist_ok=True)
     (proj / "scene.js").write_text(code, encoding="utf-8")
     page = hf._env.get_template("kids.html.j2").render(
         W=W, H=H, D=round(duration, 3), FPS=30, bg=palette.get("bg", "#bfe9ff"),

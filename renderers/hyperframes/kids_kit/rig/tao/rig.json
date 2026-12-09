@@ -1,0 +1,236 @@
+{
+  "gender": "male",
+  "age": 5,
+  "description": "短寸头，橙白条纹衫和背带牛仔短裤",
+  "height": 467,
+  "id": "tao",
+  "resolution": 900,
+  "headPivot": [
+    1,
+    -135
+  ],
+  "skin": "#fccba8",
+  "arms": {
+    "L": {
+      "pivot": [
+        -50,
+        -96
+      ],
+      "upper": 44.82186966202994,
+      "lower": 41.23105625617661,
+      "upperRest": 38.65980825409009,
+      "foreRest": 0.4340506321394102,
+      "grip": [
+        0,
+        4
+      ]
+    },
+    "R": {
+      "pivot": [
+        54,
+        -95
+      ],
+      "upper": 41.617304093369626,
+      "lower": 40.607881008493905,
+      "upperRest": -35.21759296819271,
+      "foreRest": -2.7811394743119564,
+      "grip": [
+        0,
+        4
+      ]
+    }
+  },
+  "legs": {
+    "L": {
+      "pivot": [
+        -27,
+        0
+      ],
+      "upper": 81.09870529176159,
+      "upperRest": 2.827124578161273,
+      "foreRest": 1.1180616508762902
+    },
+    "R": {
+      "pivot": [
+        28,
+        0
+      ],
+      "upper": 81.09870529176159,
+      "upperRest": -2.827124578161273,
+      "foreRest": -1.1180616508763
+    }
+  },
+  "sprites": {
+    "head": {
+      "file": "head.png",
+      "width": 203.5,
+      "height": 153.5,
+      "x": -86.0,
+      "y": -149.0
+    },
+    "blink": {
+      "file": "blink.png",
+      "width": 90.5,
+      "height": 33.5,
+      "x": -44.5,
+      "y": -61.5
+    },
+    "closed": {
+      "file": "closed.png",
+      "width": 17.0,
+      "height": 5.0,
+      "x": -7.5,
+      "y": -17.5
+    },
+    "small": {
+      "file": "small.png",
+      "width": 21.0,
+      "height": 10.0,
+      "x": -9.25,
+      "y": -21.75
+    },
+    "open": {
+      "file": "open.png",
+      "width": 24.5,
+      "height": 17.5,
+      "x": -11.0,
+      "y": -25.5
+    },
+    "wide": {
+      "file": "wide.png",
+      "width": 29.5,
+      "height": 16.0,
+      "x": -13.5,
+      "y": -24.75
+    },
+    "o": {
+      "file": "o.png",
+      "width": 15.5,
+      "height": 22.0,
+      "x": -6.5,
+      "y": -27.75
+    },
+    "torso": {
+      "file": "torso.png",
+      "width": 113.5,
+      "height": 162.5,
+      "x": -56.0,
+      "y": -146.0
+    },
+    "upperL": {
+      "file": "upperL.png",
+      "width": 39.0,
+      "height": 68.5,
+      "x": -16.5,
+      "y": -15.0
+    },
+    "foreL": {
+      "file": "foreL.png",
+      "width": 27.5,
+      "height": 57.0,
+      "x": -13.0,
+      "y": -8.0
+    },
+    "handL": {
+      "file": "handL.png",
+      "width": 31.0,
+      "height": 40.0,
+      "x": -11.5,
+      "y": -0.5
+    },
+    "gripL": {
+      "file": "gripL.png",
+      "width": 27.0,
+      "height": 24.0,
+      "x": -13.5,
+      "y": -8.5
+    },
+    "pointL": {
+      "file": "pointL.png",
+      "width": 23.5,
+      "height": 33.0,
+      "x": -11.5,
+      "y": -3.0
+    },
+    "thighL": {
+      "file": "thighL.png",
+      "width": 66.0,
+      "height": 112.0,
+      "x": -35.0,
+      "y": -19.5
+    },
+    "shinL": {
+      "file": "shinL.png",
+      "width": 48.5,
+      "height": 96.5,
+      "x": -27.5,
+      "y": -10.0
+    },
+    "upperR": {
+      "file": "upperR.png",
+      "width": 38.5,
+      "height": 65.5,
+      "x": -22.0,
+      "y": -15.0
+    },
+    "foreR": {
+      "file": "foreR.png",
+      "width": 28.5,
+      "height": 56.0,
+      "x": -14.0,
+      "y": -8.0
+    },
+    "handR": {
+      "file": "handR.png",
+      "width": 30.0,
+      "height": 40.5,
+      "x": -16.5,
+      "y": -0.5
+    },
+    "gripR": {
+      "file": "gripR.png",
+      "width": 27.0,
+      "height": 24.0,
+      "x": -13.5,
+      "y": -8.5
+    },
+    "pointR": {
+      "file": "pointR.png",
+      "width": 23.5,
+      "height": 33.0,
+      "x": -12.0,
+      "y": -3.0
+    },
+    "thighR": {
+      "file": "thighR.png",
+      "width": 65.0,
+      "height": 112.0,
+      "x": -32.0,
+      "y": -19.5
+    },
+    "shinR": {
+      "file": "shinR.png",
+      "width": 49.0,
+      "height": 96.0,
+      "x": -24.5,
+      "y": -10.0
+    }
+  },
+  "layerOrder": [
+    "legs",
+    "torso",
+    "arms",
+    "head",
+    "props"
+  ],
+  "parents": {
+    "head": "torso",
+    "upper": "torso",
+    "fore": "upper",
+    "hand": "fore",
+    "thigh": "hip",
+    "shin": "thigh",
+    "blink": "head",
+    "mouth": "head"
+  }
+}

@@ -1,0 +1,239 @@
+{
+  "gender": "male",
+  "age": 37,
+  "description": "藏蓝警帽、藏蓝制服、金色胸章和腰带",
+  "height": 720,
+  "id": "police",
+  "resolution": 900,
+  "headPivot": [
+    0.0,
+    -111.5
+  ],
+  "skin": "#fac4a0",
+  "arms": {
+    "L": {
+      "pivot": [
+        -39.5,
+        -86.5
+      ],
+      "upper": 46.45696933722647,
+      "lower": 54.23329235810785,
+      "upperRest": 34.03212781733832,
+      "foreRest": 0.8300683295765481,
+      "grip": [
+        0,
+        4
+      ]
+    },
+    "R": {
+      "pivot": [
+        38.0,
+        -87.0
+      ],
+      "upper": 44.25494322671762,
+      "lower": 57.5,
+      "upperRest": -32.07400087529405,
+      "foreRest": -4.795896770549973,
+      "grip": [
+        0,
+        4
+      ]
+    }
+  },
+  "legs": {
+    "L": {
+      "pivot": [
+        -21.0,
+        -2.0
+      ],
+      "upper": 83.79289946051514,
+      "upperRest": 4.792034046931942,
+      "foreRest": 2.9580023759873546
+    },
+    "R": {
+      "pivot": [
+        20.5,
+        -2.0
+      ],
+      "upper": 83.79289946051514,
+      "upperRest": -4.792034046931942,
+      "foreRest": -2.9580023759873484
+    }
+  },
+  "sprites": {
+    "head": {
+      "file": "head.png",
+      "width": 220.5,
+      "height": 156.5,
+      "x": -113.5,
+      "y": -154.0
+    },
+    "blink": {
+      "file": "blink.png",
+      "width": 82.0,
+      "height": 31.0,
+      "x": -41.0,
+      "y": -60.5
+    },
+    "closed": {
+      "file": "closed.png",
+      "width": 17.0,
+      "height": 5.0,
+      "x": -8.0,
+      "y": -18.5
+    },
+    "small": {
+      "file": "small.png",
+      "width": 22.0,
+      "height": 11.5,
+      "x": -10.25,
+      "y": -23.5
+    },
+    "open": {
+      "file": "open.png",
+      "width": 25.5,
+      "height": 19.5,
+      "x": -12.0,
+      "y": -27.5
+    },
+    "wide": {
+      "file": "wide.png",
+      "width": 30.5,
+      "height": 18.0,
+      "x": -14.5,
+      "y": -26.75
+    },
+    "o": {
+      "file": "o.png",
+      "width": 16.5,
+      "height": 24.5,
+      "x": -7.5,
+      "y": -30.0
+    },
+    "torso": {
+      "file": "torso.png",
+      "width": 85.0,
+      "height": 124.5,
+      "x": -43.0,
+      "y": -122.5
+    },
+    "upperL": {
+      "file": "upperL.png",
+      "width": 34.0,
+      "height": 67.5,
+      "x": -13.0,
+      "y": -8.0
+    },
+    "foreL": {
+      "file": "foreL.png",
+      "width": 51.0,
+      "height": 66.0,
+      "x": -31.5,
+      "y": -10.5
+    },
+    "handL": {
+      "file": "handL.png",
+      "width": 30.5,
+      "height": 47.0,
+      "x": -13.0,
+      "y": -8.0
+    },
+    "gripL": {
+      "file": "gripL.png",
+      "width": 27.0,
+      "height": 24.0,
+      "x": -13.5,
+      "y": -8.5
+    },
+    "pointL": {
+      "file": "pointL.png",
+      "width": 23.5,
+      "height": 33.0,
+      "x": -11.5,
+      "y": -3.0
+    },
+    "thighL": {
+      "file": "thighL.png",
+      "width": 49.5,
+      "height": 117.0,
+      "x": -24.0,
+      "y": -18.5
+    },
+    "shinL": {
+      "file": "shinL.png",
+      "width": 59.0,
+      "height": 119.5,
+      "x": -24.5,
+      "y": -13.5
+    },
+    "upperR": {
+      "file": "upperR.png",
+      "width": 35.0,
+      "height": 65.0,
+      "x": -20.5,
+      "y": -8.5
+    },
+    "foreR": {
+      "file": "foreR.png",
+      "width": 48.0,
+      "height": 69.0,
+      "x": -17.5,
+      "y": -10.0
+    },
+    "handR": {
+      "file": "handR.png",
+      "width": 30.5,
+      "height": 47.5,
+      "x": -17.5,
+      "y": -8.0
+    },
+    "gripR": {
+      "file": "gripR.png",
+      "width": 27.0,
+      "height": 24.0,
+      "x": -13.5,
+      "y": -8.5
+    },
+    "pointR": {
+      "file": "pointR.png",
+      "width": 23.5,
+      "height": 33.0,
+      "x": -12.0,
+      "y": -3.0
+    },
+    "thighR": {
+      "file": "thighR.png",
+      "width": 60.5,
+      "height": 117.5,
+      "x": -24.5,
+      "y": -18.5
+    },
+    "shinR": {
+      "file": "shinR.png",
+      "width": 56.5,
+      "height": 120.0,
+      "x": -35.0,
+      "y": -14.5
+    }
+  },
+  "layerOrder": [
+    "legs",
+    "torso",
+    "arms",
+    "head",
+    "props"
+  ],
+  "parents": {
+    "head": "torso",
+    "upper": "torso",
+    "fore": "upper",
+    "hand": "fore",
+    "thigh": "hip",
+    "shin": "thigh",
+    "blink": "head",
+    "mouth": "head"
+  },
+  "armLayers": "shoulders_behind",
+  "kind": "adult",
+  "role": "police"
+}

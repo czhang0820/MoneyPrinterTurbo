@@ -1,0 +1,239 @@
+{
+  "gender": "male",
+  "age": 39,
+  "description": "白大褂、浅蓝刷手服和听诊器",
+  "height": 720,
+  "id": "doctor",
+  "resolution": 900,
+  "headPivot": [
+    0.0,
+    -139.5
+  ],
+  "skin": "#fcccab",
+  "arms": {
+    "L": {
+      "pivot": [
+        -36,
+        -108
+      ],
+      "upper": 47.80167361086848,
+      "lower": 53.600373133029585,
+      "upperRest": 37.34934904464059,
+      "foreRest": -0.693240628673685,
+      "grip": [
+        0,
+        4
+      ]
+    },
+    "R": {
+      "pivot": [
+        36.5,
+        -108.0
+      ],
+      "upper": 48.9004089962446,
+      "lower": 51.03920062069938,
+      "upperRest": -37.10423490570622,
+      "foreRest": 2.4800798257572723,
+      "grip": [
+        0,
+        4
+      ]
+    }
+  },
+  "legs": {
+    "L": {
+      "pivot": [
+        -24.5,
+        9.0
+      ],
+      "upper": 71.34423592694787,
+      "upperRest": 5.63068275763526,
+      "foreRest": 1.1414772084782996
+    },
+    "R": {
+      "pivot": [
+        25.5,
+        9.0
+      ],
+      "upper": 71.06335201775947,
+      "upperRest": -2.4195092166563366,
+      "foreRest": -5.057821090004467
+    }
+  },
+  "sprites": {
+    "head": {
+      "file": "head.png",
+      "width": 235.5,
+      "height": 134.5,
+      "x": -122.0,
+      "y": -131.5
+    },
+    "blink": {
+      "file": "blink.png",
+      "width": 80.0,
+      "height": 30.5,
+      "x": -40.0,
+      "y": -58.0
+    },
+    "closed": {
+      "file": "closed.png",
+      "width": 17.0,
+      "height": 5.0,
+      "x": -8.5,
+      "y": -16.5
+    },
+    "small": {
+      "file": "small.png",
+      "width": 21.0,
+      "height": 12.0,
+      "x": -10.25,
+      "y": -21.75
+    },
+    "open": {
+      "file": "open.png",
+      "width": 24.5,
+      "height": 21.0,
+      "x": -12.0,
+      "y": -26.25
+    },
+    "wide": {
+      "file": "wide.png",
+      "width": 29.5,
+      "height": 19.0,
+      "x": -14.5,
+      "y": -25.25
+    },
+    "o": {
+      "file": "o.png",
+      "width": 15.5,
+      "height": 26.0,
+      "x": -7.5,
+      "y": -28.75
+    },
+    "torso": {
+      "file": "torso.png",
+      "width": 131.0,
+      "height": 199.0,
+      "x": -66.5,
+      "y": -150.5
+    },
+    "upperL": {
+      "file": "upperL.png",
+      "width": 38.5,
+      "height": 67.5,
+      "x": -20.5,
+      "y": -7.5
+    },
+    "foreL": {
+      "file": "foreL.png",
+      "width": 33.0,
+      "height": 65.5,
+      "x": -17.0,
+      "y": -10.0
+    },
+    "handL": {
+      "file": "handL.png",
+      "width": 31.0,
+      "height": 53.5,
+      "x": -13.5,
+      "y": -8.0
+    },
+    "gripL": {
+      "file": "gripL.png",
+      "width": 27.0,
+      "height": 24.0,
+      "x": -13.5,
+      "y": -8.5
+    },
+    "pointL": {
+      "file": "pointL.png",
+      "width": 23.5,
+      "height": 33.0,
+      "x": -11.5,
+      "y": -3.0
+    },
+    "thighL": {
+      "file": "thighL.png",
+      "width": 51.5,
+      "height": 105.5,
+      "x": -26.5,
+      "y": -19.0
+    },
+    "shinL": {
+      "file": "shinL.png",
+      "width": 62.5,
+      "height": 116.0,
+      "x": -26.5,
+      "y": -14.5
+    },
+    "upperR": {
+      "file": "upperR.png",
+      "width": 37.5,
+      "height": 69.5,
+      "x": -19.0,
+      "y": -8.0
+    },
+    "foreR": {
+      "file": "foreR.png",
+      "width": 32.5,
+      "height": 61.5,
+      "x": -16.5,
+      "y": -10.0
+    },
+    "handR": {
+      "file": "handR.png",
+      "width": 30.5,
+      "height": 54.0,
+      "x": -15.5,
+      "y": -8.0
+    },
+    "gripR": {
+      "file": "gripR.png",
+      "width": 27.0,
+      "height": 24.0,
+      "x": -13.5,
+      "y": -8.5
+    },
+    "pointR": {
+      "file": "pointR.png",
+      "width": 23.5,
+      "height": 33.0,
+      "x": -12.0,
+      "y": -3.0
+    },
+    "thighR": {
+      "file": "thighR.png",
+      "width": 50.5,
+      "height": 105.5,
+      "x": -25.5,
+      "y": -19.0
+    },
+    "shinR": {
+      "file": "shinR.png",
+      "width": 60.0,
+      "height": 116.0,
+      "x": -34.0,
+      "y": -14.5
+    }
+  },
+  "layerOrder": [
+    "legs",
+    "torso",
+    "arms",
+    "head",
+    "props"
+  ],
+  "parents": {
+    "head": "torso",
+    "upper": "torso",
+    "fore": "upper",
+    "hand": "fore",
+    "thigh": "hip",
+    "shin": "thigh",
+    "blink": "head",
+    "mouth": "head"
+  },
+  "armLayers": "shoulders_behind",
+  "kind": "adult",
+  "role": "doctor"
+}

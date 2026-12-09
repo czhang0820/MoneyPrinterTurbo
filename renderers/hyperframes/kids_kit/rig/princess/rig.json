@@ -1,0 +1,226 @@
+{
+  "gender": "female",
+  "age": 15,
+  "description": "小皇冠与棕色盘发，粉色绣花蓬蓬长裙、蝴蝶结和粉鞋",
+  "height": 647,
+  "id": "princess",
+  "resolution": 900,
+  "headPivot": [
+    -3,
+    -110
+  ],
+  "skin": "#fcbda0",
+  "arms": {
+    "L": {
+      "pivot": [
+        -42,
+        -83
+      ],
+      "upper": 46.17358552246078,
+      "lower": 43.93176527297759,
+      "upperRest": 17.650124219930124,
+      "foreRest": 23.658489793618603,
+      "grip": [
+        0,
+        4
+      ]
+    },
+    "R": {
+      "pivot": [
+        39,
+        -84
+      ],
+      "upper": 46.32493928760188,
+      "lower": 43.93176527297759,
+      "upperRest": -13.736268305622572,
+      "foreRest": -27.572345707926154,
+      "grip": [
+        0,
+        4
+      ]
+    }
+  },
+  "legs": {
+    "L": {
+      "pivot": [
+        -19,
+        3
+      ],
+      "upper": 87.09190547921202,
+      "upperRest": 2.632434868986484,
+      "foreRest": -0.9801301913351761
+    },
+    "R": {
+      "pivot": [
+        20,
+        3
+      ],
+      "upper": 87.00574693662483,
+      "upperRest": 0.658543177563603,
+      "foreRest": -2.310847855214911
+    }
+  },
+  "sprites": {
+    "head": {
+      "file": "head.png",
+      "width": 232.5,
+      "height": 143.5,
+      "x": -111.0,
+      "y": -137.0
+    },
+    "blink": {
+      "file": "blink.png",
+      "width": 88.5,
+      "height": 38.5,
+      "x": -44.5,
+      "y": -56.0
+    },
+    "closed": {
+      "file": "closed.png",
+      "width": 13.0,
+      "height": 5.0,
+      "x": -5.5,
+      "y": -14.5
+    },
+    "small": {
+      "file": "small.png",
+      "width": 15.5,
+      "height": 8.5,
+      "x": -6.5,
+      "y": -18.0
+    },
+    "open": {
+      "file": "open.png",
+      "width": 18.5,
+      "height": 15.0,
+      "x": -8.0,
+      "y": -21.25
+    },
+    "wide": {
+      "file": "wide.png",
+      "width": 22.0,
+      "height": 14.0,
+      "x": -9.75,
+      "y": -20.75
+    },
+    "o": {
+      "file": "o.png",
+      "width": 11.5,
+      "height": 19.0,
+      "x": -4.5,
+      "y": -23.25
+    },
+    "torso": {
+      "file": "torso.png",
+      "width": 254.5,
+      "height": 282.5,
+      "x": -131.0,
+      "y": -121.0
+    },
+    "upperL": {
+      "file": "upperL.png",
+      "width": 39.0,
+      "height": 71.5,
+      "x": -20.0,
+      "y": -16.5
+    },
+    "foreL": {
+      "file": "foreL.png",
+      "width": 27.0,
+      "height": 61.0,
+      "x": -16.5,
+      "y": -8.0
+    },
+    "handL": {
+      "file": "handL.png",
+      "width": 26.5,
+      "height": 34.0,
+      "x": -12.5,
+      "y": -0.5
+    },
+    "gripL": {
+      "file": "gripL.png",
+      "width": 27.0,
+      "height": 24.0,
+      "x": -13.5,
+      "y": -8.5
+    },
+    "pointL": {
+      "file": "pointL.png",
+      "width": 23.5,
+      "height": 33.0,
+      "x": -11.5,
+      "y": -3.0
+    },
+    "shinL": {
+      "file": "shinL.png",
+      "width": 67.5,
+      "height": 47.0,
+      "x": -41.0,
+      "y": 66.5
+    },
+    "upperR": {
+      "file": "upperR.png",
+      "width": 38.5,
+      "height": 72.0,
+      "x": -19.0,
+      "y": -17.0
+    },
+    "foreR": {
+      "file": "foreR.png",
+      "width": 26.0,
+      "height": 61.0,
+      "x": -10.0,
+      "y": -8.0
+    },
+    "handR": {
+      "file": "handR.png",
+      "width": 27.0,
+      "height": 33.5,
+      "x": -14.0,
+      "y": -0.5
+    },
+    "gripR": {
+      "file": "gripR.png",
+      "width": 27.0,
+      "height": 24.0,
+      "x": -13.5,
+      "y": -8.5
+    },
+    "pointR": {
+      "file": "pointR.png",
+      "width": 23.5,
+      "height": 33.0,
+      "x": -12.0,
+      "y": -3.0
+    },
+    "shinR": {
+      "file": "shinR.png",
+      "width": 63.5,
+      "height": 47.0,
+      "x": -22.5,
+      "y": 66.5
+    }
+  },
+  "layerOrder": [
+    "legs",
+    "torso",
+    "arms",
+    "head",
+    "props"
+  ],
+  "parents": {
+    "head": "torso",
+    "upper": "torso",
+    "fore": "upper",
+    "hand": "fore",
+    "thigh": "hip",
+    "shin": "thigh",
+    "blink": "head",
+    "mouth": "head"
+  },
+  "sourceRest": true,
+  "legMotion": 0.16,
+  "kind": "adult",
+  "role": "princess"
+}

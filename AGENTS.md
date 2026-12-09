@@ -186,4 +186,9 @@ start.bat                                                            # 界面 ht
   friends.js（K.friend，27 种有脸物件/交通工具）；每个 install(kit, registry)，kit 是内部画法工具。scene.project 会复制 kids_kit/*.js。
   K.actor 按角色表 type 分派：kid / person(role) / friends 名 / 动物名。导演角色表字段：role age outfit accessories options_json（特有参数）。
   kid 有 bodyNode，自检出画/太小只量头+躯干（不含手里的桨）。图鉴在 extensions/kidsong/galleries/（9 页）。
+  位图角色（rigkid.js + kids_kit/rig/<id>/ 分件 PNG + rig.json，index.json 列出 39 个 look：20 个小朋友、17 个大人/职业/童话、2 个婴儿）：
+  画风照姐弟组（Codex image_generation 生成装配姿势原画 → storage/ext/_kidchar/rig/pipeline/make_kid.py 按 landmarks 切件、补关节）。
+  K.actor：kid 用 look（导演在 options_json 给 {"look":id}，否则按名字稳定挑选）；person 按 role 找位图（teacher/teacher_m、baby/baby2 按 look/gender），没有才回落 SVG。
+  图片在第 0 帧前预加载解码（registry.ready）。划船：`boat.seat` + `river.foreground()` + `boat.floatOn(near)` + `kid.paddle(phase, side, {dir, outboard:true})`（两骨 IK 握桨）。
+  scene.project 复制 kids_kit/rig/；kit_hash 含 rig 文件。角色制作工作区与自查记录在 storage/ext/_kidchar/rig/（旧 SVG 工具包备份在 _kidchar/kit_backup）。
   每段目录存 scene_ok.js + kit.txt（kids_kit/*.js 内容哈希 scene.kit_hash()）：工具包改了只用旧脚本重渲，旧脚本报错才重新让 Codex 写。

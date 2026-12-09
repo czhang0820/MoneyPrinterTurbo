@@ -22,7 +22,9 @@ from extensions.kidsong import scene as kscene
 HERE = Path(__file__).parent
 W, H, FPS = 1080, 1920, 30
 TAIL = 0.45  # 每段多渲染一点，给转场叠化用（≥ style.transition.duration）
-KIT_VERSION = 1  # kidkit 改动会让旧脚本出错时 +1（让所有段重新生成）；平常改 kidkit 不影响已出的段
+KIT_VERSION = 3
+MODEL = settings.env("KIDSONG_CODEX_MODEL") or None  # 儿歌导演 / 动画师用的模型（空 = Codex 默认）
+EFFORT = settings.env("KIDSONG_CODEX_EFFORT") or "high"  # kidkit 改动会让旧脚本出错时 +1（让所有段重新生成）；平常改 kidkit 不影响已出的段
 ANIMALS = ("duck fish frog bird butterfly bunny cat dog bear sheep pig cow horse chick owl monkey elephant lion spider whale "
            "goat rooster hen donkey turkey goose giraffe zebra tiger panda kangaroo penguin polarbear hippo crocodile snake "
            "fox deer squirrel hedgehog mouse raccoon koala sloth rhino camel shark octopus crab turtle starfish dolphin "
@@ -30,7 +32,18 @@ ANIMALS = ("duck fish frog bird butterfly bunny cat dog bear sheep pig cow horse
            "dinosaur unicorn dragon").split()
 FRIENDS = ("star moon sun cloud rainbow egg wall bus train car firetruck tractor airplane rocket hotairballoon sailboat "
            "teapot clock cake apple banana strawberry ball balloon book bed spider_web").split()
-ROLES = "baby mom dad grandma grandpa teacher farmer chef doctor firefighter police princess prince pirate astronaut builder".split()
+ROLES = "baby mom dad grandma grandpa teacher farmer chef doctor firefighter police princess prince pirate astronaut builder nurse".split()
+
+
+def kid_looks() -> str:
+    """位图小朋友外观列表（kids_kit/rig/index.json，kind=kid），给导演挑角色。"""
+    from extensions.kidsong import scene as _sc
+    try:
+        idx = json.loads((Path(_sc.KIT).parent / "rig" / "index.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return ""
+    return "；".join(f"{l['id']}（{'女' if l.get('gender') == 'female' else '男'}{l.get('age', '')}岁，{l.get('description', '')}）"
+                    for l in idx.get("looks", []) if l.get("kind", "kid") == "kid")
 KID_KEYS = ("skin", "hair", "hairColor", "shirt", "pants", "dress", "hat", "hatColor", "top", "pattern", "socks", "bib",
             "age", "outfit")
 
@@ -69,21 +82,25 @@ PLAN_SCHEMA = {
     "properties": {
         "title": {"type": "string"},
         "world": {"type": "string"},
+        "story": {"type": "string"},
         "bg": {"type": "string"},
         "cast": {"type": "array", "items": _CAST_ITEM},
         "sections": {"type": "array", "items": {
             "type": "object",
             "properties": {
                 "start_line": {"type": "integer"},
+                "shot": {"type": "string", "enum": ["wide", "medium", "close"]},
                 "scene": {"type": "string"}, "action": {"type": "string"},
+                "lyric_actions": {"type": "array", "items": {"type": "string"}},
+                "continuity": {"type": "string"},
                 "actors": {"type": "array", "items": {"type": "string"}},
                 "camera": {"type": "string"},
             },
-            "required": ["start_line", "scene", "action", "actors", "camera"],
+            "required": ["start_line", "shot", "scene", "action", "lyric_actions", "continuity", "actors", "camera"],
             "additionalProperties": False,
         }},
     },
-    "required": ["title", "world", "bg", "cast", "sections"],
+    "required": ["title", "world", "story", "bg", "cast", "sections"],
     "additionalProperties": False,
 }
 
@@ -100,15 +117,11 @@ PLAN_PROMPT = """你是儿童英文儿歌动画的导演（目标观众 2~6 岁�
 1. world：整支 MV 的统一世界观和画面风格（1~3 句：地点、时间、天气、主色调），每一段都在这个世界里。
 2. bg：底色（十六进制，和天空/环境主色一致）。
 3. cast：角色表（2~7 个，主角 + 歌词里出现的角色），整支 MV 外观固定。画风统一是 Q 版幼儿手绘水彩：
-   - type="kid" 的小朋友（主角，建议 2~3 个，Q 版幼儿手绘水彩画风；**以东亚小朋友为主**，可以有一个其他肤色的小伙伴；发型、衣服各不相同）：
-     skin ∈ ivory peach warm honey（东亚肤色，优先）light fair tan brown dark；
-     hair ∈ ponytail baby short long pigtails bun spiky curly bald；hairColor 深棕/黑为主（#3a2418 #2a1a12 #5a3420 之类）；
-     shirt/pants 用柔和明快的十六进制色；dress 是否穿裙子；top ∈ tee hoodie jacket striped；pattern ∈ none stripes dots flowers；
-     socks ∈ none striped；bib 是否戴小围兜/领巾；hat ∈ none cap sunhat bow crown；hatColor；color 填 ""；
-     age ∈ toddler kid big（幼儿 / 默认 / 哥哥姐姐）；outfit ∈ none raincoat pajamas swimsuit winter apron costume_bunny（按歌的场景选，如下雨→raincoat、睡觉→pajamas、海边→swimsuit）；
-     accessories 可选 glasses hairclip backpack；role 填 ""。
+   - type="kid" 的小朋友（主角，建议 2~3 个；**以东亚小朋友为主**，可以有一个其他肤色的小伙伴）：画风是统一的手绘水彩位图角色，
+     外观从下面的 look 里挑（彼此不同、符合歌曲），写进 options_json：{{"look":"mei"}}。可选 look：{looks}
+     其他外观字段（skin hair hairColor shirt pants dress top pattern socks bib hat hatColor color age outfit）一律填 ""（dress=false，bib=false，accessories=[]）；role 填 ""。
    - type="person" 的人物（歌里有大人/家人/职业时用，role ∈ {roles}）：如 Old MacDonald → farmer，Baby Shark 一家用 shark，Ten in the Bed 用 bed。
-     skin/hair/hairColor/shirt/pants/hatColor 可填（东亚面孔为主），其余外观字段填 ""，dress=false，bib=false，age/outfit 填 ""。
+     每个 role 都有固定的手绘水彩位图形象，外观字段一律填 ""（dress=false，bib=false）；男老师 options_json {{"look":"teacher_m"}}，女婴 {{"look":"baby2"}}，婴儿爬 {{"posture":"crawl"}}。
    - 动物 type ∈ {animals}：外观字段填 ""（dress=false，bib=false，accessories=[]）；color 可填主色或 ""（默认色）。
    - 有脸的物件 / 交通工具 type ∈ {friends}（Twinkle Star → star，Humpty Dumpty → egg + wall，Wheels on the Bus → bus，I'm a Little Teapot → teapot，
      Hickory Dickory Dock → clock + mouse）：外观字段填 ""。
@@ -116,13 +129,22 @@ PLAN_PROMPT = """你是儿童英文儿歌动画的导演（目标观众 2~6 岁�
      baby {{"posture":"crawl"}}、kid {{"glassesColor":"#c46a4a","backpackColor":"#7bb8e8"}}、moon {{"nightcap":true}}。
    - id 用简短英文小写（mia、leo、duck）；desc 一句中文说明。
    - 歌词里出现的人物/动物/物件优先用上并放进角色表（保证每段外观一致）；工具包没有的东西不要放进角色表，在分段的 scene 里描述，由动画师自己画。
-4. sections：把歌曲分成 {nmin}~{nmax} 段，每段 5~12 秒，按歌词意思切（一段通常 1~4 行）：
+4. story：整支 MV 的小故事（2~4 句：开始 → 发展 → 结尾），让每段之间有前因后果，而不是同一个画面重复。
+   例：Row Row Row Your Boat → 早上从岸边出发 → 顺流而下经过鸭子、小桥、瀑布边的彩虹 → 傍晚船靠岸、孩子们在船里睡着做梦。
+   有“移动”的歌（划船、坐车、走路、飞）要定好前进方向（如船一直从左往右顺水而下），整支 MV 保持同一个方向，背景跟着向后卷动。
+5. sections：把歌曲分成 {nmin}~{nmax} 段，每段 5~12 秒，按歌词意思切（一段通常 1~4 行）：
    - start_line：这一段从第几行歌词开始（第一段必须是 0，严格递增）；第一段从 0 秒开始（含前奏），最后一段到歌曲结束（含尾奏）。
-   - scene：这一段的画面（地点、背景元素、角色在哪里，2~3 句，具体到能画）。相邻段可以换景别/换角度/换地点，但保持同一个世界。
-   - action：角色在做什么动作、怎么跟着歌词和节拍动（2~3 句，具体：谁划船、谁拍手、鸭子从哪游到哪、什么时候星星出现）。
+   - shot：景别。wide 全景（交代环境，角色约占画高 15~25%）、medium 中景（角色上半身/全身占画高 30~45%）、close 近景（一两个角色的头和上身占画高 50% 以上）。
+     整支 MV 要有景别变化：开头一般 wide，之后 medium / close 交替，不要连续三段同一个景别。
+   - scene：这一段的画面（地点、前中后景元素、角色在画面哪里，2~3 句，具体到能画；画面要饱满，不要大片空白）。
+   - action：角色在做什么、怎么跟着节拍动（2~3 句）。
+   - lyric_actions：**逐行/逐个关键词**写“歌词 → 画面上马上发生的事”，让孩子看画面就懂英文意思（这是学英文儿歌，画面必须表现词义）：
+     例 "row, row, row → 孩子们每唱一个 row 就整齐地划一桨（共 3 桨，对准词）"、"gently down the stream → 船顺着水流慢慢漂，水面有向前流动的波纹和小箭头状涟漪"、
+     "merrily → 孩子们笑着拍手、鸭子跟着摇摆、水花和音符弹出来"、"dream → 天上的云变成梦泡泡，泡泡里出现星星和月亮"。没有歌词的段写前奏/间奏要做的事。
+   - continuity：和上一段的衔接（同一条船继续顺流而下、换到更近的景别、时间从早上到中午等；第一段写开场怎么入画）。
    - actors：这一段出场的角色 id（来自 cast）。
-   - camera：镜头（固定 / 慢慢推近 / 跟着船平移 等，一句）。
-   - 重复的歌词段（轮唱、第二遍）要换一种演法（不同角度、加新元素、夜晚版、角色轮流唱），不要和前面一模一样。
+   - camera：镜头（固定 / 慢慢推近 / 跟着船平移 等，一句；移动的东西镜头跟拍时背景要卷动）。
+   - 重复的歌词段（轮唱、第二遍）要换一种演法（不同景别、故事推进到新地点、加新元素、角色轮流唱），不要和前面一模一样。
 
 只输出 JSON。
 """
@@ -175,9 +197,9 @@ def plan(song: dict, title: str, work: Path, log_dir: Path | None = None, force:
         raise RuntimeError("没有识别到歌词行，无法分段（请提供歌词或检查音频）")
     dur = song["duration"]
     prompt = PLAN_PROMPT.format(title=title or "（未命名儿歌）", dur=dur, tempo=song.get("tempo") or 100,
-                                lines=_lines_text(song), animals=" ".join(ANIMALS), friends=" ".join(FRIENDS), roles=" ".join(ROLES),
+                                lines=_lines_text(song), animals=" ".join(ANIMALS), friends=" ".join(FRIENDS), roles=" ".join(ROLES), looks=kid_looks(),
                                 nmin=max(2, round(dur / 12)), nmax=max(3, round(dur / 6)))
-    res = codex.run_json(prompt, PLAN_SCHEMA, effort="medium", timeout=900, log_dir=log_dir, tag="kid_plan")
+    res = codex.run_json(prompt, PLAN_SCHEMA, effort=EFFORT, model=MODEL, timeout=900, log_dir=log_dir, tag="kid_plan")
     p = _from_result(res, song, title, key)
     work.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(p, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -209,8 +231,10 @@ def _plan_for_prompt(p: dict) -> dict:
                          "top", "pattern", "socks", "bib", "role", "age", "outfit")},
                      "accessories": [a for a in ("glasses", "hairclip", "backpack") if c.get(a)],
                      "options_json": json.dumps({k: v for k, v in c.items() if k not in _KNOWN}, ensure_ascii=False)})
-    return {"title": p["title"], "world": p["world"], "bg": p.get("bg", ""), "cast": cast,
-            "sections": [{k: s[k] for k in ("start_line", "scene", "action", "actors", "camera")} for s in p["sections"]]}
+    defaults = {"shot": "medium", "lyric_actions": [], "continuity": ""}
+    return {"title": p["title"], "world": p["world"], "story": p.get("story", ""), "bg": p.get("bg", ""), "cast": cast,
+            "sections": [{k: s.get(k, defaults.get(k)) for k in ("start_line", "shot", "scene", "action", "lyric_actions",
+                                                                  "continuity", "actors", "camera")} for s in p["sections"]]}
 
 
 def _from_result(res: dict, song: dict, title: str, key: str) -> dict:
@@ -238,8 +262,8 @@ def _from_result(res: dict, song: dict, title: str, key: str) -> dict:
     secs = _fix_sections(song, res["sections"])
     for s in secs:
         s["actors"] = [a for a in s.get("actors", []) if a in cast]
-    return {"_key": key, "title": res["title"] or title, "world": res["world"], "bg": res["bg"] or "#bfe9ff",
-            "cast": cast, "sections": secs}
+    return {"_key": key, "title": res["title"] or title, "world": res["world"], "story": res.get("story", ""),
+            "bg": res["bg"] or "#bfe9ff", "cast": cast, "sections": secs}
 
 
 def revise(song: dict, p: dict, feedback: str, work: Path, log_dir: Path | None = None) -> dict:
@@ -248,11 +272,11 @@ def revise(song: dict, p: dict, feedback: str, work: Path, log_dir: Path | None 
     if not feedback.strip():
         raise ValueError("修改意见是空的")
     base = PLAN_PROMPT.format(title=p["title"], dur=song["duration"], tempo=song.get("tempo") or 100,
-                              lines=_lines_text(song), animals=" ".join(ANIMALS), friends=" ".join(FRIENDS), roles=" ".join(ROLES),
+                              lines=_lines_text(song), animals=" ".join(ANIMALS), friends=" ".join(FRIENDS), roles=" ".join(ROLES), looks=kid_looks(),
                               nmin=max(2, round(song["duration"] / 12)), nmax=max(3, round(song["duration"] / 6)))
     prompt = base + "\n\n" + REVISE_PROMPT.format(feedback=feedback.strip(),
                                                    cur=json.dumps(_plan_for_prompt(p), ensure_ascii=False, indent=1))
-    res = codex.run_json(prompt, PLAN_SCHEMA, effort="medium", timeout=900, log_dir=log_dir, tag="kid_revise")
+    res = codex.run_json(prompt, PLAN_SCHEMA, effort=EFFORT, model=MODEL, timeout=900, log_dir=log_dir, tag="kid_revise")
     work = Path(work)
     vd = work / "versions"
     vd.mkdir(parents=True, exist_ok=True)
@@ -299,13 +323,21 @@ SCENE_PROMPT = """你是儿童卡通动画师。用 kidkit（SVG 卡通工具包
 角色表（K.actor(id) 建，外观已固定，不要改）：
 {cast}
 
+故事：{story}
+
 ## 这一段（第 {idx}/{total} 段，时长 {dur:.2f} 秒，t 从 0 到 {dur:.2f}）
+景别：{shot}
 画面：{scene}
 动作：{action}
+歌词 → 画面（必须做到，并对准下面的词时间）：
+{lyric_actions}
+衔接：{continuity}
 出场角色：{actors}
 镜头：{camera}
 本段歌词（本段时间，秒）：
 {lines}
+逐词时间（本段时间，秒；动作要卡在这些时间点上，例如唱到 row 的那一刻正好划下一桨）：
+{words}
 节拍：约 {tempo:.0f} BPM，K.beats 给出本段每一拍的时间。{neighbors}
 
 ## 必须遵守
@@ -319,23 +351,53 @@ SCENE_PROMPT = """你是儿童卡通动画师。用 kidkit（SVG 卡通工具包
    }}
    ```
 2. 不要 import，不要用 Math.random（用 K.rand(seed)）、Date、performance.now、setTimeout、requestAnimationFrame、fetch；不要写文字（歌词条由别的程序画）。
-3. 构图：竖屏 1080×1920。**先铺满背景**（K.sky 或自己画的整屏背景 + 地面/水面延伸到画面底部，不能露出空白）。
-   主角小朋友要大（scale 0.7~1.2，至少占画面高度 18%），放在画面中部（脸的 y 在 500~{face_max}），
+3. 构图：竖屏 1080×1920。**先铺满背景**（K.sky 或自己画的整屏背景 + 地面/水面延伸到画面底部，不能露出空白），远景/中景/近景分层，
+   画面要饱满：上方天空有云/太阳/飞鸟，中部是主体，下方（歌词区上面）有前景（水面波纹、草丛、花、小动物），不要大片空白。
+   按景别定大小：wide 角色占画高 15~25%，medium 30~45%（小朋友 scale≈1.2~1.6），close 50% 以上（scale≈2~2.6，可以只露上半身）。
+   主体放在画面中部（脸的 y 在 500~{face_max}），
    **脸不能进入底部歌词区 y > {cap_top}**；几个小朋友之间头不要重叠（左右间距 ≥ 260px × scale）。
-4. 一直在动：唱歌的角色每帧 `sing(t)` + `autoBlink(t)`；身体跟节拍（pose 的相位用 K.beatPhase / K.beatIndex），
+4. 动作要对：歌词说什么就演什么，动作是真实的样子（划船 = 坐在船里双手握桨、桨叶入水往后划、船往前走；走路 = 腿交替、身体起伏；
+   拍手 = 双手在胸前合拢），用 kidkit 提供的现成动作（kid.paddle / pose("walk") / pose("clap") 等）而不是自己转手臂（要指向某处用 kid.reach，不要直接给 armL/elbowL 很大的角度）。
+   **人物（小朋友/大人）只能这样用**：K.actor(id) 建；大小只用 set({{s}}) 等比缩放；不要把角色 root 放进自己建的带 scale/clipPath/filter/mask 的组里
+   （非等比缩放会把人拉长压扁，自检会报错）。**坐船必须用 K.boat(...) 建船 + boat.seat(kid, i, n, s) 入座**（腰以下自动藏进船里，跟船一起动），
+   划船用 kid.paddle(...)，不划船时坐在船里也照样 boat.seat 之后 pose(...)；**不要自己画船来装人**（人会像站在船里）。
+   坐在地上/凳子上用 set({{sit: true}})；躺用 pose("sleep")。
+   **移动类场景必须真的在移动**：船/车/人沿 continuity 里的方向前进，背景分层视差卷动（远景慢、近景快），水面波纹顺流移动，船头推波、船尾留尾迹。
+5. 一直在动：唱歌的角色每帧 `sing(t)` + `autoBlink(t)`；身体跟节拍（pose 的相位用 K.beatPhase / K.beatIndex），
    背景也要有缓慢的动（云飘、水波、太阳转、星星闪、花草摇）；不能有静止超过 1 秒的画面。
-5. 出场用缓动（K.span + 位移/缩放/淡入），段首 0.3 秒内主角就要在画面里；动作幅度适合幼儿观看：清楚、可爱、不吓人。
-6. 渲染前会自动检查：脚本报错、角色出画、太小、脸进歌词区、头互相重叠 —— 都会让你修改。
+6. 出场用缓动（K.span + 位移/缩放/淡入），段首 0.3 秒内主角就要在画面里；动作幅度适合幼儿观看：清楚、可爱、不吓人。
+7. 渲染前会自动检查：脚本报错、角色出画、太小、脸进歌词区、头互相重叠；之后还会截图让导演看画面是否符合本段要求 —— 都会让你修改。
 
 ## kidkit 说明
 {kit}
 
-## 参考示例（Row Row Your Boat 的一段，体现写法和质量，不要照抄构图）
+## 参考示例（Row Row Your Boat 的一段：三个孩子侧身握桨划船、船顺流前进、前景水面遮住船底和桨叶、背景视差卷动。体现写法和质量，不要照抄构图）
 ```js
 {example}
 ```
 
 只输出 JSON：{{"plan": "一句话说明这段怎么演", "code": "完整 scene.js 代码"}}。
+"""
+
+REVIEW_SCHEMA = {"type": "object", "properties": {"ok": {"type": "boolean"}, "problems": {"type": "array", "items": {"type": "string"}}},
+                 "required": ["ok", "problems"], "additionalProperties": False}
+
+REVIEW_PROMPT = """你是儿童英文儿歌 MV 的导演，在审一段动画的截图（附图按时间顺序：{times}）。这是给 2~6 岁孩子学英文的，画面必须表现歌词意思。
+
+这一段的要求：
+景别：{shot}
+画面：{scene}
+动作：{action}
+歌词 → 画面：
+{lyric_actions}
+截图时刻正在唱：{sung}
+
+逐张检查，只挑会让观众觉得“不对/难看/看不懂”的**明显问题**；眼神方向、表情细节、动作再丰富一点之类的润色建议不要提（那种情况 ok=true）：
+1. 动作是否就是歌词说的事，而且姿势真实（划船要坐在船里双手握桨、桨叶入水、船在前进；坐着不能看起来像站着；走路腿要交替……），有没有手脚断开/错位、人被拉长压扁、道具飘在空中；
+2. 景别和角色大小是否符合要求，主体是否清楚；构图是否饱满（有没有大片空白、元素挤成一团或被切掉）；
+3. 有没有穿帮：角色互相遮脸、身体部件断开/缺失、物体穿过角色、画面边缘露底色、角色进入底部歌词区（y>1500 左右）；
+4. 场景是否符合画面描述和世界观。
+ok=true 表示可以直接用；否则 problems 列出具体问题和改法（写清是哪张图、哪个角色/物体、该怎么改），最多 6 条。只输出 JSON。
 """
 
 FIX_PROMPT = """上一次的脚本没通过检查。请修正后输出完整的新脚本（同样的 JSON 格式），保持这一段的内容和时长 {dur:.2f} 秒。
@@ -360,9 +422,36 @@ def _cast_text(cast: dict) -> str:
     return "\n".join(out)
 
 
+def _review(sec: dict, part: dict, dur: float, shots: Path, log_dir: Path | None, idx: int) -> list[str]:
+    """截图交给 Codex 对照本段要求看一遍；返回问题列表（空 = 通过；审查本身失败也当通过）。"""
+    from extensions.llm import codex
+    imgs = sorted(Path(shots).glob("*.png"))
+    if not imgs:
+        return []
+    times = [dur * k for k in (0.15, 0.5, 0.85)][:len(imgs)]
+
+    def sung(t):
+        ln = next((l["text"] for l in part["lines"] if l["start"] - 0.2 <= t <= l["end"] + 0.4), "（间奏）")
+        return f"{t:.1f}s「{ln}」"
+    try:
+        res = codex.run_json(REVIEW_PROMPT.format(
+            times="、".join(f"{t:.1f}s" for t in times), shot=sec.get("shot") or "medium", scene=sec["scene"],
+            action=sec["action"], lyric_actions="\n".join(f"- {a}" for a in sec.get("lyric_actions") or []) or "（无）",
+            sung="；".join(sung(t) for t in times)), REVIEW_SCHEMA, images=imgs, effort="medium", model=MODEL, timeout=600,
+            log_dir=log_dir, tag=f"kid_review{idx}")
+    except Exception as e:  # noqa: BLE001
+        logger.warning(f"[kidsong] 第 {idx + 1} 段画面审查失败（跳过）：{e}")
+        return []
+    probs = [] if res.get("ok") else [x for x in res.get("problems") or [] if x.strip()][:6]
+    if probs:
+        logger.info(f"[kidsong] 第 {idx + 1} 段画面审查：{len(probs)} 个问题")
+    return probs
+
+
 def _section_key(p: dict, sec: dict, part: dict, dur: float) -> str:
     return hashlib.md5(json.dumps([p["world"], p["cast"], p.get("bg"), sec.get("scene"), sec.get("action"),
-                                   sec.get("actors"), sec.get("camera"), part["lines"], round(dur, 2), cap_top(), KIT_VERSION],
+                                   sec.get("actors"), sec.get("camera"), sec.get("shot"), sec.get("lyric_actions"),
+                                   sec.get("continuity"), p.get("story"), part["lines"], round(dur, 2), cap_top(), KIT_VERSION],
                                   ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:12]
 
 
@@ -406,22 +495,32 @@ def render_section(song: dict, p: dict, idx: int, work: Path, log_dir: Path | No
         title=p["title"], world=p["world"], cast=_cast_text(p["cast"]), idx=idx + 1, total=len(secs), dur=dur,
         scene=sec["scene"], action=sec["action"], actors="、".join(sec.get("actors") or []) or "（自定）",
         camera=sec.get("camera") or "固定", tempo=song.get("tempo") or 100,
+        story=p.get("story") or "（无）", shot={"wide": "全景 wide", "medium": "中景 medium", "close": "近景 close"}.get(sec.get("shot"), "中景 medium"),
+        lyric_actions="\n".join(f"- {a}" for a in sec.get("lyric_actions") or []) or "（按歌词自行设计）",
+        continuity=sec.get("continuity") or "（无）",
+        words=" ".join(f"{w['text']}@{w['start']:.2f}" for w in part["words"]) or "（无）",
         lines="\n".join(f"[{l['start']:.1f}–{l['end']:.1f}] {l['text']}" for l in part["lines"]) or "（这段是前奏/间奏，没有歌词）",
         neighbors=("\n（衔接参考）" + "；".join(nb)) if nb else "",
         face_max=ct - 80, cap_top=ct,
         kit=(HERE / "kidkit_api.md").read_text(encoding="utf-8"),
         example=(HERE / "example_scene.js").read_text(encoding="utf-8").strip())
-    res = codex.run_json(prompt, SCENE_SCHEMA, effort="medium", timeout=900, log_dir=log_dir, tag=f"kid_scene{idx}")
+    res = codex.run_json(prompt, SCENE_SCHEMA, effort=EFFORT, model=MODEL, timeout=900, log_dir=log_dir, tag=f"kid_scene{idx}")
     code, how = res["code"], res.get("plan", "")
     proj = d / "proj"
     palette = {"bg": p.get("bg") or "#bfe9ff"}
-    last_err, layout_only = "", False
-    for attempt in range(3):
+    last_err, layout_only, reviews = "", False, 0
+    tries = 4
+    for attempt in range(tries):
         (d / f"scene_try{attempt}.js").write_text(code, encoding="utf-8")
         try:
             kscene.check_code(code)
             kscene.project(proj, code, part, p["cast"], palette, dur, W, H, cap_top=ct)
             issues = kscene.preflight(proj, dur, W, H, shots=d / f"pre{attempt}")
+            if not issues and reviews < 2 and attempt < tries - 1:
+                reviews += 1
+                problems = _review(sec, part, dur, d / f"pre{attempt}", log_dir, idx)
+                if problems:
+                    issues = ["画面审查：" + x for x in problems]
             if not issues:
                 last_err = ""
                 break
@@ -429,10 +528,10 @@ def render_section(song: dict, p: dict, idx: int, work: Path, log_dir: Path | No
         except RuntimeError as e:
             last_err, layout_only = str(e), False
         logger.info(f"[kidsong] 第 {idx + 1} 段第 {attempt + 1} 次预检未通过：{last_err.splitlines()[0][:120]}")
-        if attempt == 2:
+        if attempt == tries - 1:
             break
         res = codex.run_json(prompt + "\n\n" + FIX_PROMPT.format(dur=dur, err=last_err[-3000:], code=code), SCENE_SCHEMA,
-                             effort="medium", timeout=900, log_dir=log_dir, tag=f"kid_scene{idx}_fix{attempt + 1}")
+                             effort=EFFORT, model=MODEL, timeout=900, log_dir=log_dir, tag=f"kid_scene{idx}_fix{attempt + 1}")
         code, how = res["code"], res.get("plan", how)
     if last_err and not layout_only:
         (d / "FAILED").write_text(last_err[-2000:], encoding="utf-8")
