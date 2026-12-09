@@ -12,6 +12,15 @@ KIT = settings.ROOT / "renderers" / "hyperframes" / "kids_kit" / "kidkit.js"
 _BANNED = re.compile(r"Math\.random|Date\.now|new Date|performance\.now|setTimeout|setInterval|requestAnimationFrame|fetch\(|import\s")
 
 
+def kit_hash() -> str:
+    """kidkit 及扩展文件的内容哈希（变了就用旧脚本重渲）。"""
+    import hashlib
+    h = hashlib.md5()
+    for f in sorted(Path(KIT).parent.glob("*.js")):
+        h.update(f.name.encode()); h.update(f.read_bytes())
+    return h.hexdigest()[:10]
+
+
 def section_song(song: dict, start: float, end: float) -> dict:
     """把整首歌的节拍 / 包络 / 歌词切到本段（时间改为本段本地时间）。"""
     fps = song["env_fps"]
@@ -40,7 +49,8 @@ def project(proj: Path, code: str, song_part: dict, cast: dict, palette: dict, d
     from renderers.hyperframes import hf
     proj = Path(proj)
     hf._project(proj)
-    shutil.copy2(KIT, proj / "kidkit.js")
+    for f in Path(KIT).parent.glob("*.js"):  # kidkit.js + 扩展角色（people / animals_more / friends）
+        shutil.copy2(f, proj / ("kidkit.js" if f == Path(KIT) else f.name))
     (proj / "scene.js").write_text(code, encoding="utf-8")
     page = hf._env.get_template("kids.html.j2").render(
         W=W, H=H, D=round(duration, 3), FPS=30, bg=palette.get("bg", "#bfe9ff"),

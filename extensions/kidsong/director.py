@@ -23,7 +23,16 @@ HERE = Path(__file__).parent
 W, H, FPS = 1080, 1920, 30
 TAIL = 0.45  # 每段多渲染一点，给转场叠化用（≥ style.transition.duration）
 KIT_VERSION = 1  # kidkit 改动会让旧脚本出错时 +1（让所有段重新生成）；平常改 kidkit 不影响已出的段
-ANIMALS = ["duck", "fish", "frog", "bird", "butterfly", "bunny", "cat", "dog", "bear", "sheep", "pig"]
+ANIMALS = ("duck fish frog bird butterfly bunny cat dog bear sheep pig cow horse chick owl monkey elephant lion spider whale "
+           "goat rooster hen donkey turkey goose giraffe zebra tiger panda kangaroo penguin polarbear hippo crocodile snake "
+           "fox deer squirrel hedgehog mouse raccoon koala sloth rhino camel shark octopus crab turtle starfish dolphin "
+           "jellyfish seahorse seal bee ladybug ant caterpillar snail dragonfly firefly parrot swan flamingo peacock eagle "
+           "dinosaur unicorn dragon").split()
+FRIENDS = ("star moon sun cloud rainbow egg wall bus train car firetruck tractor airplane rocket hotairballoon sailboat "
+           "teapot clock cake apple banana strawberry ball balloon book bed spider_web").split()
+ROLES = "baby mom dad grandma grandpa teacher farmer chef doctor firefighter police princess prince pirate astronaut builder".split()
+KID_KEYS = ("skin", "hair", "hairColor", "shirt", "pants", "dress", "hat", "hatColor", "top", "pattern", "socks", "bib",
+            "age", "outfit")
 
 
 def style() -> dict:
@@ -41,13 +50,18 @@ def cap_top() -> int:
 _CAST_ITEM = {
     "type": "object",
     "properties": {
-        "id": {"type": "string"}, "type": {"type": "string", "enum": ["kid"] + ANIMALS},
+        "id": {"type": "string"}, "type": {"type": "string", "enum": ["kid", "person"] + ANIMALS + FRIENDS},
+        "role": {"type": "string"}, "age": {"type": "string"}, "outfit": {"type": "string"},
+        "accessories": {"type": "array", "items": {"type": "string", "enum": ["glasses", "hairclip", "backpack"]}},
+        "options_json": {"type": "string"},
         "desc": {"type": "string"},
         "skin": {"type": "string"}, "hair": {"type": "string"}, "hairColor": {"type": "string"},
         "shirt": {"type": "string"}, "pants": {"type": "string"}, "dress": {"type": "boolean"},
         "hat": {"type": "string"}, "hatColor": {"type": "string"}, "color": {"type": "string"},
+        "top": {"type": "string"}, "pattern": {"type": "string"}, "socks": {"type": "string"}, "bib": {"type": "boolean"},
     },
-    "required": ["id", "type", "desc", "skin", "hair", "hairColor", "shirt", "pants", "dress", "hat", "hatColor", "color"],
+    "required": ["id", "type", "desc", "skin", "hair", "hairColor", "shirt", "pants", "dress", "hat", "hatColor", "color",
+                 "top", "pattern", "socks", "bib", "role", "age", "outfit", "accessories", "options_json"],
     "additionalProperties": False,
 }
 PLAN_SCHEMA = {
@@ -85,13 +99,23 @@ PLAN_PROMPT = """你是儿童英文儿歌动画的导演（目标观众 2~6 岁�
 ## 要输出
 1. world：整支 MV 的统一世界观和画面风格（1~3 句：地点、时间、天气、主色调），每一段都在这个世界里。
 2. bg：底色（十六进制，和天空/环境主色一致）。
-3. cast：角色表（2~5 个），整支 MV 外观固定：
-   - type="kid" 的小朋友（主角，建议 2~3 个，肤色、发型、衣服颜色各不相同，体现多样性）：
-     skin ∈ light fair tan brown dark；hair ∈ short long pigtails bun spiky curly bald；hairColor/shirt/pants 用鲜艳的十六进制色；
-     dress 是否穿连衣裙；hat ∈ none cap sunhat bow crown；hatColor；color 填 ""。
-   - 动物配角 type ∈ {animals}：外观字段（skin hair hairColor shirt pants hat hatColor）填 ""，dress=false；color 可填主色或 ""（默认色）。
+3. cast：角色表（2~7 个，主角 + 歌词里出现的角色），整支 MV 外观固定。画风统一是 Q 版幼儿手绘水彩：
+   - type="kid" 的小朋友（主角，建议 2~3 个，Q 版幼儿手绘水彩画风；**以东亚小朋友为主**，可以有一个其他肤色的小伙伴；发型、衣服各不相同）：
+     skin ∈ ivory peach warm honey（东亚肤色，优先）light fair tan brown dark；
+     hair ∈ ponytail baby short long pigtails bun spiky curly bald；hairColor 深棕/黑为主（#3a2418 #2a1a12 #5a3420 之类）；
+     shirt/pants 用柔和明快的十六进制色；dress 是否穿裙子；top ∈ tee hoodie jacket striped；pattern ∈ none stripes dots flowers；
+     socks ∈ none striped；bib 是否戴小围兜/领巾；hat ∈ none cap sunhat bow crown；hatColor；color 填 ""；
+     age ∈ toddler kid big（幼儿 / 默认 / 哥哥姐姐）；outfit ∈ none raincoat pajamas swimsuit winter apron costume_bunny（按歌的场景选，如下雨→raincoat、睡觉→pajamas、海边→swimsuit）；
+     accessories 可选 glasses hairclip backpack；role 填 ""。
+   - type="person" 的人物（歌里有大人/家人/职业时用，role ∈ {roles}）：如 Old MacDonald → farmer，Baby Shark 一家用 shark，Ten in the Bed 用 bed。
+     skin/hair/hairColor/shirt/pants/hatColor 可填（东亚面孔为主），其余外观字段填 ""，dress=false，bib=false，age/outfit 填 ""。
+   - 动物 type ∈ {animals}：外观字段填 ""（dress=false，bib=false，accessories=[]）；color 可填主色或 ""（默认色）。
+   - 有脸的物件 / 交通工具 type ∈ {friends}（Twinkle Star → star，Humpty Dumpty → egg + wall，Wheels on the Bus → bus，I'm a Little Teapot → teapot，
+     Hickory Dickory Dock → clock + mouse）：外观字段填 ""。
+   - options_json：该角色的特有参数（JSON 字符串，没有填 "{{}}"），如 shark {{"size":"baby"}}、bus {{"riders":4}}、train {{"cars":3}}、cake {{"candles":5}}、
+     baby {{"posture":"crawl"}}、kid {{"glassesColor":"#c46a4a","backpackColor":"#7bb8e8"}}、moon {{"nightcap":true}}。
    - id 用简短英文小写（mia、leo、duck）；desc 一句中文说明。
-   - 歌词里出现的动物/角色优先用上；工具包没有的东西（如 star 星星、moon、train）不要放进角色表，在分段的 scene 里描述，由动画师自己画。
+   - 歌词里出现的人物/动物/物件优先用上并放进角色表（保证每段外观一致）；工具包没有的东西不要放进角色表，在分段的 scene 里描述，由动画师自己画。
 4. sections：把歌曲分成 {nmin}~{nmax} 段，每段 5~12 秒，按歌词意思切（一段通常 1~4 行）：
    - start_line：这一段从第几行歌词开始（第一段必须是 0，严格递增）；第一段从 0 秒开始（含前奏），最后一段到歌曲结束（含尾奏）。
    - scene：这一段的画面（地点、背景元素、角色在哪里，2~3 句，具体到能画）。相邻段可以换景别/换角度/换地点，但保持同一个世界。
@@ -151,7 +175,7 @@ def plan(song: dict, title: str, work: Path, log_dir: Path | None = None, force:
         raise RuntimeError("没有识别到歌词行，无法分段（请提供歌词或检查音频）")
     dur = song["duration"]
     prompt = PLAN_PROMPT.format(title=title or "（未命名儿歌）", dur=dur, tempo=song.get("tempo") or 100,
-                                lines=_lines_text(song), animals=" ".join(ANIMALS),
+                                lines=_lines_text(song), animals=" ".join(ANIMALS), friends=" ".join(FRIENDS), roles=" ".join(ROLES),
                                 nmin=max(2, round(dur / 12)), nmax=max(3, round(dur / 6)))
     res = codex.run_json(prompt, PLAN_SCHEMA, effort="medium", timeout=900, log_dir=log_dir, tag="kid_plan")
     p = _from_result(res, song, title, key)
@@ -172,12 +196,19 @@ REVISE_PROMPT = """下面是你之前为这首儿歌设计的动画方案（JSON
 """
 
 
+_KNOWN = {"type", "desc", "skin", "hair", "hairColor", "shirt", "pants", "dress", "hat", "hatColor", "color", "top",
+          "pattern", "socks", "bib", "role", "age", "outfit", "glasses", "hairclip", "backpack"}
+
+
 def _plan_for_prompt(p: dict) -> dict:
     cast = []
     for cid, c in p["cast"].items():
         cast.append({"id": cid, "type": c["type"], "desc": c.get("desc", ""),
-                     **{k: c.get(k, False if k == "dress" else "") for k in
-                        ("skin", "hair", "hairColor", "shirt", "pants", "dress", "hat", "hatColor", "color")}})
+                     **{k: c.get(k, False if k in ("dress", "bib") else "") for k in
+                        ("skin", "hair", "hairColor", "shirt", "pants", "dress", "hat", "hatColor", "color",
+                         "top", "pattern", "socks", "bib", "role", "age", "outfit")},
+                     "accessories": [a for a in ("glasses", "hairclip", "backpack") if c.get(a)],
+                     "options_json": json.dumps({k: v for k, v in c.items() if k not in _KNOWN}, ensure_ascii=False)})
     return {"title": p["title"], "world": p["world"], "bg": p.get("bg", ""), "cast": cast,
             "sections": [{k: s[k] for k in ("start_line", "scene", "action", "actors", "camera")} for s in p["sections"]]}
 
@@ -187,11 +218,22 @@ def _from_result(res: dict, song: dict, title: str, key: str) -> dict:
     for c in res["cast"]:
         cid = (c["id"] or "").strip().lower().replace(" ", "_") or f"c{len(cast)}"
         d = {"type": c["type"], "desc": c.get("desc", "")}
-        if c["type"] == "kid":
-            d.update({k: c[k] for k in ("skin", "hair", "hairColor", "shirt", "pants", "dress", "hat", "hatColor")
-                      if c.get(k) not in ("", None)})
+        if c["type"] in ("kid", "person"):
+            d.update({k: c[k] for k in KID_KEYS if c.get(k) not in ("", None, "none") or k in ("dress", "bib")})
+            for a in c.get("accessories") or []:
+                d[a] = True
+            if c["type"] == "person":
+                d["role"] = c.get("role") if c.get("role") in ROLES else "mom"
+                for k in ("dress", "bib", "age", "outfit"):
+                    d.pop(k, None)
         elif c.get("color"):
             d["color"] = c["color"]
+        try:
+            opts = json.loads(c.get("options_json") or "{}")
+            if isinstance(opts, dict):
+                d.update({k: v for k, v in opts.items() if k not in ("type", "desc", "name")})
+        except ValueError:
+            pass
         cast[cid] = d
     secs = _fix_sections(song, res["sections"])
     for s in secs:
@@ -206,7 +248,7 @@ def revise(song: dict, p: dict, feedback: str, work: Path, log_dir: Path | None 
     if not feedback.strip():
         raise ValueError("修改意见是空的")
     base = PLAN_PROMPT.format(title=p["title"], dur=song["duration"], tempo=song.get("tempo") or 100,
-                              lines=_lines_text(song), animals=" ".join(ANIMALS),
+                              lines=_lines_text(song), animals=" ".join(ANIMALS), friends=" ".join(FRIENDS), roles=" ".join(ROLES),
                               nmin=max(2, round(song["duration"] / 12)), nmax=max(3, round(song["duration"] / 6)))
     prompt = base + "\n\n" + REVISE_PROMPT.format(feedback=feedback.strip(),
                                                    cur=json.dumps(_plan_for_prompt(p), ensure_ascii=False, indent=1))
@@ -335,8 +377,22 @@ def render_section(song: dict, p: dict, idx: int, work: Path, log_dir: Path | No
     part = kscene.section_song(song, sec["start"], sec["start"] + dur)
     d = Path(work) / "scenes" / f"{idx:02d}_{_section_key(p, sec, part, dur)}"
     final = d / "final.mp4"
+    kit_hash = kscene.kit_hash()
+    kit_file = d / "kit.txt"
+    ok_code = d / "scene_ok.js"
     if final.exists() and not force:
-        return {"video": str(final), "dir": str(d), "warning": (d / "layout_warning.txt").exists()}
+        if not kit_file.exists() or kit_file.read_text() == kit_hash or not ok_code.exists():
+            return {"video": str(final), "dir": str(d), "warning": (d / "layout_warning.txt").exists()}
+        # kidkit 更新了（角色画法变了）：用已通过的脚本重新渲染，不再调用 Codex；新 kit 下报错才重新生成
+        try:
+            proj = kscene.project(d / "proj", ok_code.read_text(encoding="utf-8"), part, p["cast"],
+                                  {"bg": p.get("bg") or "#bfe9ff"}, dur, W, H, cap_top=cap_top())
+            kscene.preflight(proj, dur, W, H)
+            hf.run_render(proj.resolve(), final.resolve())
+            kit_file.write_text(kit_hash)
+            return {"video": str(final), "dir": str(d), "warning": (d / "layout_warning.txt").exists()}
+        except RuntimeError as e:
+            logger.warning(f"[kidsong] 第 {idx + 1} 段旧脚本在新 kidkit 下出错，重新生成：{str(e)[:120]}")
     d.mkdir(parents=True, exist_ok=True)
     for f in ("FAILED", "layout_warning.txt"):
         (d / f).unlink(missing_ok=True)
@@ -385,7 +441,9 @@ def render_section(song: dict, p: dict, idx: int, work: Path, log_dir: Path | No
         (d / "layout_warning.txt").write_text(last_err, encoding="utf-8")
         logger.warning(f"[kidsong] 第 {idx + 1} 段仍有布局问题，照常出片")
     (d / "plan.txt").write_text(how, encoding="utf-8")
+    ok_code.write_text(code, encoding="utf-8")
     hf.run_render(proj.resolve(), final.resolve())
+    kit_file.write_text(kit_hash)
     return {"video": str(final), "dir": str(d), "warning": bool(last_err)}
 
 

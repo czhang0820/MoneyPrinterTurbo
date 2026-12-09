@@ -10,7 +10,7 @@ from extensions.kidsong import director, jobrun
 from extensions.studio import pool, stages
 from extensions.ui.common import go, job_title
 
-ANIMAL_CN = {"kid": "小朋友", "duck": "鸭子", "fish": "鱼", "frog": "青蛙", "bird": "小鸟", "butterfly": "蝴蝶",
+ANIMAL_CN = {"kid": "小朋友", "person": "人物", "duck": "鸭子", "fish": "鱼", "frog": "青蛙", "bird": "小鸟", "butterfly": "蝴蝶",
              "bunny": "兔子", "cat": "猫", "dog": "狗", "bear": "熊", "sheep": "羊", "pig": "猪"}
 
 
@@ -79,7 +79,7 @@ def _cast_view(p: dict) -> None:
     rows = []
     for cid, c in p["cast"].items():
         look = "、".join(f"{k}={v}" for k, v in c.items() if k not in ("type", "desc"))
-        rows.append({"角色": cid, "类型": ANIMAL_CN.get(c["type"], c["type"]), "说明": c.get("desc", ""), "外观": look})
+        rows.append({"角色": cid, "类型": ANIMAL_CN.get(c["type"], c["type"]) + (f"·{c['role']}" if c.get("role") else ""), "说明": c.get("desc", ""), "外观": look})
     st.dataframe(rows, hide_index=True, width="stretch")
 
 

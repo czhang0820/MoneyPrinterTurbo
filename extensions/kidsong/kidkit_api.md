@@ -4,21 +4,37 @@
 图层：layer 参数可选 "back"（远景，视差 0.35）、"mid"（中景，默认）、"front"（近景，视差 1）；后建的盖在先建的上面。
 K.capTop：底部歌词条的上沿 y。**主角的脸必须在 K.capTop 之上**（身体、水面、草地可以延伸进歌词区）。
 
-### 角色（导演已定好角色表，必须用 K.actor 建，保证每段外观一致）
-- `const mia = K.actor("mia", layer?)` → 小朋友或动物（按角色表 type）。
-- 小朋友：原点在臀部；scale=1 时头顶 y≈-300、脚底 y≈+150（全高约 450px）。主角 scale 0.7~1.2。
-  - `kid.set({x, y, s, rot, flip, armL, armR, legL, legR, head, lean, mouth, blink, hop, opacity, sit})`
-    armL/armR：手臂角度（度，0 = 自然下垂；armL 正值向外抬起，armR 负值向外抬起；±150 = 举过头顶）；
-    head：歪头角度；lean：身体左右倾；hop：往上跳的像素；mouth 0~1；blink 0~1；sit:true 坐姿（腿向前弯）；flip:true 水平翻转。
-  - `kid.pose(name, phase, amt=1, mirror=false)`：预设动作，phase 0~1 循环（通常 `(K.beatIndex(t) % 2 + K.beatPhase(t)) / 2` 跟着节拍，或 `(t * 速度) % 1`）。
-    name：idle sway wave wave2 clap cheer jump dance point row walk sleep think。mirror=true 左右镜像。
-  - `kid.sing(t, gain=1)`：按人声响度张嘴（唱歌时每帧调用）；`kid.autoBlink(t)`：自然眨眼。
-  - `kid.hold(item, "L"|"R", {x, y, s, rot})`：手里拿东西（随手臂动），item = K.paddle() / K.prop()。
-  - pose / sing / autoBlink / set 都可以链式调用，pose 之后再 set 可以覆盖个别参数（比如 `.set({x, y})` 移动）。
-- 动物（duck fish frog bird butterfly bunny cat dog bear sheep pig）：原点在身体中心，scale=1 约 200px 宽，默认面朝左。
-  - `animal.set({x, y, s, rot, flip, flap, mouth, opacity, hop})`：flap 0~1 扇翅膀/摆尾/动耳朵；flip:true 面朝右。
-  - `animal.sing(t)`。
-  - 角色表之外的东西（星星、月亮已有；其他如火车、蛋糕、小车）用 K.prop() + K.el 自己画。
+### 角色（导演已定好角色表，必须用 K.actor(id, layer?) 建，保证每段外观一致；画风：Q 版幼儿手绘水彩、东亚面孔为主）
+- 小朋友（角色表 type="kid"）：原点在臀部；scale=1 时头顶 y≈-300、脚底 y≈+150（全高约 450px）。主角 scale 0.7~1.2。
+  - `kid.set({x, y, s, rot, flip, armL, armR, legL, legR, elbowL, elbowR, head, lean, mouth, blink, hop, opacity, sit, expr})`
+    armL/armR：手臂角度（度，0 = 自然下垂；armL 正值向外抬起，armR 负值向外抬起；±150 = 举过头顶）；elbowL/elbowR 肘部弯曲（0 = 伸直，不给时由 pose 决定）；
+    head 歪头；lean 身体左右倾；hop 往上跳的像素；mouth 0~1；blink 0~1；sit:true 坐姿；flip:true 水平翻转；
+    expr 表情 "happy"（默认）"surprised" "sleepy" "sad" "excited"（跟着歌词情绪换：dream → sleepy，惊喜 → surprised）。
+  - `kid.pose(name, phase, amt=1, mirror=false)`：idle sway wave wave2 clap cheer jump dance point row walk sleep think；
+    phase 0~1 循环（通常 `(K.beatIndex(t) % 2 + K.beatPhase(t)) / 2` 跟节拍，或 `(t * 速度) % 1`），mirror=true 左右镜像。
+  - `kid.sing(t, gain=1)`：按人声张嘴（唱歌时每帧调用）；`kid.autoBlink(t)`：自然眨眼；
+    `kid.hold(item, "L"|"R", {x, y, s, rot})`：手里拿东西（K.paddle() / K.prop() / 气球 friend 的 .g 或对象本身）。
+  - pose / sing / autoBlink / set 都可链式调用，pose 之后再 set 可以覆盖个别参数（比如 `.set({x, y})`）。
+- 人物（type="person"，role 见角色表）：baby mom dad grandma grandpa teacher farmer chef doctor firefighter police princess prince pirate astronaut builder。
+  接口与小朋友相同（set / pose / sing / autoBlink / hold），原点在臀部；大人 scale=1 身高约 720px（头身比 1:3），所以和小朋友同框时大人 s≈0.8~1、小朋友 s≈0.8~1 即可显出身高差。
+  baby：坐（默认）或爬（posture），pose("sit") / pose("crawl")，walk 会变成爬。
+- 动物（type=动物名）：`animal.set({x, y, s, rot, flip, flap, mouth, opacity, hop})`，`animal.sing(t)`；原点在身体中心，scale=1 约 200px 宽（长颈鹿、鲨鱼爸爸等更大），
+  默认面朝左（flip:true 面朝右），flap 0~1 扇翅膀/摆尾/动耳朵/摆鳍。共 70 种：
+  duck fish frog bird butterfly bunny cat dog bear sheep pig cow horse chick owl monkey elephant lion spider whale
+  goat rooster hen donkey turkey goose giraffe zebra tiger panda kangaroo penguin polarbear hippo crocodile snake fox deer squirrel hedgehog mouse raccoon koala sloth rhino camel
+  shark（size: baby mommy daddy grandma grandpa）octopus crab turtle starfish dolphin jellyfish seahorse seal
+  bee ladybug ant caterpillar snail dragonfly firefly parrot swan flamingo peacock eagle dinosaur unicorn dragon
+- 有脸的物件 / 交通工具（type=名字，角色表里给出初始参数；都能 set({x, y, s, rot, flip, opacity, hop, mouth, blink, expr, t}) 和 sing(t)；
+  **t 要每帧传进去**，雨滴/烟/蒸汽/烛火才会动；原点在主体中心，尺寸为 scale=1 时的像素，车辆默认车头朝左）：
+  star 160（twinkle 0~1 闪烁）、moon 170×200（nightcap 睡帽）、sun 280（spin 转动光芒）、cloud 320×165（rain 0~1 下雨）、rainbow 460×250、
+  egg 150×225（Humpty Dumpty：sit、fall 0~1、crack 0~1）、wall 385×170（原点在墙顶中央；蛋坐在墙上：egg.y = wall.y - 69 * egg.s）、
+  bus 900×400（riders 0~6 窗口乘客、wheel 车轮转角、doors 0~1、wipers 0~1、horn 0~1）、train 车头 480×375 + 每节 296（cars 0~8、wheel、smoke 0~1）、
+  car 490×238、firetruck 650×325、tractor 480×330（wheel）、airplane 620×310、rocket 190×330（flame 0~1）、hotairballoon 350×485、sailboat 550×445、
+  teapot 420×260（tip 0~1 倾倒、steam 0~1）、clock 216×380（swing 钟摆角度、hour/minute）、cake 300×240（candles 0~10、flame 0~1）、
+  apple banana strawberry ball、balloon 146×245（原点在绳尾，可 kid.hold）、book 330×226、
+  bed 590×280（`bed.slots(n)` 给出 n 个躺着的位置 {x,y,s,rot,flip}，配合 `kid.pose("sleep", ph).set(slot)`）、spider_web 274×267。
+- 角色表之外的东西（星星、月亮、车辆等如果没在角色表里也可以直接 `K.friend(名字, {参数})` / `K.animal(名字)` 建，作配角或背景）；
+  完全没有的东西用 K.prop() + K.el 自己画，画风要一致：细暖棕描边 ...K.stroke、圆润、柔和渐变（K.grad）。
 
 ### 场景（建一次，返回对象可在 update 里改）
 - `K.sky(top, bottom)` 渐变天空（铺满）；`K.sun(x, y, r)` → `.set({x, y, s, spin})`；`K.moon(x, y, r)` → `.set({x, y, s})`

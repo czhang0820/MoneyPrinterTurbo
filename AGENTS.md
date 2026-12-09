@@ -31,12 +31,12 @@ AI_Videos/                         MoneyPrinterTurbo fork（app/ webui/ resource
 │  ├─ visuals/                     base.py（注册+降级链）motion.py stock.py ai_image.py（ComfyUI，可选）webpage.py（Playwright 截图）chart.py code.py diagram.py（SeeCode）machine.py（Anatomy）manim_anim.py + manim_kit.py（Manim，math 工具）scene3d.py（three.js）recorder.py（CDP 录屏、autocrop）
 │  ├─ radar/                       feeds.yaml fetch.py store.py(SQLite) draft.py cli.py
 │  ├─ kidsong/                     audio.py（Demucs 分离、分块转写、对歌词、裁剪降噪、节拍/包络 → song.json）director.py（方案/分段动画/合成）
-│  │                               scene.py（kidkit 工程 + 预检）jobrun.py（Job 步骤）kidkit_api.md example_scene.js style.yaml
+│  │                               scene.py（kidkit 工程 + 预检）jobrun.py（Job 步骤）kidkit_api.md example_scene.js style.yaml galleries/
 │  ├─ studio/                      stages.py（流水线阶段、各阶段步骤、发布记录、数据）pool.py（选题池 SQLite）revise.py（按修改意见改稿 + 版本撤销）
 │  └─ ui/                          app.py（st.navigation：内容流水线 / 全局工具）common.py（导航、KPI 卡片、任务选择、CSS）storyboard_panel.py carousel_panel.py
 │                                  pages/{radar=01,pool=02,workbench=03 创作,produce=04,release=05,review=06,gallery,batch,styles_admin,system}.py
 ├─ scripts/                       radar_run.bat radar_task.ps1（计划任务 register/unregister/status/run）
-├─ renderers/hyperframes/          HyperFrames 0.10.22 + GSAP 3.15 + three 0.187（npm 锁定）、hf.py、three_kit/kit3d.js、templates/{motion_card,master,webpage,panel,chart,code,clip,scene3d,carousel}.html.j2
+├─ renderers/hyperframes/          HyperFrames 0.10.22 + GSAP 3.15 + three 0.187（npm 锁定）、hf.py、three_kit/kit3d.js、kids_kit/（kidkit people animals_more friends）、templates/{motion_card,master,webpage,panel,chart,code,clip,scene3d,carousel}.html.j2
 ├─ vendor/                        hyperframes（参考）、seecode、anatomy（运行时用；git 忽略）
 └─ storage/ext/<任务id>/           job.json storyboard.json timeline.json audio/ segments/ compose/ final.mp4 cover.png report.json logs/
 ```
@@ -180,3 +180,10 @@ start.bat                                                            # 界面 ht
   kidkit.js：SVG 卡通（kid/animal/场景/特效、节拍、K.sing 口型），`window.__kk.{renderAt,selfCheck}`；预检复用 scene3d.preflight(api="__kk")。
   头重叠检查只量 headNode（整个角色的框会把手里的桨算进去）。每段多渲 TAIL=0.45s 给叠化；字幕 words 的 seg = 歌词行号。
   段落缓存键含世界观/角色表/该段描述/歌词/时长/kidkit.js mtime：改方案只重做改到的段。
+  角色由 Codex 画（storage/ext/_kidchar/：brief*.md、common.md、各分工 prompt.md；shot.py 图鉴截图自查）。画风仿 sisbro 姐弟组：
+  Q 版幼儿手绘水彩、东亚面孔为主（skin ivory/peach/warm/honey，默认 peach）、细暖棕描边（OUT #6b4a3a，SW 3）、柔和渐变。
+  kids_kit/ 拆成插件：kidkit.js（kid、20 种动物、场景、自检）import people.js（K.person，16 种人物）、animals_more.js（再 50 种动物，K.animal 自动分派）、
+  friends.js（K.friend，27 种有脸物件/交通工具）；每个 install(kit, registry)，kit 是内部画法工具。scene.project 会复制 kids_kit/*.js。
+  K.actor 按角色表 type 分派：kid / person(role) / friends 名 / 动物名。导演角色表字段：role age outfit accessories options_json（特有参数）。
+  kid 有 bodyNode，自检出画/太小只量头+躯干（不含手里的桨）。图鉴在 extensions/kidsong/galleries/（9 页）。
+  每段目录存 scene_ok.js + kit.txt（kids_kit/*.js 内容哈希 scene.kit_hash()）：工具包改了只用旧脚本重渲，旧脚本报错才重新让 Codex 写。
