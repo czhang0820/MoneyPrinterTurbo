@@ -453,10 +453,14 @@ class Job:
                  "carousel_video": "图文转视频", "revise_storyboard": "按意见改分镜", "revise_carousel": "按意见改图文稿"}
         try:
             stage_on = kw.get("stage_on") or {}
+            from extensions.kidsong import jobrun as kid
+            names.update(kid.STEP_NAMES)
             for s in steps:
                 extra = {"stage": stage_on[s]} if s in stage_on else {}
                 self.update(status="running", step=names.get(s, s), error="", progress=0, **extra)
-                if s == "ingest":
+                if s.startswith("kid_"):  # 儿歌动画
+                    kid.run(self, s, **kw)
+                elif s == "ingest":
                     self.run_ingest()
                 elif s == "classify":
                     self.run_classify()

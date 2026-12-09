@@ -8,7 +8,7 @@ import streamlit as st
 
 from extensions import catalog, library, settings
 from extensions.studio import stages
-from extensions.ui import carousel_panel, storyboard_panel
+from extensions.ui import carousel_panel, kidsong_panel, storyboard_panel
 from extensions.ui.common import busy, go, header, job_title, pick_task, stage_chips, stage_gate, status_panel
 
 header("produce", "定稿的作品在这里出片 / 出图：看每镜画面、单镜重做、质检；完成后自动进入待发布")
@@ -35,9 +35,9 @@ with st.container(border=True):
     c1, c2, c3, c4 = st.columns([1.2, 1.2, 1.2, 1.6])
     quality = c1.selectbox("画质", list(QUALITY), index=list(QUALITY).index(state.get("quality") or "standard"),
                            format_func=QUALITY.get)
-    qa_on = c2.toggle("出片自检", value=state.get("qa", True), disabled=OUT == "carousel",
+    qa_on = c2.toggle("出片自检", value=state.get("qa", True), disabled=OUT in ("carousel", "kidsong"),
                       help="关键帧看图自动修 + 成片回听/抽帧质检，约多 1–3 分钟")
-    cv = c3.toggle("图文转视频", value=bool(state.get("carousel_video")), disabled=OUT == "video")
+    cv = c3.toggle("图文转视频", value=bool(state.get("carousel_video")), disabled=OUT in ("video", "kidsong"))
     has_out = stages._has_output(state)
     if c4.button("🎞️ 重新制作" if has_out else "🎞️ 开始制作", type="primary", disabled=running, width="stretch",
                  help="没改过的镜头和配图走缓存"):
@@ -46,7 +46,9 @@ with st.container(border=True):
         st.rerun()
 
 # ---------------- 视频 ----------------
-if OUT in ("video", "both"):
+if OUT == "kidsong":
+    kidsong_panel.produce_view(job, running)
+elif OUT in ("video", "both"):
     sb = job.storyboard
     final = state.get("final")
     if final and Path(final).exists():

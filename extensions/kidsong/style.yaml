@@ -1,0 +1,35 @@
+id: kids_song
+name: 儿歌卡拉OK
+description: 儿歌动画专用：大号圆体英文歌词，白色圆角底条，正在唱的词橙色高亮
+palette:
+  bg: "#bfe9ff"
+  bg2: "#e9f8ff"
+  ink: "#3b2a20"
+  muted: "#8a7a6a"
+  accent: "#ff8c42"
+  accent2: "#7a5cff"
+  card: "#ffffff"
+fonts:
+  display: '"Comic Sans MS", "Segoe UI Rounded", "Arial Rounded MT Bold", "Microsoft YaHei", sans-serif'
+  body: '"Comic Sans MS", "Microsoft YaHei", sans-serif'
+  display_weight: 800
+  body_weight: 700
+transition:
+  type: fade
+  duration: 0.4
+captions:
+  mode: box
+  font: '"Comic Sans MS", "Segoe UI Rounded", "Arial Rounded MT Bold", sans-serif'
+  font_size: 68
+  weight: 800
+  color: "#3b2a20"
+  active_color: "#ffffff"
+  active_bg: "#ff8c42"
+  stroke: "rgba(255,255,255,0)"
+  box_bg: "rgba(255,255,255,0.92)"
+  box_radius: 36
+  position_pct: 86
+  max_chars: 14
+  css: |
+    .mode-box .cap-group { box-shadow: 0 8px 0 rgba(59,42,32,.25); border: 5px solid #3b2a20; }
+skin: {}

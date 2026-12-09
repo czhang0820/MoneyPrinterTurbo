@@ -149,7 +149,8 @@ def _project(proj: Path, code: str, spec: dict, style: dict, duration: float, W:
     return lay
 
 
-def preflight(proj: Path, duration: float, W: int, H: int, shots: Path | None = None) -> list[str]:
+def preflight(proj: Path, duration: float, W: int, H: int, shots: Path | None = None, api: str = "__k3",
+              shot_times: list[float] | None = None) -> list[str]:
     """无头浏览器打开项目：脚本报错抛 RuntimeError；返回布局问题列表；shots 给定时保存 3 张预览。"""
     from playwright.sync_api import sync_playwright
     proj = Path(proj)
@@ -173,7 +174,7 @@ def preflight(proj: Path, duration: float, W: int, H: int, shots: Path | None = 
             page.route("http://k3.test/**", route)
             page.goto("http://k3.test/index.html", wait_until="load", timeout=60000)
             try:
-                page.wait_for_function("() => window.__k3", timeout=20000)
+                page.wait_for_function(f"() => window.{api}", timeout=20000)
             except Exception:
                 errors.append("场景没有启动（build 抛错或模块加载失败）")
             if errors:
@@ -181,11 +182,11 @@ def preflight(proj: Path, duration: float, W: int, H: int, shots: Path | None = 
             # 标题等入场动画结束后再查；抽 6 个时刻
             times = [round(duration * k, 2) for k in (0.12, 0.3, 0.5, 0.7, 0.85, 0.98)]
             page.evaluate("() => window.__panelTl && window.__panelTl.progress(1)")
-            issues = page.evaluate(f"() => window.__k3.selfCheck({json.dumps(times)})")
+            issues = page.evaluate(f"() => window.{api}.selfCheck({json.dumps(times)})")
             if shots:
                 shots.mkdir(parents=True, exist_ok=True)
-                for k, t in enumerate([duration * 0.2, duration * 0.55, duration * 0.95]):
-                    page.evaluate(f"() => window.__k3.renderAt({t})")
+                for k, t in enumerate(shot_times or [duration * 0.2, duration * 0.55, duration * 0.95]):
+                    page.evaluate(f"() => window.{api}.renderAt({t})")
                     page.screenshot(path=str(shots / f"pre_{k}.png"))
             if errors:
                 raise RuntimeError("\n".join(dict.fromkeys(errors)))

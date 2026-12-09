@@ -9,7 +9,7 @@ import streamlit as st
 
 from extensions import adapter, catalog
 from extensions.studio import pool, revise, stages
-from extensions.ui import carousel_panel, storyboard_panel
+from extensions.ui import carousel_panel, kidsong_panel, storyboard_panel
 from extensions.ui.common import (VOICE_NAMES, VOICES, busy, go, header, job_title, link, pick_task, stage_chips,
                                   stage_gate, status_panel)
 
@@ -34,7 +34,9 @@ if job is None:
     st.subheader("新建作品")
     st.caption("也可以先把选题放进选题池，再从池子里挑着做：")
     link("pool", "🗃️ 打开 02 选题池")
-    tab_text, tab_video, tab_file = st.tabs(["一句话 / 链接", "上传视频", "上传文档"])
+    tab_text, tab_video, tab_file, tab_kid = st.tabs(["一句话 / 链接", "上传视频", "上传文档", "🎵 儿歌动画"])
+    with tab_kid:
+        kidsong_panel.new_form()
     with tab_text:
         text = st.text_area("主题、一句话或网页链接", height=100,
                             placeholder="例：为什么飞机那么重却能飞起来？ 或 https://…")
@@ -103,6 +105,9 @@ st.caption(f"任务 {job.id} · 输入：{inp.get('kind')} · "
            f"{(inp.get('text') or inp.get('url') or inp.get('path') or '')[:80]}")
 
 OUT = state.get("output") or "video"
+if OUT == "kidsong":
+    kidsong_panel.editor(job, running)
+    st.stop()
 sb = job.storyboard
 car = job.carousel
 has_draft = bool((OUT in ("video", "both") and sb) or (OUT in ("carousel", "both") and car))

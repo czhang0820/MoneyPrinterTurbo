@@ -61,12 +61,14 @@ def set_stage(job: Job, stage: str) -> None:
 
 # ---------------- 各阶段步骤 ----------------
 def write_steps(output: str) -> list[str]:
-    return {"video": ["storyboard"], "carousel": ["carousel_write"],
+    return {"video": ["storyboard"], "carousel": ["carousel_write"], "kidsong": ["kid_audio", "kid_plan"],
             "both": ["storyboard", "carousel_write"]}.get(output or "video", ["storyboard"])
 
 
 def produce_steps(st: dict) -> list[str]:
     out = st.get("output") or "video"
+    if out == "kidsong":
+        return ["kid_scenes", "kid_compose"]
     qa = st.get("qa", True)
     steps: list[str] = []
     if out in ("video", "both"):
@@ -94,10 +96,13 @@ def start_produce(job: Job, quality: str | None = None) -> None:
 def start_full_auto(job: Job, classify: bool = True) -> None:
     """一键全自动：读取 → 识别 → 写稿 → 制作 → 待发布。"""
     st = job.state
-    steps = ["ingest"] + (["classify"] if classify else []) + write_steps(st.get("output")) + produce_steps(st)
+    if st.get("output") == "kidsong":
+        steps = write_steps("kidsong") + produce_steps(st)
+    else:
+        steps = ["ingest"] + (["classify"] if classify else []) + write_steps(st.get("output")) + produce_steps(st)
     job.update(stage="create", auto=True)
     job.start(steps, quality=st.get("quality") or "standard", stage_after="publish",
-              stage_on={"audio": "produce", "carousel": "produce"})
+              stage_on={"audio": "produce", "carousel": "produce", "kid_scenes": "produce"})
 
 
 # ---------------- 发布记录与数据 ----------------

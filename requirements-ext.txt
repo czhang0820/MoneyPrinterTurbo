@@ -8,3 +8,7 @@ pyyaml>=6.0
 manim==0.22.1          # math 工具（Manim 动画）
 matplotlib>=3.9        # math 工具的公式排版（本机无 LaTeX）
 opencv-python-headless>=4.9  # 角色动画（头部背景补画、旋转）
+# 儿歌动画：人声分离 / 节拍。torch 用 CPU 版（先装：pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu）
+demucs>=4.0
+librosa>=0.10
+soundfile>=0.12

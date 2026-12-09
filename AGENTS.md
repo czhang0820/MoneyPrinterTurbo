@@ -30,6 +30,8 @@ AI_Videos/                         MoneyPrinterTurbo fork（app/ webui/ resource
 │  ├─ characters/                  rig.py（单张合照→头部图层、眨眼、逐字对口型；render_duo / overlay_avatar）casts/<id>/cast.yaml
 │  ├─ visuals/                     base.py（注册+降级链）motion.py stock.py ai_image.py（ComfyUI，可选）webpage.py（Playwright 截图）chart.py code.py diagram.py（SeeCode）machine.py（Anatomy）manim_anim.py + manim_kit.py（Manim，math 工具）scene3d.py（three.js）recorder.py（CDP 录屏、autocrop）
 │  ├─ radar/                       feeds.yaml fetch.py store.py(SQLite) draft.py cli.py
+│  ├─ kidsong/                     audio.py（Demucs 分离、分块转写、对歌词、裁剪降噪、节拍/包络 → song.json）director.py（方案/分段动画/合成）
+│  │                               scene.py（kidkit 工程 + 预检）jobrun.py（Job 步骤）kidkit_api.md example_scene.js style.yaml
 │  ├─ studio/                      stages.py（流水线阶段、各阶段步骤、发布记录、数据）pool.py（选题池 SQLite）revise.py（按修改意见改稿 + 版本撤销）
 │  └─ ui/                          app.py（st.navigation：内容流水线 / 全局工具）common.py（导航、KPI 卡片、任务选择、CSS）storyboard_panel.py carousel_panel.py
 │                                  pages/{radar=01,pool=02,workbench=03 创作,produce=04,release=05,review=06,gallery,batch,styles_admin,system}.py
@@ -60,6 +62,7 @@ AI_Videos/                         MoneyPrinterTurbo fork（app/ webui/ resource
 | `studio.stages` | `stage_of(state)`、`jobs()`、`counts()`、`set_stage`、`produce_steps(state)`、`start_produce(job)`、`start_full_auto(job)`、`mark_published`、`add_metrics`、`latest_metrics` |
 | `studio.pool` | `add/items/get/update/count`、`guess(line)`、`add_radar(item)`、`to_job(tid, output…, auto)`、`batch_task(t)`、`add_benchmark/benchmarks` |
 | `studio.revise` | `storyboard(job, feedback)`、`carousel(job, feedback)`、`versions(job, kind)`、`undo(job, kind)`（步骤 `revise_storyboard` / `revise_carousel`，kw feedback） |
+| `kidsong` | `audio.process(src, work, lyrics, trim)`→song.json；`director.plan(song, title, work)`、`revise/undo/save_plan`、`render_section(song, plan, i, work)`、`render_all`、`compose`；`jobrun.run(job, step)` |
 | `batch` | `parse(text)`、`create(spec)`、`run(bid)`、`start(bid)`、`list_batches()` |
 | `carousel` | `writer.generate(topic, kind, style_id, lang, genre, log_dir, research, source)`；`images.fetch_all(c, style, out_dir, ratio, ctx)`；`render.render(c, style, out_dir, size)`；`publish.make(job)`；`video.make(job)` |
 | `visuals.base.tool_ready(name)` | 工具在本机是否可用（storyboard 只提供可用工具给大模型） |
@@ -171,3 +174,9 @@ start.bat                                                            # 界面 ht
   选题池 `storage/ext/_pool/pool.db`（topics / benchmarks）；雷达条目新状态 pooled（已入池）/ used（已创作）。
   修改意见：原写稿提示词 + 当前稿（visual_spec/spec 转回 *_json）+ 意见 → 完整新稿，旧稿存 versions/ 可撤销。
   页面间跳转用 `common.go(page, task_id)` / `open_task(tid)`（按阶段）；`st.session_state["task_id"]` 在各页共用；`common.kpis()` 缓存 2 秒。
+- 儿歌动画（output="kidsong"，input={kind:kidsong, path, lyrics, title, trim}）：步骤 kid_audio → kid_plan（kid_revise）→ kid_scenes / kid_section:<i> → kid_compose。
+  音频：Demucs CPU 版（torch CPU，CUDA 版 >2GB 未装）；整段转写会漏掉轮唱/重叠人声，所以按人声段 ≤12s 分块 + 歌词作 initial_prompt；
+  零散常见词（the/a）不算歌词（连续 ≥3 个歌词词才算）；歌词区间允许纯伴奏间奏 ≤20s；歌词行在“上一行末词 → 下一行首词”处切开。
+  kidkit.js：SVG 卡通（kid/animal/场景/特效、节拍、K.sing 口型），`window.__kk.{renderAt,selfCheck}`；预检复用 scene3d.preflight(api="__kk")。
+  头重叠检查只量 headNode（整个角色的框会把手里的桨算进去）。每段多渲 TAIL=0.45s 给叠化；字幕 words 的 seg = 歌词行号。
+  段落缓存键含世界观/角色表/该段描述/歌词/时长/kidkit.js mtime：改方案只重做改到的段。

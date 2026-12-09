@@ -1,0 +1,34 @@
+<!doctype html>
+{#- 儿歌动画段落：全屏 SVG 舞台，scene.js 由大模型写，kidkit.js 负责逐帧摆放 -#}
+<html lang="en" data-resolution="custom">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width={{ W }}, height={{ H }}" />
+<script src="gsap.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: {{ W }}px; height: {{ H }}px; overflow: hidden; background: {{ bg }}; }
+  #root { position: relative; width: 100%; height: 100%; overflow: hidden; }
+  #stage { position: absolute; inset: 0; width: {{ W }}px; height: {{ H }}px; display: block; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="panel" data-start="0" data-duration="{{ D }}"
+     data-width="{{ W }}" data-height="{{ H }}" data-fps="{{ FPS }}">
+  <svg id="stage" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {{ W }} {{ H }}" width="{{ W }}" height="{{ H }}"></svg>
+</div>
+<script>
+  window.__timelines = window.__timelines || {};
+  const tl = gsap.timeline({ paused: true });
+  tl.set({}, {}, {{ D }});
+  window.__panelTl = tl;
+  window.__timelines["panel"] = tl;
+</script>
+<script type="module">
+  import { run } from "./kidkit.js";
+  import build from "./scene.js";
+  run(build, { w: {{ W }}, h: {{ H }}, duration: {{ D }}, palette: {{ palette_json }}, song: {{ song_json }},
+               cast: {{ cast_json }}, capTop: {{ cap_top }} });
+</script>
+</body>
+</html>
