@@ -12,6 +12,8 @@ import { install as installPeople } from "./people.js";
 import { install as installAnimals } from "./animals_more.js";
 import { install as installFriends } from "./friends.js";
 import { install as installRigKids, loadRigs } from "./rigkid.js";
+import { direct } from "./directing.js";
+import { checkStrokes, physicsIssues } from "./physics.js";
 const NS = "http://www.w3.org/2000/svg";
 
 export function run(build, opt) {
@@ -1546,6 +1548,9 @@ async function start(build, opt, rigData) {
 
   // ---------------- 场景元素 ----------------
   const L = (layer) => layers[layer] || layer;
+  const director = direct({ layers, el, W, H });
+  const framing = { minHeight: 0.1, ignore: () => false, allowExit: () => false };
+  let boatClipId = 0;
   const scenery = {
     sky(top = "#8fd3ff", bottom = "#e6f7ff", layer = "back") {
       const air = paint("linearGradient", { gradientUnits: "userSpaceOnUse", x1: 0, y1: 0, x2: 0, y2: H }, [
@@ -1593,7 +1598,63 @@ async function start(build, opt, rigData) {
       return g;
     },
     ground(y, color = "#7ed56f", layer = "mid") {
+      director.api.setGround(() => y);
       return el("rect", { x: -W, y, width: W * 3, height: H * 2, fill: wash(color, 0.14, 0.19), ...stroke }, L(layer));
+    },
+    chair(x, y, s = 1, color = "#b78458", layer = "mid", face = "right") {
+      const g = el("g", { transform: tf(x, y, s) }, L(layer));
+      const slot = g.parentNode.querySelector(":scope > [data-actor-anchor]");
+      if (slot) slot.before(g);
+      const left = face === "left" || face === "three_quarter_left";
+      const profile = face === "right" || face === "left";
+      const art = el("g", { transform: left ? "scale(-1 1)" : "" }, g);
+      const rear = profile ? -43 : -31, front = profile ? 49 : 44;
+      contour(art, `M${rear - 4} 1 l-4 -79 q16 -17 46 -11 l5 82 z`, wash(color), ink(color), 2.7);
+      contour(art, `M${rear + 3} -2 l-6 70 h9 l9 -67 M${front - 18} 2 l-3 68 h8 l9 -67`,
+        wash(shade(color, .19)), ink(color), 2.3);
+      contour(art, `M${rear - 5} 3 l-3 74 h9 l9 -71 M${front - 6} 4 l-3 73 h9 l9 -71`, wash(color), ink(color), 2.4);
+      contour(art, `M${rear - 3} -10 H${front - 10} l14 14 v9 H${rear - 9} V4z`,
+        wash(shade(color, .11)), ink(color), 2.7);
+      line(art, `M${rear - 9} 4 H${front + 4} M${rear + 1} -65 q14 -6 29 -5`, shade(color, .35), 2);
+      const hip = (profile ? -12 : -8) * s * (left ? -1 : 1);
+      return { g, seatPoint: { x: x + hip, y, aligned: true },
+        floorPoint: { x, y: y + 77 * s }, face };
+    },
+    seats(n, { x = W / 2, y = director.groundAt(x), spacing = 160, s = 1,
+      color = "#b78458", layer = "mid", face = "three_quarter" } = {}) {
+      if (!Number.isInteger(n) || n < 1 || !(s > 0)) throw new Error("seats expects a positive count and scale");
+      const gap = Math.max(spacing, 146 * s);
+      return Array.from({ length: n }, (_, i) =>
+        scenery.chair(x + (i - (n - 1) / 2) * gap, y - 77 * s, s, color, layer, face));
+    },
+    vehicle(x, y, { s = 1, dir = 1, color = "#d88362", layer = "mid" } = {}) {
+      const root = el("g", {}, L(layer)), inside = el("g", {}, root);
+      const body = el("g", {}, root);
+      contour(body, "M-165 -22 Q-169 -43 -136 -55 L-116 -81 H-92 L-81 -57 H80 L103 -103 H112 L97 -56 L147 -44 Q173 -38 176 -9 L167 23 H-156Z",
+        wash(color), ink(color), 3);
+      for (const cx of [-104, 106]) {
+        el("circle", { cx, cy: 17, r: 32, fill: "#53464b", stroke: OUT, "stroke-width": 3 }, body);
+        el("circle", { cx, cy: 17, r: 16, fill: "#ddc2a5", stroke: OUT, "stroke-width": 2 }, body);
+      }
+      el("circle", { cx: 151, cy: -29, r: 9, fill: "#fff1a8", stroke: OUT, "stroke-width": 2 }, body);
+      const st = { x, y, s };
+      const seats = (count) => Array.from({ length: count }, (_, i) => ({
+        x: count > 1 ? dir * lerp(-75, 62, i / (count - 1)) : 0, y: -45,
+      }));
+      const vehicle = { root, inside, bow: dir, seats,
+        set(p = {}) {
+          Object.assign(st, p);
+          root.setAttribute("transform", tf(st.x, st.y, st.s));
+          body.setAttribute("transform", `scale(${dir} 1)`);
+          return vehicle;
+        },
+        worldPoint: (x, y) => [st.x + x * st.s, st.y + y * st.s],
+        localPoint: (x, y) => [(x - st.x) / st.s, (y - st.y) / st.s],
+        seat(actor, i, { at = 0, count = Math.max(2, i + 1), scale, duration = 0.64 } = {}) {
+          return actor.sitOn(vehicle, at, { index: i, count, scale, duration, face: dir > 0 ? "right" : "left" });
+        },
+      };
+      return vehicle.set();
     },
     // 水面：返回 {set({t, speed, amp})}；水流方向用 speed（正 = 向右流）
     water(y, color = "#4fb8ff", layer = "mid") {
@@ -1633,7 +1694,7 @@ async function start(build, opt, rigData) {
           const effects = el("g", {}, group);
           let clock = { t: 0, speed: 1, amp: 4 };
           const near = {
-            g: group, effects,
+            g: group, effects, veil,
             surface(x) { return level + o.surface(x, clock.t, clock.speed, clock.amp) - y; },
             set(p = {}) {
               Object.assign(clock, p);
@@ -1703,10 +1764,15 @@ async function start(build, opt, rigData) {
     // 小船：原点在船身中间的吃水线；seats(n) 给出 n 个座位的位置（让小朋友坐进去）
     boat(x, y, w = 520, color = "#ff8c42", layer = "mid") {
       const root = el("g", {}, L(layer));
+      const deck = el("g", {});
       const inside = el("g", {}, root);   // 坐在船里的角色放这里（会被船身前沿挡住下半身）
       boatInteriors.add(inside);
       const hull = el("g", {}, root);
       const rimX = w / 2 + 30, footX = w * 0.3;
+      const clipId = "boat-interior-" + ++boatClipId;
+      const clip = el("clipPath", { id: clipId }, defs);
+      el("path", { d: `M${-rimX - W} ${-2 * H} H${rimX + W} V-72 H${rimX}
+        Q${w / 2} 51 ${footX} 60 Q0 66 ${-footX} 60 Q${-w / 2} 52 ${-rimX} -72 H${-rimX - W}Z` }, clip);
       contour(hull, `M${-rimX} -72 Q0 -66 ${rimX} -72 Q${w / 2} 51 ${footX} 60
         Q0 66 ${-footX} 60 Q${-w / 2} 52 ${-rimX} -72 Z`, wash(color, 0.35, 0.40), ink(color), 3);
       line(hull, `M${-rimX + 12} -47 Q0 -35 ${rimX - 12} -49 M${-footX} 34 Q0 51 ${footX} 35`,
@@ -1714,11 +1780,30 @@ async function start(build, opt, rigData) {
       line(hull, `M${-rimX + 34} -13 Q${-w * 0.16} 7 0 4 Q${w * 0.31} 5 ${rimX - 38} -13`, ink(color), 1.4).setAttribute("opacity", 0.35);
       contour(hull, `M${-rimX} -81 Q0 -76 ${rimX} -82 Q${rimX + 8} -80 ${rimX + 5} -72
         Q0 -62 ${-rimX - 4} -72 Q${-rimX - 8} -78 ${-rimX} -81 Z`, wash(mix(color, "#936246", 0.61)), ink(color), 2.3);
+      contour(deck, `M${-rimX} -77 Q${-w * 0.38} -121 0 -122 Q${w * 0.40} -123 ${rimX} -77
+        Q0 -64 ${-rimX} -77Z`, wash(shade(color, -0.27)), ink(color), 3.2);
+      line(deck, `M${-rimX} -78 Q${-w * 0.38} -121 0 -122 Q${w * 0.40} -123 ${rimX} -78`, shade(color, 0.35), 4.2);
+      for (const seat of [-0.33, 0.33]) {
+        const at = w * seat;
+        contour(deck, `M${at - 36} -114 h37 l40 34 h-47Z`, wash(shade(color, 0.02)), ink(color), 2);
+      }
       const rowing = el("g", {}, root);
       const st = { x, y, rot: 0, s: 1 };
-      let foreground, waterOffset;
+      let foreground, waterOffset, flow, auditHull = false, highSeats = false;
+      const programs = [], seatLayers = new Map();
+      let baseX = x, bow = 1;
       const o = {
         root, inside, hull, rowing,
+        get bow() { return bow; },
+        actorLayer(actor) { return seatLayers.get(actor)?.body ?? inside; },
+        paddleLayer(actor) { return seatLayers.get(actor)?.oar ?? rowing; },
+        registerSeat(actor, paddleSide) {
+          const parent = paddleSide === "far" ? root : rowing;
+          if (!seatLayers.has(actor)) seatLayers.set(actor, {
+            body: el("g", { "clip-path": `url(#${clipId})` }, inside), oar: el("g", {}, parent), paddleSide,
+          });
+          if (parent === root) root.insertBefore(seatLayers.get(actor).oar, hull);
+        },
         get foreground() { return foreground; },
         get waterOffset() { return waterOffset; },
         rotation: () => st.rot,
@@ -1727,10 +1812,27 @@ async function start(build, opt, rigData) {
           const rad = st.rot * Math.PI / 180, sn = Math.sin(rad), cs = Math.cos(rad);
           return [st.x + st.s * (x * cs - y * sn), st.y + st.s * (x * sn + y * cs)];
         },
-        floatOn(surface, draft = 1 / 3) {
+        localPoint(x, y) {
+          const rad = st.rot * Math.PI / 180, sn = Math.sin(rad), cs = Math.cos(rad);
+          const dx = (x - st.x) / st.s, dy = (y - st.y) / st.s;
+          return [dx * cs + dy * sn, dy * cs - dx * sn];
+        },
+        floatOn(surface, draft = 1 / 3, animation) {
           foreground = surface;
           waterOffset = 62 - 140 * clamp(draft);
+          flow = animation;
           return o.set();
+        },
+        draftAt() {
+          if (!foreground ||
+              !(hull.compareDocumentPosition(foreground.veil) & Node.DOCUMENT_POSITION_FOLLOWING)) return 0;
+          const [x, top] = o.worldPoint(0, -80), [, bottom] = o.worldPoint(0, 63);
+          return (bottom - foreground.surface(x)) / (bottom - top);
+        },
+        paddleOutside(actor, node) {
+          const side = seatLayers.get(actor)?.paddleSide;
+          const beforeHull = !!(node.compareDocumentPosition(hull) & Node.DOCUMENT_POSITION_FOLLOWING);
+          return (side === "far") === beforeHull && root.contains(node) && !inside.contains(node) && !hull.contains(node);
         },
         set(p = {}) {
           Object.assign(st, p);
@@ -1738,10 +1840,62 @@ async function start(build, opt, rigData) {
           root.setAttribute("transform", tf(st.x, st.y, st.s, st.rot));
           return o;
         },
-        seats(n) { return Array.from({ length: n }, (_, i) => ({ x: (n === 1 ? 0 : -w * 0.36 + (w * 0.72) * i / (n - 1)), y: -60 })); },
+        seats(n) {
+          const half = w * (highSeats ? 0.33 : 0.36);
+          return Array.from({ length: n }, (_, i) => ({
+            x: n === 1 ? 0 : -half + 2 * half * i / (n - 1), y: highSeats ? -83 : -60,
+          }));
+        },
         // 让角色坐进船里（角色坐标改为船内坐标）
-        seat(actor, i, n, s = 0.62) { const p = o.seats(n)[i]; o.inside.appendChild(actor.root); actor.mountBoat?.(o); actor.set({ x: p.x, y: p.y, s, sit: true }); return actor; },
+        seat(actor, i, n, s = 0.62) {
+          if (typeof n === "number") {
+            const p = o.seats(n)[i];
+            o.inside.appendChild(actor.root);
+            actor.mountBoat?.(o);
+            return actor.set({ x: p.x, y: p.y, s, sit: true });
+          }
+          const { at = 0, count = Math.max(2, i + 1), scale, duration = 0.64, stepDown, paddleSide, raise } = n ?? {};
+          if (stepDown) highSeats = true;
+          return actor.sitOn(o, at, { index: i, count, scale, duration, stepDown, paddleSide, raise,
+            face: bow > 0 ? "right" : "left" });
+        },
+        row(t0, t1, options = {}) {
+          if (!(Number.isFinite(t0) && Number.isFinite(t1) && t1 > t0)) throw new Error("boat.row expects t0 < t1");
+          if (!programs.length) baseX = st.x;
+          const { period = 1.38, speed = 83, dir = bow, sync = true, offset = 0.16, canoe = false } = options;
+          if (!(period > 0 && speed > 0 && [1, -1].includes(dir))) throw new Error("Invalid boat.row period, speed or direction");
+          bow = dir;
+          auditHull ||= canoe;
+          if (canoe) root.insertBefore(deck, inside);
+          programs.push({ t0, t1, period, speed, dir, sync, offset, canoe });
+          return o;
+        },
+        strokeAt(t, i) {
+          const row = programs.find(({ t0, t1 }) => t >= t0 && t < t1);
+          if (!row) return null;
+          const phaseOffset = Array.isArray(row.offset) ? row.offset[i] ?? 0 : row.sync ? 0 : row.offset * i;
+          return { phase: (t - row.t0) / row.period + phaseOffset, dir: row.dir, canoe: row.canoe };
+        },
       };
+      director.boat({
+        evaluate(t) {
+          if (flow) foreground.set({ ...flow, t });
+          if (!programs.length) return;
+          let position = baseX, rock = 0;
+          for (const { t0, t1, period, speed, dir, canoe } of programs) {
+            const dt = Math.min(t1 - t0, Math.max(0, t - t0));
+            const w = 2 * Math.PI / period;
+            const pulse = canoe ? 0.53 * (Math.sin(w * 0.4) - Math.sin(w * (0.4 - dt))) / w : 0.44 * Math.sin(w * dt) / w;
+            position += dir * speed * (dt - pulse);
+            if (t > t0 && t < t1) rock = 0.75 * Math.sin(w * dt) * Math.min(1, dt * 4, (t1 - t) * 4);
+          }
+          o.set({ x: position, rot: rock });
+        },
+        after() {
+          if (foreground && (programs.length || seatLayers.size)) o.set({});
+        },
+        programs, boat: o, get auditHull() { return auditHull; },
+      });
       return o.set({});
     },
     // 船桨 / 木棍类道具：不放进任何层，交给角色 kid.hold(K.paddle(), "R", {rot}) 拿在手里；原点在握把处
@@ -1749,15 +1903,15 @@ async function start(build, opt, rigData) {
       const g = el("g", {});
       const top = topGrip ? -7 : -40;
       const shaft = el("rect", { x: -8, y: top, width: 16, height: len - top, rx: 8, fill: wash(color), ...stroke, stroke: ink(color), "stroke-width": 2.8 }, g);
-      if (topGrip) el("rect", { x: -17, y: -9, width: 34, height: 10, rx: 5, fill: wash(color),
-        ...stroke, stroke: ink(color), "stroke-width": 2.4 }, g);
+      const handle = topGrip ? el("rect", { x: -17, y: -9, width: 34, height: 10, rx: 5, fill: wash(color),
+        ...stroke, stroke: ink(color), "stroke-width": 2.4 }, g) : null;
       const blade = el("g", {}, g);
       contour(blade, `M-12 ${len - 18} C-32 ${len - 2} -37 ${len + 55} -21 ${len + 74}
         C-11 ${len + 92} 12 ${len + 90} 22 ${len + 73} C39 ${len + 48} 29 ${len - 5} 13 ${len - 17} Q0 ${len - 30} -12 ${len - 18} Z`,
         wash(shade(color, 0.28)), ink(color), 2.7);
       line(blade, `M-11 ${len + 2} Q-22 ${len + 27} -15 ${len + 59} M4 ${len + 20} Q12 ${len + 43} 5 ${len + 70}`,
         shade(color, 0.5), 1.5);
-      return { g, shaft, blade, kind: "paddle", len, color };
+      return { g, shaft, handle, blade, kind: "paddle", len, color };
     },
     // 任意道具：先建一个不在层里的组，自己往里画（K.el(tag, attrs, prop.g)），再 hold 或 place
     prop() { return { g: el("g", {}) }; },
@@ -1816,10 +1970,13 @@ async function start(build, opt, rigData) {
       const nm = `${a.kind}${a.name ? "「" + a.name + "」" : ""}`;
       if (b.w < 2) continue;
       const vis = Math.max(0, Math.min(b.x + b.w, W) - Math.max(b.x, 0)) * Math.max(0, Math.min(b.y + b.h, H) - Math.max(b.y, 0)) / (b.w * b.h);
-      if (vis < 0.6 && vis > 0) note(`t=${t.toFixed(1)}s ${nm} 有 ${(100 - vis * 100).toFixed(0)}% 在画面外`);
-      if (isPerson(a) && b.h < H * 0.1 && vis > 0.5) note(`t=${t.toFixed(1)}s ${nm} 太小（高 ${(b.h / H * 100).toFixed(0)}% 画面），主角至少占画面高度 12%`);
+      if (vis < 0.6 && vis > 0 && !framing.allowExit(t, a))
+        note(`t=${t.toFixed(1)}s ${nm} 有 ${(100 - vis * 100).toFixed(0)}% 在画面外`);
+      const height = framing.minHeight > 0.1 ? bboxOf(a.root).h : b.h;
+      if (isPerson(a) && height < H * framing.minHeight && vis > 0.5 && !framing.ignore(t, a))
+        note(`t=${t.toFixed(1)}s ${nm} 人物占画面过小（高 ${(height / H * 100).toFixed(0)}%，要求至少 ${100 * framing.minHeight}%）`);
       if (isPerson(a) && a.headNode && a.headNode.getCTM) {
-        const m = a.headNode.getCTM();
+        const m = (director.tracks.get(a)?.active ? a.root : a.headNode).getCTM();
         const sx = Math.hypot(m.a, m.b), sy = Math.hypot(m.c, m.d);
         if (sx > 0 && sy > 0 && Math.abs(sx / sy - 1) > 0.08)
           note(`t=${t.toFixed(1)}s ${nm} 被非等比缩放（横 ${sx.toFixed(2)} / 竖 ${sy.toFixed(2)}，人物被拉长或压扁）：只能用 set({s}) 等比缩放，不要把角色放进 scale(x y) 不相等的组里`);
@@ -1842,7 +1999,7 @@ async function start(build, opt, rigData) {
     W, H, D, PAL, svg, defs, layers, fx, el, grad, lerp, clamp, ease, span, rand, rng, shade, stroke, OUT, SW, tf,
     hex, mix, ink, paint, radial, wash, contour, line, oval, dot, patch, fabricPattern, glossEye, kidHair, kidHat, SKIN,
     envAt, wordAt, beatIndex, beatPhase, beatPulse, actors, kid, animal, kidPoses,
-    rigData, cast: opt.cast || {}, paddleProp: scenery.paddle,
+    rigData, cast: opt.cast || {}, paddleProp: scenery.paddle, director,
   };
   const EXTRA_ANIMALS = {}, PEOPLE = {}, FRIENDS = {}, RIG_KIDS = {};
   installRigKids(kit, RIG_KIDS);
@@ -1866,7 +2023,8 @@ async function start(build, opt, rigData) {
     W, H, D, PAL, svg, defs, layers, fx, el, grad, lerp, clamp, ease, span, rand, rng, shade, stroke, OUT,
     song: SONG, beats, tempo: SONG.tempo || 100, beatIndex, beatPhase, beatPulse, sing: envAt, wordAt, lineAt, capTop: CAP_TOP,
     camera(p = {}) { Object.assign(cam, p); applyCam(); },
-    kid: RIG_KIDS.kid, kidSvg: kid, kids: RIG_KIDS.looks, animal, ...scenery, ...effects, cast: opt.cast || {},
+    checkFraming(options) { Object.assign(framing, options); },
+    kid: RIG_KIDS.kid, kidSvg: kid, kids: RIG_KIDS.looks, animal, ...scenery, ...effects, ...director.api, cast: opt.cast || {},
     // 按导演定好的角色表建角色（保证各段外观一致）：K.actor("mia")
     actor(id, layer = "mid") {
       const c = (opt.cast || {})[id];
@@ -1880,12 +2038,33 @@ async function start(build, opt, rigData) {
   applyCam();
   const update = build(K);
   if (typeof update !== "function") throw new Error("build(K) 必须返回 (t) => {...}");
+  director.seal();
   await RIG_KIDS.ready();
 
-  function renderAt(t) { t = Math.max(0, Math.min(D, t)); update(t); applyCam(); }
+  function renderAt(t) {
+    t = Math.max(0, Math.min(D, t));
+    director.evaluate(t);
+    update(t);
+    director.after(t);
+    applyCam();
+  }
   window.__kk = {
     renderAt,
-    selfCheck(times) { issues.length = 0; for (const t of times) { renderAt(t); check(t); } return issues.slice(); },
+    selfCheck(times) {
+      issues.length = 0;
+      const snapshots = (t) => {
+        renderAt(t);
+        return new Map([...director.tracks].map(([actor, track]) => [actor, track.rig.snapshot()]));
+      };
+      for (const t of times) {
+        const dt = 0.055;
+        const before = snapshots(t - dt), after = snapshots(t + dt), now = snapshots(t);
+        check(t);
+        physicsIssues(director, { before, now, after, t, dt }, note);
+      }
+      checkStrokes(director, snapshots, D, note);
+      return issues.slice();
+    },
   };
   const state = { t: 0 };
   const tl = window.__panelTl;

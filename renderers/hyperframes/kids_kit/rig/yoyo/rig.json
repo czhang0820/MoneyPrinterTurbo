@@ -63,9 +63,9 @@
   "sprites": {
     "head": {
       "file": "head.png",
-      "width": 220.0,
+      "width": 184.5,
       "height": 151.5,
-      "x": -105.7,
+      "x": -93.2,
       "y": -148.4
     },
     "blink": {
@@ -119,24 +119,24 @@
     },
     "upperL": {
       "file": "upperL.png",
-      "width": 37.5,
-      "height": 59.5,
-      "x": -18.5,
-      "y": -11.5
+      "width": 69.0,
+      "height": 58.0,
+      "x": -36.0,
+      "y": -14.0
     },
     "foreL": {
       "file": "foreL.png",
-      "width": 41.0,
-      "height": 54.5,
+      "width": 60.0,
+      "height": 56.0,
       "x": -20.0,
-      "y": -11.5
+      "y": -8.0
     },
     "handL": {
       "file": "handL.png",
-      "width": 33.0,
-      "height": 48.0,
-      "x": -14.0,
-      "y": -4.5
+      "width": 34.5,
+      "height": 48.5,
+      "x": -15.5,
+      "y": -5.0
     },
     "gripL": {
       "file": "gripL.png",
@@ -168,24 +168,24 @@
     },
     "upperR": {
       "file": "upperR.png",
-      "width": 35.0,
-      "height": 59.0,
-      "x": -18.5,
-      "y": -11.5
+      "width": 67.0,
+      "height": 61.5,
+      "x": -31.0,
+      "y": -18.0
     },
     "foreR": {
       "file": "foreR.png",
-      "width": 39.5,
-      "height": 53.5,
-      "x": -21.0,
-      "y": -11.5
+      "width": 58.5,
+      "height": 54.5,
+      "x": -40.0,
+      "y": -8.0
     },
     "handR": {
       "file": "handR.png",
       "width": 32.0,
-      "height": 48.5,
+      "height": 49.0,
       "x": -15.5,
-      "y": -4.5
+      "y": -5.0
     },
     "gripR": {
       "file": "gripR.png",
@@ -214,6 +214,56 @@
       "height": 109.0,
       "x": -19.0,
       "y": -10.0
+    },
+    "upperL_raised": {
+      "file": "upperL_raised.png",
+      "x": -21.5,
+      "y": -15.0,
+      "width": 46.0,
+      "height": 65.5
+    },
+    "foreL_raised": {
+      "file": "foreL_raised.png",
+      "x": -13.5,
+      "y": -9.5,
+      "width": 26.0,
+      "height": 53.5
+    },
+    "handL_flat": {
+      "file": "handL_flat.png",
+      "x": -6.0,
+      "y": -19.0,
+      "width": 37.5,
+      "height": 34.5,
+      "contact": [
+        17,
+        0
+      ]
+    },
+    "upperR_raised": {
+      "file": "upperR_raised.png",
+      "x": -21.5,
+      "y": -14.0,
+      "width": 45.0,
+      "height": 64.5
+    },
+    "foreR_raised": {
+      "file": "foreR_raised.png",
+      "x": -13.0,
+      "y": -8.0,
+      "width": 23.0,
+      "height": 53.0
+    },
+    "handR_flat": {
+      "file": "handR_flat.png",
+      "x": -31.0,
+      "y": -19.0,
+      "width": 37.5,
+      "height": 33.5,
+      "contact": [
+        -17,
+        0
+      ]
     }
   },
   "layerOrder": [
@@ -234,5 +284,1196 @@
     "mouth": "head"
   },
   "kind": "kid",
-  "role": "kid"
+  "role": "kid",
+  "views": {
+    "three_quarter": {
+      "facing": "right",
+      "headPivot": [
+        6,
+        -143.9
+      ],
+      "height": 436,
+      "groundY": 157.10000000000002,
+      "arms": {
+        "near": {
+          "pivot": [
+            -21,
+            -98.9
+          ],
+          "upper": 35.35533905932738,
+          "lower": 39.408120990476064,
+          "upperRest": 28.739795291688043,
+          "foreRest": 6.966896108914842,
+          "handRest": 1.1632062452411347,
+          "grip": [
+            0,
+            4
+          ]
+        },
+        "far": {
+          "pivot": [
+            56,
+            -93.9
+          ],
+          "upper": 28.635642126552707,
+          "lower": 26.90724809414742,
+          "upperRest": -24.77514056883192,
+          "foreRest": -17.212071926984738,
+          "handRest": -4.40996853147972,
+          "grip": [
+            0,
+            4
+          ]
+        }
+      },
+      "legs": {
+        "near": {
+          "pivot": [
+            -19,
+            4.1
+          ],
+          "upper": 60.166435825965294,
+          "upperRest": 15.42216131873867,
+          "foreRest": -10.01029216642164,
+          "ankle": [
+            -12.732,
+            56.452
+          ],
+          "footRest": -5.412,
+          "ankleRange": [
+            -30,
+            40
+          ],
+          "kneeRange": [
+            0,
+            120
+          ]
+        },
+        "far": {
+          "pivot": [
+            21,
+            4.1
+          ],
+          "upper": 54.589376255824725,
+          "upperRest": 8.426969021480673,
+          "foreRest": -16.770860605513768,
+          "ankle": [
+            -5.95,
+            40.566
+          ],
+          "footRest": 8.344,
+          "ankleRange": [
+            -30,
+            40
+          ],
+          "kneeRange": [
+            0,
+            120
+          ]
+        }
+      },
+      "sprites": {
+        "closed": {
+          "file": "views/three_quarter/closed.png",
+          "x": 25.5,
+          "y": -18.5,
+          "width": 15.0,
+          "height": 2.5
+        },
+        "small": {
+          "file": "views/three_quarter/small.png",
+          "x": 23.5,
+          "y": -23.5,
+          "width": 19.5,
+          "height": 11.5
+        },
+        "open": {
+          "file": "views/three_quarter/open.png",
+          "x": 22.0,
+          "y": -28.0,
+          "width": 22.5,
+          "height": 20.5
+        },
+        "wide": {
+          "file": "views/three_quarter/wide.png",
+          "x": 19.5,
+          "y": -27.0,
+          "width": 27.5,
+          "height": 18.5
+        },
+        "o": {
+          "file": "views/three_quarter/o.png",
+          "x": 26.0,
+          "y": -30.5,
+          "width": 14.5,
+          "height": 25.5
+        },
+        "blink": {
+          "file": "views/three_quarter/blink.png",
+          "x": -18.0,
+          "y": -62.0,
+          "width": 73.5,
+          "height": 35.5
+        },
+        "head": {
+          "file": "views/three_quarter/head.png",
+          "x": -102.5,
+          "y": -149.0,
+          "width": 177.0,
+          "height": 154.5
+        },
+        "torso": {
+          "file": "views/three_quarter/torso.png",
+          "x": -64.5,
+          "y": -146.9,
+          "width": 124.5,
+          "height": 152.5
+        },
+        "pelvis": {
+          "file": "views/three_quarter/pelvis.png",
+          "x": -41.0,
+          "y": -2.9,
+          "width": 80.5,
+          "height": 38.5
+        },
+        "upperNear": {
+          "file": "views/three_quarter/upperNear.png",
+          "x": -29.5,
+          "y": -16.5,
+          "width": 52.0,
+          "height": 66.5
+        },
+        "foreNear": {
+          "file": "views/three_quarter/foreNear.png",
+          "x": -24.0,
+          "y": -14.5,
+          "width": 45.0,
+          "height": 62.5
+        },
+        "handNear": {
+          "file": "views/three_quarter/handNear.png",
+          "x": -19.0,
+          "y": -8.0,
+          "width": 33.5,
+          "height": 54.5
+        },
+        "gripNear": {
+          "file": "views/three_quarter/gripNear.png",
+          "x": -13.5,
+          "y": -8.5,
+          "width": 27.0,
+          "height": 24.0
+        },
+        "pointNear": {
+          "file": "views/three_quarter/pointNear.png",
+          "x": -11.5,
+          "y": -3.0,
+          "width": 23.5,
+          "height": 33.0
+        },
+        "thighNear": {
+          "file": "views/three_quarter/thighNear.png",
+          "x": -26.5,
+          "y": -16.0,
+          "width": 59.0,
+          "height": 89.5
+        },
+        "shinNear": {
+          "file": "views/three_quarter/shinNear.png",
+          "x": -31.0,
+          "y": -13.0,
+          "width": 63.5,
+          "height": 109.5
+        },
+        "upperFar": {
+          "file": "views/three_quarter/upperFar.png",
+          "x": -22.5,
+          "y": -13.0,
+          "width": 34.5,
+          "height": 55.0
+        },
+        "foreFar": {
+          "file": "views/three_quarter/foreFar.png",
+          "x": -26.0,
+          "y": -13.0,
+          "width": 37.0,
+          "height": 48.0
+        },
+        "handFar": {
+          "file": "views/three_quarter/handFar.png",
+          "x": -18.5,
+          "y": -7.5,
+          "width": 25.5,
+          "height": 43.0
+        },
+        "gripFar": {
+          "file": "views/three_quarter/gripFar.png",
+          "x": -13.5,
+          "y": -8.5,
+          "width": 27.0,
+          "height": 24.0
+        },
+        "pointFar": {
+          "file": "views/three_quarter/pointFar.png",
+          "x": -12.0,
+          "y": -3.0,
+          "width": 23.5,
+          "height": 33.0
+        },
+        "thighFar": {
+          "file": "views/three_quarter/thighFar.png",
+          "x": -20.5,
+          "y": -13.5,
+          "width": 42.0,
+          "height": 81.5
+        },
+        "shinFar": {
+          "file": "views/three_quarter/shinFar.png",
+          "x": -29.0,
+          "y": -13.0,
+          "width": 67.5,
+          "height": 95.0
+        },
+        "footNear": {
+          "file": "views/three_quarter/footNear.png",
+          "x": -20.0,
+          "y": -5.5,
+          "width": 62.0,
+          "height": 45.5,
+          "pivot": [
+            -12.732,
+            56.452
+          ],
+          "soleAxis": [
+            [
+              -13.0,
+              30.0
+            ],
+            [
+              31.0,
+              35.0
+            ]
+          ]
+        },
+        "shinOnlyNear": {
+          "file": "views/three_quarter/shinOnlyNear.png",
+          "x": -28.0,
+          "y": -11.5,
+          "width": 45.5,
+          "height": 81.5
+        },
+        "footFar": {
+          "file": "views/three_quarter/footFar.png",
+          "x": -19.5,
+          "y": -6.0,
+          "width": 68.0,
+          "height": 44.0,
+          "pivot": [
+            -5.95,
+            40.566
+          ],
+          "soleAxis": [
+            [
+              -11.0,
+              25.0
+            ],
+            [
+              41.0,
+              30.0
+            ]
+          ]
+        },
+        "shinOnlyFar": {
+          "file": "views/three_quarter/shinOnlyFar.png",
+          "x": -21.5,
+          "y": -11.5,
+          "width": 39.0,
+          "height": 65.5
+        }
+      },
+      "layerOrder": [
+        "pelvis",
+        "shinFar",
+        "thighFar",
+        "shinNear",
+        "thighNear",
+        "handFar",
+        "foreFar",
+        "upperFar",
+        "torso",
+        "handNear",
+        "foreNear",
+        "upperNear",
+        "head",
+        "blink",
+        "closed",
+        "small",
+        "open",
+        "wide",
+        "o"
+      ]
+    },
+    "side": {
+      "facing": "right",
+      "headPivot": [
+        17,
+        -146.9
+      ],
+      "height": 436,
+      "groundY": 157.10000000000002,
+      "arms": {
+        "near": {
+          "pivot": [
+            -10,
+            -99.9
+          ],
+          "upper": 43.18564576337837,
+          "lower": 37.20215047547655,
+          "upperRest": 42.18444331578877,
+          "foreRest": -5.930605578343979,
+          "handRest": -0.226464352341182,
+          "grip": [
+            0,
+            4
+          ]
+        },
+        "far": {
+          "pivot": [
+            42,
+            -100.9
+          ],
+          "upper": 37.53664875824692,
+          "lower": 35.805027579936315,
+          "upperRest": -41.76029970389787,
+          "foreRest": -12.329977216924455,
+          "handRest": 3.6499448898168154,
+          "grip": [
+            0,
+            4
+          ]
+        }
+      },
+      "legs": {
+        "near": {
+          "pivot": [
+            10,
+            4.1
+          ],
+          "upper": 56.08029957123981,
+          "upperRest": -3.0664855011258934,
+          "foreRest": -4.56684508610541,
+          "ankle": [
+            -11.74,
+            65.017
+          ],
+          "footRest": 7.633,
+          "ankleRange": [
+            -30,
+            40
+          ],
+          "kneeRange": [
+            0,
+            120
+          ]
+        },
+        "far": {
+          "pivot": [
+            -15,
+            6.1
+          ],
+          "upper": 51.78802950489621,
+          "upperRest": 10.007979801441337,
+          "foreRest": -2.601067672946108,
+          "ankle": [
+            -11.583,
+            66.044
+          ],
+          "footRest": -7.407,
+          "ankleRange": [
+            -30,
+            40
+          ],
+          "kneeRange": [
+            0,
+            120
+          ]
+        }
+      },
+      "sprites": {
+        "closed": {
+          "file": "views/side/closed.png",
+          "x": 44.5,
+          "y": -21.0,
+          "width": 9.0,
+          "height": 2.0
+        },
+        "small": {
+          "file": "views/side/small.png",
+          "x": 43.5,
+          "y": -24.0,
+          "width": 11.5,
+          "height": 8.5
+        },
+        "open": {
+          "file": "views/side/open.png",
+          "x": 42.0,
+          "y": -29.0,
+          "width": 13.0,
+          "height": 18.5
+        },
+        "wide": {
+          "file": "views/side/wide.png",
+          "x": 43.5,
+          "y": -26.0,
+          "width": 12.0,
+          "height": 12.5
+        },
+        "o": {
+          "file": "views/side/o.png",
+          "x": 43.5,
+          "y": -28.0,
+          "width": 11.0,
+          "height": 16.5
+        },
+        "blink": {
+          "file": "views/side/blink.png",
+          "x": 19.0,
+          "y": -65.0,
+          "width": 28.5,
+          "height": 34.5
+        },
+        "head": {
+          "file": "views/side/head.png",
+          "x": -106.5,
+          "y": -146.0,
+          "width": 167.0,
+          "height": 149.0
+        },
+        "torso": {
+          "file": "views/side/torso.png",
+          "x": -54.0,
+          "y": -152.9,
+          "width": 109.0,
+          "height": 158.5
+        },
+        "pelvis": {
+          "file": "views/side/pelvis.png",
+          "x": -26.0,
+          "y": -1.9,
+          "width": 60.5,
+          "height": 42.5
+        },
+        "upperNear": {
+          "file": "views/side/upperNear.png",
+          "x": -19.5,
+          "y": -18.5,
+          "width": 45.5,
+          "height": 76.5
+        },
+        "foreNear": {
+          "file": "views/side/foreNear.png",
+          "x": -17.5,
+          "y": -14.5,
+          "width": 43.5,
+          "height": 60.0
+        },
+        "handNear": {
+          "file": "views/side/handNear.png",
+          "x": -18.5,
+          "y": -8.0,
+          "width": 35.0,
+          "height": 63.5
+        },
+        "gripNear": {
+          "file": "views/side/gripNear.png",
+          "x": -13.5,
+          "y": -8.5,
+          "width": 27.0,
+          "height": 24.0
+        },
+        "pointNear": {
+          "file": "views/side/pointNear.png",
+          "x": -11.5,
+          "y": -3.0,
+          "width": 23.5,
+          "height": 33.0
+        },
+        "thighNear": {
+          "file": "views/side/thighNear.png",
+          "x": -29.0,
+          "y": -16.0,
+          "width": 55.0,
+          "height": 86.0
+        },
+        "shinNear": {
+          "file": "views/side/shinNear.png",
+          "x": -27.5,
+          "y": -13.5,
+          "width": 65.0,
+          "height": 114.5
+        },
+        "upperFar": {
+          "file": "views/side/upperFar.png",
+          "x": -20.0,
+          "y": -12.5,
+          "width": 38.0,
+          "height": 64.0
+        },
+        "foreFar": {
+          "file": "views/side/foreFar.png",
+          "x": -21.5,
+          "y": -13.0,
+          "width": 38.5,
+          "height": 57.5
+        },
+        "handFar": {
+          "file": "views/side/handFar.png",
+          "x": -18.0,
+          "y": -8.0,
+          "width": 32.0,
+          "height": 49.0
+        },
+        "gripFar": {
+          "file": "views/side/gripFar.png",
+          "x": -13.5,
+          "y": -8.5,
+          "width": 27.0,
+          "height": 24.0
+        },
+        "pointFar": {
+          "file": "views/side/pointFar.png",
+          "x": -12.0,
+          "y": -3.0,
+          "width": 23.5,
+          "height": 33.0
+        },
+        "thighFar": {
+          "file": "views/side/thighFar.png",
+          "x": -17.0,
+          "y": -13.0,
+          "width": 34.0,
+          "height": 76.5
+        },
+        "shinFar": {
+          "file": "views/side/shinFar.png",
+          "x": -28.5,
+          "y": -11.0,
+          "width": 62.0,
+          "height": 112.0
+        },
+        "footNear": {
+          "file": "views/side/footNear.png",
+          "x": -13.0,
+          "y": -6.0,
+          "width": 65.5,
+          "height": 37.0,
+          "pivot": [
+            -11.74,
+            65.017
+          ],
+          "soleAxis": [
+            [
+              -2.0,
+              25.0
+            ],
+            [
+              44.0,
+              23.0
+            ]
+          ]
+        },
+        "shinOnlyNear": {
+          "file": "views/side/shinOnlyNear.png",
+          "x": -24.5,
+          "y": -11.5,
+          "width": 42.0,
+          "height": 90.0
+        },
+        "footFar": {
+          "file": "views/side/footFar.png",
+          "x": -20.0,
+          "y": -5.5,
+          "width": 61.5,
+          "height": 41.5,
+          "pivot": [
+            -11.583,
+            66.044
+          ],
+          "soleAxis": [
+            [
+              -11.0,
+              27.0
+            ],
+            [
+              35.0,
+              27.0
+            ]
+          ]
+        },
+        "shinOnlyFar": {
+          "file": "views/side/shinOnlyFar.png",
+          "x": -25.0,
+          "y": -10.5,
+          "width": 42.5,
+          "height": 90.0
+        }
+      },
+      "layerOrder": [
+        "pelvis",
+        "shinFar",
+        "thighFar",
+        "shinNear",
+        "thighNear",
+        "handFar",
+        "foreFar",
+        "upperFar",
+        "torso",
+        "handNear",
+        "foreNear",
+        "upperNear",
+        "head",
+        "blink",
+        "closed",
+        "small",
+        "open",
+        "wide",
+        "o"
+      ]
+    },
+    "back": {
+      "facing": "back",
+      "headPivot": [
+        2,
+        -145.9
+      ],
+      "height": 436,
+      "groundY": 157.10000000000002,
+      "arms": {
+        "L": {
+          "pivot": [
+            -49,
+            -91.9
+          ],
+          "upper": 30.23243291566195,
+          "lower": 35.510561809129406,
+          "upperRest": 34.2157021324374,
+          "foreRest": -1.8682586329953708,
+          "handRest": 6.580100093350275,
+          "grip": [
+            0,
+            4
+          ]
+        },
+        "R": {
+          "pivot": [
+            49,
+            -91.9
+          ],
+          "upper": 35.22782990761707,
+          "lower": 33.421549934136806,
+          "upperRest": -34.59228868750995,
+          "foreRest": -4.335254905282355,
+          "handRest": -1.308814716481514,
+          "grip": [
+            0,
+            4
+          ]
+        }
+      },
+      "legs": {
+        "L": {
+          "pivot": [
+            -23,
+            2.1
+          ],
+          "upper": 59.413803110051795,
+          "upperRest": 6.766174822553061,
+          "foreRest": -3.7847136025708688
+        },
+        "R": {
+          "pivot": [
+            27,
+            3.1
+          ],
+          "upper": 58.077534382926416,
+          "upperRest": -2.96093613416375,
+          "foreRest": -1.2095003906783615
+        }
+      },
+      "sprites": {
+        "head": {
+          "file": "views/back/head.png",
+          "x": -87.0,
+          "y": -147.0,
+          "width": 173.5,
+          "height": 149.5
+        },
+        "torso": {
+          "file": "views/back/torso.png",
+          "x": -65.0,
+          "y": -150.9,
+          "width": 139.0,
+          "height": 157.5
+        },
+        "pelvis": {
+          "file": "views/back/pelvis.png",
+          "x": -40.0,
+          "y": -0.9,
+          "width": 87.5,
+          "height": 27.5
+        },
+        "upperL": {
+          "file": "views/back/upperL.png",
+          "x": -16.5,
+          "y": -16.0,
+          "width": 39.5,
+          "height": 59.5
+        },
+        "foreL": {
+          "file": "views/back/foreL.png",
+          "x": -18.0,
+          "y": -13.0,
+          "width": 40.5,
+          "height": 57.0
+        },
+        "handL": {
+          "file": "views/back/handL.png",
+          "x": -15.5,
+          "y": -8.0,
+          "width": 32.5,
+          "height": 58.0
+        },
+        "gripL": {
+          "file": "views/back/gripL.png",
+          "x": -13.5,
+          "y": -8.5,
+          "width": 27.0,
+          "height": 24.0
+        },
+        "pointL": {
+          "file": "views/back/pointL.png",
+          "x": -11.5,
+          "y": -3.0,
+          "width": 23.5,
+          "height": 33.0
+        },
+        "thighL": {
+          "file": "views/back/thighL.png",
+          "x": -27.0,
+          "y": -16.0,
+          "width": 56.5,
+          "height": 89.5
+        },
+        "shinL": {
+          "file": "views/back/shinL.png",
+          "x": -23.0,
+          "y": -13.5,
+          "width": 44.0,
+          "height": 110.5
+        },
+        "upperR": {
+          "file": "views/back/upperR.png",
+          "x": -21.0,
+          "y": -15.0,
+          "width": 40.0,
+          "height": 64.5
+        },
+        "foreR": {
+          "file": "views/back/foreR.png",
+          "x": -20.5,
+          "y": -13.5,
+          "width": 39.5,
+          "height": 55.5
+        },
+        "handR": {
+          "file": "views/back/handR.png",
+          "x": -18.0,
+          "y": -8.0,
+          "width": 32.5,
+          "height": 56.5
+        },
+        "gripR": {
+          "file": "views/back/gripR.png",
+          "x": -13.5,
+          "y": -8.5,
+          "width": 27.0,
+          "height": 24.0
+        },
+        "pointR": {
+          "file": "views/back/pointR.png",
+          "x": -12.0,
+          "y": -3.0,
+          "width": 23.5,
+          "height": 33.0
+        },
+        "thighR": {
+          "file": "views/back/thighR.png",
+          "x": -24.5,
+          "y": -16.0,
+          "width": 50.0,
+          "height": 88.0
+        },
+        "shinR": {
+          "file": "views/back/shinR.png",
+          "x": -21.0,
+          "y": -13.5,
+          "width": 44.5,
+          "height": 110.5
+        }
+      },
+      "layerOrder": [
+        "pelvis",
+        "shinR",
+        "thighR",
+        "shinL",
+        "thighL",
+        "handR",
+        "foreR",
+        "upperR",
+        "handL",
+        "foreL",
+        "upperL",
+        "torso",
+        "head"
+      ]
+    },
+    "lie": {
+      "poseOnly": true,
+      "facing": "right",
+      "height": 436,
+      "groundY": 0,
+      "placement": {
+        "heelTarget": 147,
+        "shift": 50
+      },
+      "arms": {
+        "near": {
+          "pivot": [
+            -10,
+            -99.9
+          ],
+          "upper": 43.18564576337837,
+          "lower": 37.20215047547655,
+          "upperRest": 42.18444331578877,
+          "foreRest": -5.930605578343979,
+          "handRest": -0.226464352341182,
+          "grip": [
+            0,
+            4
+          ]
+        },
+        "far": {
+          "pivot": [
+            42,
+            -100.9
+          ],
+          "upper": 37.53664875824692,
+          "lower": 35.805027579936315,
+          "upperRest": -41.76029970389787,
+          "foreRest": -12.329977216924455,
+          "handRest": 3.6499448898168154,
+          "grip": [
+            0,
+            4
+          ]
+        }
+      },
+      "legs": {
+        "near": {
+          "pivot": [
+            10,
+            4.1
+          ],
+          "upper": 56.08029957123981,
+          "upperRest": -3.0664855011258934,
+          "foreRest": -4.56684508610541,
+          "ankle": [
+            -11.74,
+            65.017
+          ],
+          "footRest": 7.633,
+          "ankleRange": [
+            -30,
+            40
+          ],
+          "kneeRange": [
+            0,
+            120
+          ]
+        },
+        "far": {
+          "pivot": [
+            -15,
+            6.1
+          ],
+          "upper": 51.78802950489621,
+          "upperRest": 10.007979801441337,
+          "foreRest": -2.601067672946108,
+          "ankle": [
+            -11.583,
+            66.044
+          ],
+          "footRest": -7.407,
+          "ankleRange": [
+            -30,
+            40
+          ],
+          "kneeRange": [
+            0,
+            120
+          ]
+        }
+      },
+      "headPivot": [
+        -110.97,
+        -44.01
+      ],
+      "armPivot": [
+        -88.83,
+        -58.86
+      ],
+      "contacts": {
+        "cushion": [
+          -188.73,
+          -9.18
+        ],
+        "hip": [
+          0.0,
+          0.0
+        ],
+        "heels": [
+          91.53,
+          18.36
+        ]
+      },
+      "sprites": {
+        "full": {
+          "file": "views/lie/full.png",
+          "x": -255.69,
+          "y": -171.73,
+          "width": 406.5,
+          "height": 199.0
+        },
+        "torso": {
+          "file": "views/lie/torso.png",
+          "x": -161.69,
+          "y": -116.23,
+          "width": 312.5,
+          "height": 143.5
+        },
+        "upperArm": {
+          "file": "views/lie/upperArm.png",
+          "x": -102.36,
+          "y": 24.13,
+          "width": 127.0,
+          "height": 58.5
+        },
+        "head": {
+          "file": "views/lie/head.png",
+          "x": -144.72,
+          "y": -127.72,
+          "width": 179.5,
+          "height": 165.0
+        },
+        "shinNear": {
+          "file": "views/side/shinNear.png",
+          "x": -27.5,
+          "y": -13.5,
+          "width": 65.0,
+          "height": 114.5
+        },
+        "shinFar": {
+          "file": "views/side/shinFar.png",
+          "x": -28.5,
+          "y": -11.0,
+          "width": 62.0,
+          "height": 112.0
+        }
+      },
+      "layerOrder": [
+        "torso",
+        "upperArm",
+        "head"
+      ]
+    },
+    "sit_up": {
+      "poseOnly": true,
+      "facing": "right",
+      "height": 436,
+      "groundY": 0,
+      "placement": {
+        "heelTarget": 144,
+        "shift": 0
+      },
+      "arms": {
+        "near": {
+          "pivot": [
+            -10,
+            -99.9
+          ],
+          "upper": 43.18564576337837,
+          "lower": 37.20215047547655,
+          "upperRest": 42.18444331578877,
+          "foreRest": -5.930605578343979,
+          "handRest": -0.226464352341182,
+          "grip": [
+            0,
+            4
+          ]
+        },
+        "far": {
+          "pivot": [
+            42,
+            -100.9
+          ],
+          "upper": 37.53664875824692,
+          "lower": 35.805027579936315,
+          "upperRest": -41.76029970389787,
+          "foreRest": -12.329977216924455,
+          "handRest": 3.6499448898168154,
+          "grip": [
+            0,
+            4
+          ]
+        }
+      },
+      "legs": {
+        "near": {
+          "pivot": [
+            10,
+            4.1
+          ],
+          "upper": 56.08029957123981,
+          "upperRest": -3.0664855011258934,
+          "foreRest": -4.56684508610541,
+          "ankle": [
+            -11.74,
+            65.017
+          ],
+          "footRest": 7.633,
+          "ankleRange": [
+            -30,
+            40
+          ],
+          "kneeRange": [
+            0,
+            120
+          ]
+        },
+        "far": {
+          "pivot": [
+            -15,
+            6.1
+          ],
+          "upper": 51.78802950489621,
+          "upperRest": 10.007979801441337,
+          "foreRest": -2.601067672946108,
+          "ankle": [
+            -11.583,
+            66.044
+          ],
+          "footRest": -7.407,
+          "ankleRange": [
+            -30,
+            40
+          ],
+          "kneeRange": [
+            0,
+            120
+          ]
+        }
+      },
+      "headPivot": [
+        -77.025,
+        -145.6
+      ],
+      "armPivot": [
+        -94.575,
+        -97.5
+      ],
+      "contacts": {
+        "handNear": [
+          -128.05,
+          26.975
+        ],
+        "handFar": [
+          -154.05,
+          4.55
+        ],
+        "hip": [
+          0.0,
+          0.0
+        ],
+        "heels": [
+          172.575,
+          25.675
+        ]
+      },
+      "sprites": {
+        "full": {
+          "file": "views/sit_up/full.png",
+          "x": -193.7,
+          "y": -290.025,
+          "width": 424.0,
+          "height": 327.0
+        },
+        "torso": {
+          "file": "views/sit_up/torso.png",
+          "x": -181.7,
+          "y": -161.025,
+          "width": 412.0,
+          "height": 197.5
+        },
+        "upperArm": {
+          "file": "views/sit_up/upperArm.png",
+          "x": -67.125,
+          "y": -12.025,
+          "width": 92.5,
+          "height": 146.5
+        },
+        "head": {
+          "file": "views/sit_up/head.png",
+          "x": -116.675,
+          "y": -144.425,
+          "width": 174.0,
+          "height": 155.0
+        },
+        "shinNear": {
+          "file": "views/side/shinNear.png",
+          "x": -27.5,
+          "y": -13.5,
+          "width": 65.0,
+          "height": 114.5
+        },
+        "shinFar": {
+          "file": "views/side/shinFar.png",
+          "x": -28.5,
+          "y": -11.0,
+          "width": 62.0,
+          "height": 112.0
+        }
+      },
+      "layerOrder": [
+        "torso",
+        "upperArm",
+        "head"
+      ]
+    }
+  },
+  "motion": {
+    "legLength": true,
+    "raisedFore": true,
+    "headReach": 65,
+    "gait": {
+      "stride": 0.86,
+      "lift": 0.82
+    },
+    "fitContacts": true,
+    "raisedFrom": 77
+  },
+  "groundY": 157.10000000000002,
+  "sourceHip": [
+    121.7,
+    292.9
+  ]
 }
