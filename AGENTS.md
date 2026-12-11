@@ -31,6 +31,7 @@ AI_Videos/                         MoneyPrinterTurbo fork（app/ webui/ resource
 │  ├─ visuals/                     base.py（注册+降级链）motion.py stock.py ai_image.py（ComfyUI，可选）webpage.py（Playwright 截图）chart.py code.py diagram.py（SeeCode）machine.py（Anatomy）manim_anim.py + manim_kit.py（Manim，math 工具）scene3d.py（three.js）recorder.py（CDP 录屏、autocrop）
 │  ├─ radar/                       feeds.yaml fetch.py store.py(SQLite) draft.py cli.py
 │  ├─ kidsong/                     audio.py（Demucs 分离、分块转写、对歌词、裁剪降噪、节拍/包络 → song.json）director.py（方案/分段动画/合成）
+│  │                               sprite.py（★默认：序列帧方案/素材/分段）sprite_img.py（切格抠像锚点）sprite_render.py（分段合成子进程）refs/（39 个人物参考图）
 │  │                               scene.py（kidkit 工程 + 预检）jobrun.py（Job 步骤）kidkit_api.md example_scene.js style.yaml galleries/
 │  ├─ studio/                      stages.py（流水线阶段、各阶段步骤、发布记录、数据）pool.py（选题池 SQLite）revise.py（按修改意见改稿 + 版本撤销）
 │  └─ ui/                          app.py（st.navigation：内容流水线 / 全局工具）common.py（导航、KPI 卡片、任务选择、CSS）storyboard_panel.py carousel_panel.py
@@ -192,3 +193,24 @@ start.bat                                                            # 界面 ht
   图片在第 0 帧前预加载解码（registry.ready）。划船：`boat.seat` + `river.foreground()` + `boat.floatOn(near)` + `kid.paddle(phase, side, {dir, outboard:true})`（两骨 IK 握桨）。
   scene.project 复制 kids_kit/rig/；kit_hash 含 rig 文件。角色制作工作区与自查记录在 storage/ext/_kidchar/rig/（旧 SVG 工具包备份在 _kidchar/kit_backup）。
   每段目录存 scene_ok.js + kit.txt（kids_kit/*.js 内容哈希 scene.kit_hash()）：工具包改了只用旧脚本重渲，旧脚本报错才重新让 Codex 写。
+  第 8 轮人物包（2026-12 同步）：多视角位图 + 动作库 + 编排 API（walkTo/path/turn/act/sitOn/lieDown/holdHands/K.row/K.seats/boat.seat({..})/boat.row），
+  kids_kit 新增 directing/motion/knee/leg_skin/paint_mesh/physics/rest_blend/shoulder.js，rig/ 约 200 MB（四千多张图）。kidkit_api.md 高层编排在前、逐帧摆关节放附录。
+  镜头模板 extensions/kidsong/recipes/*.js（walk_wave row_boat action_song sit_sleep line_dance，均过预检）整段放进写稿提示词，替代 example_scene.js；
+  写稿提示词去掉“位图 look 一览”（`_kit_doc`）。4 人以上 K.ring 在竖屏容易前后叠头，模板改用两人牵手 + 并排跳舞。
+  scene.project 的 rig/ 用逐文件硬链接（HyperFrames 文件服务不跟随目录联接；跨盘退回复制）；kit_hash 按 (路径, 大小, mtime) 缓存内容哈希。
+  render_all 默认所有段同时写稿，渲染由 `KIDSONG_RENDERS`（默认 3）限流。新人物包渲染约为旧包 1.6 倍（7.7 秒一段 107 s vs 68 s）。
+  **序列帧模式（2026-12 起默认，sprite.py）**：代码给卡通小孩做身体表演（坐船、划桨）返工多、效果差（v5 每段平均写 3.9 次），
+  改成“人物表演交给生图，代码只管场景/镜头/节拍/合成”。plan.json `mode="sprite"`；旧方案无 mode 走 code（director.py，代码保留）；
+  新方案模式 = job.json `kid_mode` / .env `KIDSONG_MODE`（默认 sprite）。方案：cast（kid/person 用 look → refs/<look>.jpg，other/prop 靠文字 + 定妆图）、
+  sets（背景，surface water|ground，fg 前景）、sheets（动作图：同一组角色同一构图 4 个姿势，contact water|ground|air）、
+  sections.beats（逐行：sheet、mode cycle|alternate|hold|hit、poses、effect bubble|notes|hearts|sparkles|stars|splash）。
+  素材（work/sprite/）：先出定妆图（全体角色+道具一字排开、绿幕），所有动作图/背景都以它为参考——不给参考时两张图里的船会不是同一条；
+  动作图 2×2 绿幕 → sprite_img.check_sheet（每格不空、不碰格边）+ Codex 看图自查硬伤，不过关带问题重画一次；生图并发 `KIDSONG_IMAGE_PAR`（默认 4）。
+  抠像按 CbCr 到幕布色距离（kai 的浅绿衣服不会被抠掉），品红幕（前景芦苇）全图去溢色；锚点 = 实心行（>最宽行 8%，排除桨杆）底边带的中心。
+  分段合成是子进程（python -m extensions.kidsong.sprite_render spec.json out.mp4，PIL 逐帧 → ffmpeg），并发 `KIDSONG_SPRITE_RENDERS`；
+  背景首尾羽化拼接（重叠 25%，不用镜像，避免对称接缝）可无限平移，同一场景各段镜头位置接续、整场行程居中；水上：用同位置不含角色的背景水面按角色轮廓盖住水线以下（吃水、桨入水）；
+  景别按 pose0 实心框定比例（SHOT_H/SHOT_W）。总合成仍用 director.compose（字幕/叠化/响度）。界面：方案页显示动作图和逐行演法，
+  制作页「素材」可看自查结果、单张重画（步骤 kid_sheet:<id>）。改合成代码影响已出段时 sprite.VERSION +1。
+  坑：幕布色只取上面两个角（前景植物长在下角，取四角会把整张前景抠成黑块）；Codex 自查只挑硬伤（挑细节会让 6/7 张重画、素材时间翻倍）；
+  分段 mp4 必须 `-bf 0 -g 30`（HyperFrames 合成先逐帧抽取，带 B 帧慢约 3 倍）。实测同一首 51 秒儿歌：方案 95 s + 素材 250 s + 分段 135 s + 合成 116 s ≈ 10 分钟，无返工。
+  导演规则：具体动作词（row/clap/jump）每次同一张图；泛泛的词（merrily/dream）重复时轮换动作图；≥30 秒的歌至少 5 张动作图（实测 8 张，约 11 分钟）。梦泡泡按头顶剩余空间缩放，离上沿 ≥110px。

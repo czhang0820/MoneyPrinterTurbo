@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import json
 import subprocess
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
@@ -25,6 +26,17 @@ TAIL = 0.45  # 每段多渲染一点，给转场叠化用（≥ style.transition
 KIT_VERSION = 3
 MODEL = settings.env("KIDSONG_CODEX_MODEL") or None  # 儿歌导演 / 动画师用的模型（空 = Codex 默认）
 EFFORT = settings.env("KIDSONG_CODEX_EFFORT") or "high"  # kidkit 改动会让旧脚本出错时 +1（让所有段重新生成）；平常改 kidkit 不影响已出的段
+# 各段的 Codex 写稿/修稿全部并行；渲染（HyperFrames 每次自己开多进程截帧）同时最多 RENDERS 个，避免抢 CPU 反而变慢
+RENDERS = int(settings.env("KIDSONG_RENDERS") or 3)
+_RENDER_SLOTS = threading.Semaphore(RENDERS)
+
+
+def _render(proj: Path, out: Path) -> None:
+    from renderers.hyperframes import hf
+    with _RENDER_SLOTS:
+        hf.run_render(proj.resolve(), out.resolve())
+
+
 ANIMALS = ("duck fish frog bird butterfly bunny cat dog bear sheep pig cow horse chick owl monkey elephant lion spider whale "
            "goat rooster hen donkey turkey goose giraffe zebra tiger panda kangaroo penguin polarbear hippo crocodile snake "
            "fox deer squirrel hedgehog mouse raccoon koala sloth rhino camel shark octopus crab turtle starfish dolphin "
@@ -356,14 +368,15 @@ SCENE_PROMPT = """你是儿童卡通动画师。用 kidkit（SVG 卡通工具包
    按景别定大小：wide 角色占画高 15~25%，medium 30~45%（小朋友 scale≈1.2~1.6），close 50% 以上（scale≈2~2.6，可以只露上半身）。
    主体放在画面中部（脸的 y 在 500~{face_max}），
    **脸不能进入底部歌词区 y > {cap_top}**；几个小朋友之间头不要重叠（左右间距 ≥ 260px × scale）。
-4. 动作要对：歌词说什么就演什么，动作是真实的样子（划船 = 坐在船里双手握桨、桨叶入水往后划、船往前走；走路 = 腿交替、身体起伏；
-   拍手 = 双手在胸前合拢），用 kidkit 提供的现成动作（kid.paddle / pose("walk") / pose("clap") 等）而不是自己转手臂（要指向某处用 kid.reach，不要直接给 armL/elbowL 很大的角度）。
-   **人物（小朋友/大人）只能这样用**：K.actor(id) 建；大小只用 set({{s}}) 等比缩放；不要把角色 root 放进自己建的带 scale/clipPath/filter/mask 的组里
-   （非等比缩放会把人拉长压扁，自检会报错）。**坐船必须用 K.boat(...) 建船 + boat.seat(kid, i, n, s) 入座**（腰以下自动藏进船里，跟船一起动），
-   划船用 kid.paddle(...)，不划船时坐在船里也照样 boat.seat 之后 pose(...)；**不要自己画船来装人**（人会像站在船里）。
-   坐在地上/凳子上用 set({{sit: true}})；躺用 pose("sleep")。
-   **移动类场景必须真的在移动**：船/车/人沿 continuity 里的方向前进，背景分层视差卷动（远景慢、近景快），水面波纹顺流移动，船头推波、船尾留尾迹。
-5. 一直在动：唱歌的角色每帧 `sing(t)` + `autoBlink(t)`；身体跟节拍（pose 的相位用 K.beatPhase / K.beatIndex），
+4. 动作要对：歌词说什么就演什么，动作是真实的样子。**人物动作一律用编排方法在 build 里按时间登记**，工具包负责关节、步态、坐姿、握桨、接触：
+   走位 `walkTo / path`、转身 `turn`、动作 `act(name, t0, t1)`（wave clap point cheer jump dance1 touch_head… 见动作名表）、
+   坐 `sitOn(chair|"ground")` / 起身 `standUp`、躺 `lieDown` + `act("sleep")` / `wake`、牵手 `K.holdHands`、并排 `K.row`、椅子 `K.seats`、
+   坐船 `boat.seat(kid, i, {{at, count, ...}})` + 划桨 `boat.row(t0, t1, {{...}})`（**不要自己画船装人**）、递物 `pickUp / give`。
+   **不要**用 pose / set({{armL…}}) / reach 逐帧摆关节（附录里的低层写法只在编排方法确实做不到时用）。动作的 t0 对准逐词时间里那个词。
+   **人物只能这样用**：K.actor(id) 建；大小只用 set({{s}}) 等比缩放；不要把角色 root 放进自己建的带 scale/clipPath/filter/mask 的组里
+   （非等比缩放会把人拉长压扁，自检会报错）。
+   **移动类场景必须真的在移动**：船/车/人沿 continuity 里的方向前进，背景分层视差卷动（远景慢、近景快），水面波纹顺流移动；镜头跟主体时用 K.camera（注意图层视差系数）。
+5. 一直在动：唱歌的角色每帧 `sing(t)` + `autoBlink(t)`（返回函数里只放这些和背景动画）；动作之间不要留超过 1 秒的空档（可用 nod / sway / clap 填），
    背景也要有缓慢的动（云飘、水波、太阳转、星星闪、花草摇）；不能有静止超过 1 秒的画面。
 6. 出场用缓动（K.span + 位移/缩放/淡入），段首 0.3 秒内主角就要在画面里；动作幅度适合幼儿观看：清楚、可爱、不吓人。
 7. 渲染前会自动检查：脚本报错、角色出画、太小、脸进歌词区、头互相重叠；之后还会截图让导演看画面是否符合本段要求 —— 都会让你修改。
@@ -371,10 +384,9 @@ SCENE_PROMPT = """你是儿童卡通动画师。用 kidkit（SVG 卡通工具包
 ## kidkit 说明
 {kit}
 
-## 参考示例（Row Row Your Boat 的一段：三个孩子侧身握桨划船、船顺流前进、前景水面遮住船底和桨叶、背景视差卷动。体现写法和质量，不要照抄构图）
-```js
-{example}
-```
+## 镜头模板（都已通过预检。先挑最接近本段的一个做骨架：换背景、换角色 id、把动作时间对准本段逐词时间、按景别调 s；
+## 模板里的站位间距、构图阈值、镜头跟随写法照着用。时长按本段改，超出本段的动作删掉）
+{recipes}
 
 只输出 JSON：{{"plan": "一句话说明这段怎么演", "code": "完整 scene.js 代码"}}。
 """
@@ -412,6 +424,21 @@ FIX_PROMPT = """上一次的脚本没通过检查。请修正后输出完整的�
 {code}
 ```
 """
+
+
+def _kit_doc() -> str:
+    """写稿用的 kidkit 说明：去掉“位图 look 一览”（角色表里已定好 look，导演挑角色时另有列表），省约 4 KB 提示词。"""
+    import re
+    doc = (HERE / "kidkit_api.md").read_text(encoding="utf-8")
+    return re.sub(r"### 位图 look 一览\n.*?(?=\n### )", "", doc, flags=re.S)
+
+
+def _recipes() -> str:
+    """recipes/*.js：常用镜头模板（新编排写法、已过预检），整段放进写稿提示词。"""
+    out = []
+    for f in sorted((HERE / "recipes").glob("*.js")):
+        out.append(f"### {f.stem}\n```js\n{f.read_text(encoding='utf-8').strip()}\n```")
+    return "\n\n".join(out)
 
 
 def _cast_text(cast: dict) -> str:
@@ -459,7 +486,6 @@ def render_section(song: dict, p: dict, idx: int, work: Path, log_dir: Path | No
                    force: bool = False) -> dict:
     """生成并渲染第 idx 段 → {video, dir, plan, warning}。"""
     from extensions.llm import codex
-    from renderers.hyperframes import hf
     secs = p["sections"]
     sec = secs[idx]
     dur = sec["end"] - sec["start"] + (TAIL if idx < len(secs) - 1 else 0)
@@ -477,7 +503,7 @@ def render_section(song: dict, p: dict, idx: int, work: Path, log_dir: Path | No
             proj = kscene.project(d / "proj", ok_code.read_text(encoding="utf-8"), part, p["cast"],
                                   {"bg": p.get("bg") or "#bfe9ff"}, dur, W, H, cap_top=cap_top())
             kscene.preflight(proj, dur, W, H)
-            hf.run_render(proj.resolve(), final.resolve())
+            _render(proj, final)
             kit_file.write_text(kit_hash)
             return {"video": str(final), "dir": str(d), "warning": (d / "layout_warning.txt").exists()}
         except RuntimeError as e:
@@ -502,8 +528,8 @@ def render_section(song: dict, p: dict, idx: int, work: Path, log_dir: Path | No
         lines="\n".join(f"[{l['start']:.1f}–{l['end']:.1f}] {l['text']}" for l in part["lines"]) or "（这段是前奏/间奏，没有歌词）",
         neighbors=("\n（衔接参考）" + "；".join(nb)) if nb else "",
         face_max=ct - 80, cap_top=ct,
-        kit=(HERE / "kidkit_api.md").read_text(encoding="utf-8"),
-        example=(HERE / "example_scene.js").read_text(encoding="utf-8").strip())
+        kit=_kit_doc(),
+        recipes=_recipes())
     res = codex.run_json(prompt, SCENE_SCHEMA, effort=EFFORT, model=MODEL, timeout=900, log_dir=log_dir, tag=f"kid_scene{idx}")
     code, how = res["code"], res.get("plan", "")
     proj = d / "proj"
@@ -541,12 +567,12 @@ def render_section(song: dict, p: dict, idx: int, work: Path, log_dir: Path | No
         logger.warning(f"[kidsong] 第 {idx + 1} 段仍有布局问题，照常出片")
     (d / "plan.txt").write_text(how, encoding="utf-8")
     ok_code.write_text(code, encoding="utf-8")
-    hf.run_render(proj.resolve(), final.resolve())
+    _render(proj, final)
     kit_file.write_text(kit_hash)
     return {"video": str(final), "dir": str(d), "warning": bool(last_err)}
 
 
-def render_all(song: dict, p: dict, work: Path, log_dir: Path | None = None, workers: int = 3,
+def render_all(song: dict, p: dict, work: Path, log_dir: Path | None = None, workers: int | None = None,
                only: list[int] | None = None, on_done=None) -> list[dict]:
     idxs = only if only is not None else list(range(len(p["sections"])))
     out: dict[int, dict] = {}
@@ -561,6 +587,7 @@ def render_all(song: dict, p: dict, work: Path, log_dir: Path | None = None, wor
             errs.append(f"第 {i + 1} 段：{e}")
             logger.exception(f"[kidsong] 第 {i + 1} 段失败")
 
+    workers = workers or min(8, max(1, len(idxs)))  # 默认所有段同时写稿（渲染另由 _RENDER_SLOTS 限流）
     with ThreadPoolExecutor(max_workers=workers) as ex:
         list(ex.map(one, idxs))
     if errs:

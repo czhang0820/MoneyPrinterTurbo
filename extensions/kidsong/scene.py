@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 from pathlib import Path
@@ -12,15 +13,46 @@ KIT = settings.ROOT / "renderers" / "hyperframes" / "kids_kit" / "kidkit.js"
 _BANNED = re.compile(r"Math\.random|Date\.now|new Date|performance\.now|setTimeout|setInterval|requestAnimationFrame|fetch\(|import\s")
 
 
+_HASH_CACHE: dict = {}
+
+
 def kit_hash() -> str:
-    """kidkit 及扩展文件的内容哈希（变了就用旧脚本重渲）。"""
+    """kidkit 及扩展文件的内容哈希（变了就用旧脚本重渲）。
+    rig/ 有四千多张图（约 200 MB）：文件的 (路径, 大小, 修改时间) 都没变时直接用上次算好的内容哈希。"""
     import hashlib
-    h = hashlib.md5()
     kit = Path(KIT).parent
     files = sorted(kit.glob("*.js")) + sorted(f for f in (kit / "rig").rglob("*") if f.is_file())
+    sig = tuple((f.relative_to(kit).as_posix(), st.st_size, st.st_mtime_ns) for f in files for st in [f.stat()])
+    if sig in _HASH_CACHE:
+        return _HASH_CACHE[sig]
+    h = hashlib.md5()
     for f in files:
         h.update(f.relative_to(kit).as_posix().encode()); h.update(f.read_bytes())
-    return h.hexdigest()[:10]
+    _HASH_CACHE.clear()
+    _HASH_CACHE[sig] = h.hexdigest()[:10]
+    return _HASH_CACHE[sig]
+
+
+def _link_rig(rig: Path, dst: Path) -> None:
+    """工程里的 rig/ 用硬链接指向工具包的同一份角色图（同盘不占额外空间、约 1 秒），不再每段复制约 200 MB。
+    HyperFrames 的文件服务不跟随目录联接，所以逐个文件硬链接；跨盘等失败时退回复制该文件。"""
+    if dst.is_junction() or dst.is_symlink():
+        os.rmdir(dst)  # 只移除联接本身，不动工具包里的图
+    rig = rig.resolve()
+    for src in rig.rglob("*"):
+        if not src.is_file():
+            continue
+        out = dst / src.relative_to(rig)
+        if out.exists():
+            a, b = out.stat(), src.stat()
+            if (a.st_ino == b.st_ino and a.st_dev == b.st_dev) or (a.st_size == b.st_size and a.st_mtime_ns == b.st_mtime_ns):
+                continue
+            out.unlink()  # 工程里的旧副本（工具包更新过）
+        out.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            os.link(src, out)
+        except OSError:
+            shutil.copy2(src, out)
 
 
 def section_song(song: dict, start: float, end: float) -> dict:
@@ -55,7 +87,7 @@ def project(proj: Path, code: str, song_part: dict, cast: dict, palette: dict, d
         shutil.copy2(f, proj / ("kidkit.js" if f == Path(KIT) else f.name))
     rig = Path(KIT).parent / "rig"  # 位图分件角色（rigkid.js 用）
     if rig.is_dir():
-        shutil.copytree(rig, proj / "rig", dirs_exist_ok=True)
+        _link_rig(rig, proj / "rig")
     (proj / "scene.js").write_text(code, encoding="utf-8")
     page = hf._env.get_template("kids.html.j2").render(
         W=W, H=H, D=round(duration, 3), FPS=30, bg=palette.get("bg", "#bfe9ff"),

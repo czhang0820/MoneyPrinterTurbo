@@ -64,14 +64,10 @@ cast[1].sitOn("ground", 5.6, { face: "three_quarter" });
 
 实际走位用 `walkTo/path`，坐具与道具用上面的编排方法。有步态比例配置时按腿长计算步长、离地幅度和原地循环频率，指定路径时按路程推进。单独使用 `act("walk",…)` 会做原地步态，`act("row",…)` 演示划船姿态，船和桨由 `boat.row` 驱动。
 
-### 多角度与专用部件
+### 多角度
 
-- 正面、右 3/4、右侧面、背面使用各自的位图。左 3/4 和左侧面使用镜像。按角色资产，3/4 和侧面可有独立发尾、站姿和坐姿裙片、膝部过渡、小腿袜筒或裤脚，以及可绕踝转动的鞋。运行时用 `footNear/footFar` 的踝点和 `soleAxis` 校准踩地与滚动，配合可选的 `shinOnly*`、`thighFlex*`。长裙用隐藏腿轴和露鞋做同一套足部求解，裙摆随步态小幅摆动。
-- 正面大幅抬臂会选用 `upperL/R_raised`，摸头会选用 `handL/R_flat` 并用部件标定的接触点反解手腕。摸肩用展开的手掌覆盖袖肩，摸膝和脚趾在 3/4 视角下更清晰。
-- `views.lie` 和 `views.sit_up` 来自专用侧卧和撑坐原画。运行时读取 `poseOnly`、头和上臂轴点、图层顺序和足跟标记。侧视撑坐稳定后用整图，斜侧撑坐合成撑坐身体和对应方向的头、发辫及表情图层。切换前按头、足跟和撑地手标记拟合骨架，切换期间每帧绘一层连续轮廓，内部颜色由当前主图层提供。屈膝和起身时，侧视与斜侧的腿片分别从接合点两端取不透明截面的颜色和轮廓。
-- 缺视角时使用正面位图和正面投影的动作，同一动作名仍可用。缺专用睡姿、袖片、掌形或独立鞋时，使用原骨架分段俯仰、原上臂和手片或原鞋袜分件。无侧面资产的角色适合正面动作或以镜头切换表现转向。
-
-预检会提示运动朝向、支撑脚打滑、悬空或陷地、跳跃弧线、队形和划桨方向、乘客站姿、道具悬空、互动朝向，以及拉伸与构图问题。四拍手势在保持区间需要双手各有一个接触测量，掌心或指尖到目标最多 15 个画布像素。侧面步态检查接触帧 5° 和经过帧 8° 的膝弯上限，并检查膝盖反折及两脚重叠。视角、裙摆、马尾、鞋等位图部件的可见副本数和透明度一并检测。编排中的全身旋转超过 25° 会触发检查，显式的游泳动作使用水平姿势。独木舟模式按整段划行检查吃水、桨的层级、桨叶入水及船的位移。
+- 正面、右 3/4、右侧面、背面各有位图，左向用镜像；`turn` 和走位朝向自动选图。摸膝、摸脚趾在 3/4 侧身更清楚。
+- 缺某个视角的角色自动退回正面位图和正面投影动作，同一动作名照样能用。
 
 ## kidkit（SVG 卡通动画工具包）—— K 里有什么
 
@@ -84,29 +80,13 @@ K.capTop：底部歌词条的上沿 y。**主角的脸必须在 K.capTop 之上*
   - 在角色表给 `look` 可固定儿童外观。自动选角按角色名稳定分配儿童 look，先保留显式选定的 look，再优先匹配 `gender`，直到 20 个儿童 look 用完才复用。
     `K.kids()` 返回全部位图 look 的 `id`、`kind`、`role`、`gender`、`age`、`description` 和 `height`。图鉴可用 `K.kid({look: "mei", name: "Mei"})` 直接选任意位图 look。
     位图的肤色、发型和衣服随 look 固定。需要原来的 SVG 可用 `K.kidSvg(spec, layer?)`。
-  - `kid.set({x,y,s,rot,flip,armL,armR,legL,legR,elbowL,elbowR,head,lean,mouth,blink,hop,opacity,sit,expr})`。
-    L/R 是观众看到的左/右，角度为度。手臂 0 为下垂，L 正值、R 负值向外抬。肘角 0 为伸直；设为 `null` 恢复动作控制。
-    `mouth`、`blink` 为 0–1；`hop` 为向上跳的像素；`sit:true` 坐姿；`flip:true` 水平翻转。
-    `expr` 可用 `happy`、`surprised`、`sleepy`、`sad`、`excited`。
-  - `kid.pose(name, phase, amt=1, mirror=false)` 支持 idle sway wave wave2 clap cheer jump dance point row walk sleep think。
-    phase 是循环进度，如 `(t * 速度) % 1` 或 `(K.beatIndex(t) % 2 + K.beatPhase(t)) / 2`。镜像只换动作左右，不需要翻转整个人。
-    `pose`、`set`、`reach`、`sing`、`autoBlink` 可链式调用；每帧先设动作，再调整位置和口型。
-  - `kid.reach("L"|"R", x, y)` 自动算肩、肘，让腕轴到达目标。坐标为躯干局部像素，以臀部为原点、x 向右、y 向下，随躯干倾斜，
-    数值对应未缩放的位图骨架。超出臂长时取最近的可达点。`reach("R", null, null)` 清除目标，下一次 `pose` 也会清除旧目标。
-  - `kid.hold(item, "L"|"R", {x,y,s,rot})` 将道具挂在握拳手上（如 `K.prop()`、`K.paddle()` 或气球）。划桨使用下文的方法。
-    `kid.sing(t, gain=1)` 跟随人声响度切换五种口型，`kid.autoBlink(t)` 用闭眼位图做约 0.12 秒眨眼。
+  - `kid.sing(t, gain=1)` 跟随人声响度切换口型，`kid.autoBlink(t)` 眨眼；每帧在返回函数里调用。
+  - `kid.set({x, y, s, opacity, expr})` 放位置、等比缩放、淡入淡出、表情（`happy` `surprised` `sleepy` `sad` `excited`）；动作一律用上面的 `act / walkTo / sitOn …` 登记。
 - 位图人物（角色表 `type: "person"`）支持 `baby`、`dad`、`mom`、`grandpa`、`grandma`、`teacher`、`farmer`、`chef`、`doctor`、`firefighter`、`police`、`princess`、`prince`、`pirate`、`astronaut`、`builder`、`nurse`。
   - `teacher` 默认女老师，`gender: "male"` 或 `look: "teacher_m"` 选男老师。`baby` 默认男婴，`gender: "female"` 或 `look: "baby2"` 选女婴。显式 `look` 优先，也可直接用 `teacher_m` 或 `baby2` 作角色 role。
   - `K.person(role, spec, layer?)` 用同样的分派，未登记位图的 role 由旧版 SVG 工厂创建。要显式用 SVG，可调用 `K.personSvg(role, spec, layer?)` 或 `K.kidSvg(spec, layer?)`。
-  - 身体原点在臀部，沿用 `set`、`pose`、`reach`、`sing`、`autoBlink` 和 `hold`。常规成人 `s: 1` 为 720 px，老人约 680 px，礼服与冒险角色为 646–705 px。成人和孩子同用 `s: 0.8–1` 就能呈现身高差。
-  - 婴儿默认正面坐姿，也可在角色表设 `posture: "crawl"`，或用 `set({posture: "sit" | "crawl"})` 改变姿势。每帧调用 `pose("crawl", t * 1.5)` 或 `pose("walk", t * 1.5)` 交替摆动手膝，调用 `pose("sit", t)` 回到坐姿。原稿朝右爬，位置由场景的 `x/y` 控制，两套姿势都支持口型、眨眼和持物。
-
-    ```js
-    // 角色表：{ lin: { type: "person", role: "baby", gender: "female", posture: "crawl" } }
-    const lin = K.actor("lin");
-    return (t) => lin.pose("crawl", t * 1.5).set({ x: 320 + 25 * t, y: 1280, s: 0.9 })
-      .sing(t).autoBlink(t);
-    ```
+  - 身体原点在臀部，用法与小朋友相同（`act`、`walkTo`、`sitOn`、`sing`、`autoBlink`）。常规成人 `s: 1` 为 720 px，老人约 680 px，礼服与冒险角色为 646–705 px。成人和孩子同用 `s: 0.8–1` 就能呈现身高差。
+  - 婴儿默认正面坐姿；爬行、坐地拍手用 `baby.playAt(...)`（见“多人排演”）。
 - 动物（type=动物名）：`animal.set({x, y, s, rot, flip, flap, mouth, opacity, hop})`，`animal.sing(t)`；原点在身体中心，scale=1 约 200px 宽（长颈鹿、鲨鱼爸爸等更大），
   默认面朝左（flip:true 面朝右），flap 0~1 扇翅膀/摆尾/动耳朵/摆鳍。共 70 种：
   duck fish frog bird butterfly bunny cat dog bear sheep pig cow horse chick owl monkey elephant lion spider whale
@@ -188,6 +168,55 @@ K.capTop：底部歌词条的上沿 y。**主角的脸必须在 K.capTop 之上*
   - `river.foreground(y, layer, fill)` 可传入不透明颜色或 SVG 渐变，给近侧水面单独上色。
 - `K.tree(x, y, s)`（y 是树根）、`K.flower(x, y, s, color)`、`K.reeds(x, y, s)`（芦苇，默认 front 层）、`K.rainbow(cx, cy, r)`
 - `K.star(x, y, r, color)` → `.set({x, y, s, rot, opacity})`；`K.house(x, y, s, color)`
+- `K.boat(x, y, w, color)` 小船原点在船身中间吃水线。上船、坐稳、划桨用 `boat.seat(kid, i, {at, count, duration, stepDown, paddleSide, raise})` + `boat.row(t0, t1, {...})`（见“首选编排方式”和镜头模板 row_boat）；
+  已在船上的段落用 `boat.seat(kid, i, {at: 0, count: 2, duration: 0.01, paddleSide})`。两人同船 w≈560–840。**不要自己画船装人**。
+- `K.paddle(len, color)` 可供旧式持物脚本使用。`K.prop()` 返回 `{g}`，可用 `K.el(tag, attrs, prop.g)` 画入道具后交给 `kid.hold`，
+  或把 `prop.g` 放进舞台图层。
+- `K.el(tag, attrs, parent)` 画任意 SVG（parent 用 K.layers.back/mid/front 或道具组）；`K.grad([颜色...])` 返回渐变 fill；`K.stroke` 统一描边属性（展开用 `...K.stroke`）；`K.shade(hex, ±0.2)` 调亮/暗。
+
+### 特效
+- `const nt = K.notes(x, y, {n, color})` 飘浮音符 → update 里调用 `nt(t)`
+- `const bu = K.burst(x, y, {t0, dur, n, color, size, radius})` 星星/水花炸开 → `bu(t)`
+- `const bb = K.bubbles(x, y, {n})` 气泡 → `bb(t)`
+- `K.dreamy(amount)`：全屏梦幻柔光 0~1（"life is but a dream" 这类歌词可以用）
+
+### 镜头、节拍、歌词
+- `K.camera({x, y, zoom})`：镜头平移/推拉（视差自动生效）；推拉幅度 zoom 0.9~1.25，慢慢变。
+- `K.beats`（本段内的节拍时间数组）、`K.tempo`、`K.beatIndex(t)`、`K.beatPhase(t)`（拍内 0~1）、`K.beatPulse(t)`（每拍开头 1→0 的脉冲，做弹跳/缩放）
+- `K.sing(t)` 人声响度 0~1；`K.wordAt(t)` / `K.lineAt(t)` 当前正在唱的词/行（{text,start,end}，没有则 null）；`K.song.lines` 本段歌词行（本段时间）。
+- 工具函数：`K.lerp(a,b,k)`、`K.clamp(x,a=0,b=1)`、`K.span(t, t0, t1, ease)`（时间窗内 0→1，ease: linear inOut out in back bounce）、`K.rand(seed)` → 0~1 的数（同一 seed 永远相同，seed 用整数如 i*7+3）、`K.rng(seed)` → 生成器函数（`const r = K.rng(5); r(); r();` 依次给下一个数）。
+- 所有数值属性都不能是 NaN/undefined：自己画的 path 用到的变量先确认已定义。
+
+### 调试与预检
+
+- `actor.path / walkTo(..., {footDepth})` 给两脚前后落脚差（骨架像素，默认 0），两人并排走、脚互相叠住时用。
+- `actor.armFrame()`、`actor.legFrame()` 在 `renderAt(t)` 后返回肩肘腕、髋膝踝的画面坐标，排查穿帮用。
+- 预检会报：脚本错误、出画/太小、脸进歌词区、头重叠、牵手/接触没碰到、坐椅离开座面、划桨方向、道具悬空、人物被非等比缩放。按提示改编排参数（站位、间距、时间、朝向），不要关检查。
+
+## 附录：低层写法（只在上面的编排方法做不到时用；旧镜头维护用）
+
+- 小朋友 / 位图人物的逐帧控制：
+  - `kid.set({x,y,s,rot,flip,armL,armR,legL,legR,elbowL,elbowR,head,lean,mouth,blink,hop,opacity,sit,expr})`。
+    L/R 是观众看到的左/右，角度为度。手臂 0 为下垂，L 正值、R 负值向外抬。肘角 0 为伸直；设为 `null` 恢复动作控制。
+    `mouth`、`blink` 为 0–1；`hop` 为向上跳的像素；`sit:true` 坐姿；`flip:true` 水平翻转。
+    `expr` 可用 `happy`、`surprised`、`sleepy`、`sad`、`excited`。
+  - `kid.pose(name, phase, amt=1, mirror=false)` 支持 idle sway wave wave2 clap cheer jump dance point row walk sleep think。
+    phase 是循环进度，如 `(t * 速度) % 1` 或 `(K.beatIndex(t) % 2 + K.beatPhase(t)) / 2`。镜像只换动作左右，不需要翻转整个人。
+    `pose`、`set`、`reach`、`sing`、`autoBlink` 可链式调用；每帧先设动作，再调整位置和口型。
+  - `kid.reach("L"|"R", x, y)` 自动算肩、肘，让腕轴到达目标。坐标为躯干局部像素，以臀部为原点、x 向右、y 向下，随躯干倾斜，
+    数值对应未缩放的位图骨架。超出臂长时取最近的可达点。`reach("R", null, null)` 清除目标，下一次 `pose` 也会清除旧目标。
+  - `kid.hold(item, "L"|"R", {x,y,s,rot})` 将道具挂在握拳手上（如 `K.prop()`、`K.paddle()` 或气球）。划桨使用下文的方法。
+    `kid.sing(t, gain=1)` 跟随人声响度切换五种口型，`kid.autoBlink(t)` 用闭眼位图做约 0.12 秒眨眼。
+- 婴儿逐帧控制：
+  - 婴儿默认正面坐姿，也可在角色表设 `posture: "crawl"`，或用 `set({posture: "sit" | "crawl"})` 改变姿势。每帧调用 `pose("crawl", t * 1.5)` 或 `pose("walk", t * 1.5)` 交替摆动手膝，调用 `pose("sit", t)` 回到坐姿。原稿朝右爬，位置由场景的 `x/y` 控制，两套姿势都支持口型、眨眼和持物。
+
+    ```js
+    // 角色表：{ lin: { type: "person", role: "baby", gender: "female", posture: "crawl" } }
+    const lin = K.actor("lin");
+    return (t) => lin.pose("crawl", t * 1.5).set({ x: 320 + 25 * t, y: 1280, s: 0.9 })
+      .sing(t).autoBlink(t);
+    ```
+- 旧式坐船划桨（逐帧相位驱动）：
 - `K.boat(x, y, w, color)` 小船原点在船身中间吃水线，`.set({x,y,rot,s})`。建场时 `boat.seat(kid, i, n, s)`
   将角色放到第 i 个座位（从 0 开始），孩子随船移动，腰以下被船沿遮挡。坐下后 `kid.set` 的 x/y 是船内坐标。
   三人建议 w≈800–850、s≈0.8–0.9；两人 w≈560。
@@ -209,51 +238,3 @@ K.capTop：底部歌词条的上沿 y。**主角的脸必须在 K.capTop 之上*
   - `"L"` / `"R"` 选择哪一侧的手握桨杆，另一只手握顶端。`dir: 1` 时船向右、桨叶向左拉水，`dir: -1` 时反向。循环依次经过入水、拉水、出水和回桨。多人用同一相位同步划桨，也可给相位加偏移。
   - `opts.amt` 缩放动作幅度。未接前景水面时，`opts.waterY` 设置桨的水线偏移，默认是船原点下方 65。旧场景仍可用 `hold(K.paddle(), ...)` 加 `pose("row", ...)`。
   - `opts.outboard: true` 启用侧身划桨，将两个握点移到 `L` 或 `R` 身侧。建议让两侧留出划桨空间，并配合 `boat.floatOn(near)` 使用。
-- `K.paddle(len, color)` 可供旧式持物脚本使用。`K.prop()` 返回 `{g}`，可用 `K.el(tag, attrs, prop.g)` 画入道具后交给 `kid.hold`，
-  或把 `prop.g` 放进舞台图层。
-- `K.el(tag, attrs, parent)` 画任意 SVG（parent 用 K.layers.back/mid/front 或道具组）；`K.grad([颜色...])` 返回渐变 fill；`K.stroke` 统一描边属性（展开用 `...K.stroke`）；`K.shade(hex, ±0.2)` 调亮/暗。
-
-### 特效
-- `const nt = K.notes(x, y, {n, color})` 飘浮音符 → update 里调用 `nt(t)`
-- `const bu = K.burst(x, y, {t0, dur, n, color, size, radius})` 星星/水花炸开 → `bu(t)`
-- `const bb = K.bubbles(x, y, {n})` 气泡 → `bb(t)`
-- `K.dreamy(amount)`：全屏梦幻柔光 0~1（"life is but a dream" 这类歌词可以用）
-
-### 镜头、节拍、歌词
-- `K.camera({x, y, zoom})`：镜头平移/推拉（视差自动生效）；推拉幅度 zoom 0.9~1.25，慢慢变。
-- `K.beats`（本段内的节拍时间数组）、`K.tempo`、`K.beatIndex(t)`、`K.beatPhase(t)`（拍内 0~1）、`K.beatPulse(t)`（每拍开头 1→0 的脉冲，做弹跳/缩放）
-- `K.sing(t)` 人声响度 0~1；`K.wordAt(t)` / `K.lineAt(t)` 当前正在唱的词/行（{text,start,end}，没有则 null）；`K.song.lines` 本段歌词行（本段时间）。
-- 工具函数：`K.lerp(a,b,k)`、`K.clamp(x,a=0,b=1)`、`K.span(t, t0, t1, ease)`（时间窗内 0→1，ease: linear inOut out in back bounce）、`K.rand(seed)` → 0~1 的数（同一 seed 永远相同，seed 用整数如 i*7+3）、`K.rng(seed)` → 生成器函数（`const r = K.rng(5); r(); r();` 依次给下一个数）。
-- 所有数值属性都不能是 NaN/undefined：自己画的 path 用到的变量先确认已定义。
-
-### 位图批量收尾的兼容性
-
-左侧仍以镜像为默认。有方向专用头片的角色会自动使用对应资产，例如 Nini 的薄荷发卡。启用了接触拟合的资产会读取臂长、腿长、鞋底和座面求解动作。场景继续使用 `act("touch_knees", …)`、`act("touch_toes", …)`、`sitOn(chair, …)` 以及原有步态调用。婴儿继续通过 `pose("sit" | "crawl" | "walk", …)` 选用正面坐姿与侧爬姿势；可用 `set({x,y})` 控制爬行位置。
-
-### 位图角色步态与腿部渲染（M5）
-
-`actor.path` 和 `actor.walkTo` 的 `gait` 支持 `walk`、`run`、`hold_hands_walk`、`tiptoe`、`march` 和 `skip`。`actor.act` 可在原地预演同一相位曲线。`walk` 的标称步幅为每周期 157/150 L、支撑占 62%、鞋底局部俯仰为 −9° 到 +20°。路径按距离计算相位，速度越快步频越高。按体型缩放后的抬脚高度还受角色的 `motion.gait.lift` 影响。用 `K.holdHands` 给两人登记牵手，再用 `gait: "hold_hands_walk"` 编排短步幅行走。
-
-已标定的侧面或 3/4 位图保留鞋底锚点，依次从后跟切到全脚掌和鞋尖。比较同一步的滑移时使用同一支撑基准；正面和背面将矢状面屈膝投影为纵向缩短。无引导的旧调用仍可使用 `pose`、`paddle` 和原有的关节分件。
-
-位图角色的 `actor.legFrame()` 返回当前场景坐标的腿部诊断。每只脚包含 `hip`、`joint`、`anklePoint`、`x/y`、`anchorX`、`stance`、`rollPoint` 及可用的步态角度和离地目标。应在 `renderAt(t)` 后读；专用姿势图完整接管时 `feet` 为空。
-
-## 位图角色的肩肘与腿部
-
-`actor.act("wave", start, end, { face, mirror, rate })` 在整个动作区间内计算抬手、挥动和放手。常规长度下，抬手和放手各约 0.30 秒，较短动作按区间缩放。肘先抬起，前臂稍后屈曲，`rate` 调整中段摆动频率。可使用正面、两侧 3/4、两侧侧面及背面，`mirror` 切换挥手侧。短动作建议留出约 1 秒。
-
-`actor.act("reach", start, end, { face })` 单手伸向前方。`actor.act("raise", start, end, { face })` 双手抬过肩后放下。`clap`、`think`、牵手、握桨和撑坐仍使用各自的手部接触点。调试时可用 `actor.armFrame()` 读取当前画面的视角和左右肩、肘、腕 SVG 坐标。
-
-位图上、下臂使用连续的二维画料网格。肩山、腋下和衣身侧缘按抬臂角更新，手掌和道具跟随腕部。腿部采用同一网格，在膝附近弯折，靴口和鞋底接触仍由 A2 标定控制。浏览器不可用 WebGL 时用 Canvas 逐三角采样同一网格。
-
-### 场景路径的落脚深度
-
-`actor.path(..., { footDepth })` 和 `actor.walkTo(..., { footDepth })` 可给两脚设置前后落脚差，单位是骨架像素，默认值为 0。左右脚各取一半，按角色缩放投影到画面，在步态进出时逐渐收放。`clearance` 继续用于摆动脚的抬脚高度。走跑、公园、家庭和全员合集按各自的冲突地点设置这个差值。
-
-位图角色从修过所有权的分件读入布料和肤色。连续网格的接合区单独计算颜色和边缘覆盖，鞋口的补偿跟随踝角，鞋底接触点仍由步态解算。斜侧远臂平时位于衣身之后，摸头接触时可以前置。
-
-### M8 动作贴图与验收
-
-位图角色的袖山、腋下和衣身接缝继续跟随肩角，肘膝继续使用连续网格。抬臂使用按衣身、袖和头发归属修过的分件。大转踝时靴口补偿收向鞋帮内侧，鞋底接触、走跑速度、挥手节奏和坐姿调用沿用原接口。
-
-`actor.armFrame()`、`actor.legFrame()` 可在 `renderAt(t)` 后定位肩肘、髋膝和鞋口。肩肘和腿部检查从透明轮廓检测离体小块和细颈悬片。红框是逐帧复核线索，最终结果由总表、逐人报告和场景预检共同记录。

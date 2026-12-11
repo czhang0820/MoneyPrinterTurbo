@@ -6,7 +6,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from extensions.kidsong import director, jobrun
+from extensions.kidsong import director, jobrun, sprite
 from extensions.studio import pool, stages
 from extensions.ui.common import go, job_title
 
@@ -75,12 +75,96 @@ def _audio_box(job, running: bool) -> None:
                 st.rerun()
 
 
+MODE_CN = {"cycle": "每词走一遍", "alternate": "每词换一个", "hold": "保持", "hit": "末词切换"}
+EFF_CN = {"none": "", "bubble": "梦泡泡", "notes": "音符", "hearts": "爱心", "sparkles": "闪光", "stars": "星星", "splash": "水花"}
+KIND_CN = {"kid": "小朋友", "person": "人物", "other": "角色", "prop": "道具"}
+
+
+def _sprite_plan_view(job, s: dict, p: dict, running: bool) -> None:
+    st.dataframe([{"角色": k, "类型": KIND_CN.get(c["kind"], c["kind"]), "外观": c.get("look") or "（定妆图决定）", "说明": c["desc"]}
+                  for k, c in p["cast"].items()], hide_index=True, width="stretch")
+    with st.expander(f"🖼️ 动作图（{len(p['sheets'])} 张，每张 4 个姿势）与场景（{len(p['sets'])} 个）"):
+        for sid, sh in p["sheets"].items():
+            st.markdown(f"**{sid}** · {'、'.join(sh['who'])} · {sh['setup']}  \n"
+                        + "  \n".join(f"{'①②③④'[k]} {x}" for k, x in enumerate(sh["poses"])))
+        for k, v in p["sets"].items():
+            st.markdown(f"**场景 {k}**（{'水面' if v['surface'] == 'water' else '地面'}）：{v['desc']}" + (f"；前景：{v['fg']}" if v.get("fg") else ""))
+    lines = s["lines"]
+    for i, sec in enumerate(p["sections"]):
+        rows = []
+        for b in sec["beats"]:
+            ly = "（前奏 / 间奏）" if b["line"] < 0 else lines[b["line"]]["text"]
+            rows.append(f"- {ly} → **{b['sheet']}** {MODE_CN.get(b['mode'], b['mode'])} "
+                        f"{''.join('①②③④'[x] for x in b['poses'])}" + (f" + {EFF_CN[b['effect']]}" if EFF_CN.get(b.get('effect')) else ""))
+        st.markdown(f"**第 {i + 1} 段** · {sec['start']:.1f}–{sec['end']:.1f}s · 场景 {sec['set']} · {sec['shot']} · {sec['camera']}"
+                    + (" · 翻转" if sec.get("flip") else "") + f"  \n{sec['scene']} {sec['action']}  \n" + "\n".join(rows))
+    c1, _ = st.columns([1.2, 4])
+    if c1.button("🔁 重写方案", disabled=running, help="让 Codex 重新设计（当前方案可撤销）"):
+        vd = jobrun.work(job) / "versions"
+        vd.mkdir(parents=True, exist_ok=True)
+        from datetime import datetime
+        (vd / f"plan_{datetime.now():%Y%m%d-%H%M%S}.json").write_text(json.dumps(p, ensure_ascii=False, indent=1), encoding="utf-8")
+        job.start(["kid_plan"], force=True)
+        st.rerun()
+
+
+def _assets_view(job, p: dict, running: bool) -> None:
+    try:
+        a = sprite.cached_assets(p, jobrun.work(job))
+    except FileNotFoundError:
+        a = None
+    if not a:
+        st.caption("素材（定妆图、动作图、背景）还没生成，点「重新制作」开始。")
+        return
+    with st.expander("🖼️ 素材：定妆图 · 动作图 · 背景", expanded=False):
+        st.image(str(a["master"]), caption="定妆图（所有动作图都以它为参考）")
+        for sid, d in a["sheets"].items():
+            qa = json.loads((d / "qa.json").read_text(encoding="utf-8")) if (d / "qa.json").exists() else {}
+            c1, c2 = st.columns([2, 1])
+            c1.image(str(d / "img.png"), caption=f"动作图 {sid}")
+            c2.markdown(f"**{sid}**  \n" + ("✅ 自查通过" if not qa.get("problems") else "⚠️ " + "；".join(qa["problems"])[:300]))
+            if c2.button("🔁 重画这张", key=f"kid_sheet_{sid}", disabled=running,
+                         help="重新生成这张动作图，然后重新合成用到它的段落和成片"):
+                job.start([f"kid_sheet:{sid}", "kid_scenes", "kid_compose"], quality=job.state.get("quality") or "standard")
+                st.rerun()
+        cols = st.columns(max(1, len(a["bgs"])))
+        for c, (k, bg) in zip(cols, a["bgs"].items()):
+            c.image(str(bg), caption=f"场景 {k}")
+
+
 def _cast_view(p: dict) -> None:
     rows = []
     for cid, c in p["cast"].items():
         look = "、".join(f"{k}={v}" for k, v in c.items() if k not in ("type", "desc"))
         rows.append({"角色": cid, "类型": ANIMAL_CN.get(c["type"], c["type"]) + (f"·{c['role']}" if c.get("role") else ""), "说明": c.get("desc", ""), "外观": look})
     st.dataframe(rows, hide_index=True, width="stretch")
+
+
+def _code_plan_form(job, s: dict, p: dict, running: bool) -> None:
+    """代码动画模式：逐段可改画面 / 动作。"""
+    with st.form("kid_plan_form"):
+        secs = []
+        for i, sec in enumerate(p["sections"]):
+            lines = [l["text"] for l in s["lines"] if sec["start"] <= l["start"] < sec["end"]]
+            st.markdown(f"**第 {i + 1} 段** · {sec['start']:.1f}–{sec['end']:.1f}s · 出场：{'、'.join(sec.get('actors') or [])}  \n"
+                        f"<span style='color:#888'>{' / '.join(lines) or '（前奏 / 间奏）'}</span>", unsafe_allow_html=True)
+            c1, c2 = st.columns(2)
+            scene = c1.text_area("画面", sec["scene"], key=f"ks_scene{i}", height=110)
+            action = c2.text_area("动作", sec["action"], key=f"ks_act{i}", height=110)
+            secs.append(dict(sec, scene=scene, action=action))
+        c1, c2, _ = st.columns([1, 1.2, 3])
+        if c1.form_submit_button("💾 保存修改", disabled=running):
+            director.save_plan(jobrun.work(job), dict(p, sections=secs), s)
+            st.toast("已保存")
+            st.rerun()
+        if c2.form_submit_button("🔁 重写方案", disabled=running, help="让 Codex 重新设计（当前方案可撤销）"):
+            director.save_plan(jobrun.work(job), dict(p, sections=secs), s)
+            vd = jobrun.work(job) / "versions"
+            vd.mkdir(parents=True, exist_ok=True)
+            from datetime import datetime
+            (vd / f"plan_{datetime.now():%Y%m%d-%H%M%S}.json").write_text(json.dumps(p, ensure_ascii=False, indent=1), encoding="utf-8")
+            job.start(["kid_plan"], force=True)
+            st.rerun()
 
 
 def editor(job, running: bool) -> None:
@@ -109,30 +193,12 @@ def editor(job, running: bool) -> None:
 
     st.subheader(f"🎬 导演方案 · {p['title']}")
     st.markdown(f"**世界观**：{p['world']}")
-    _cast_view(p)
-    with st.form("kid_plan_form"):
-        secs = []
-        for i, sec in enumerate(p["sections"]):
-            lines = [l["text"] for l in s["lines"] if sec["start"] <= l["start"] < sec["end"]]
-            st.markdown(f"**第 {i + 1} 段** · {sec['start']:.1f}–{sec['end']:.1f}s · 出场：{'、'.join(sec.get('actors') or [])}  \n"
-                        f"<span style='color:#888'>{' / '.join(lines) or '（前奏 / 间奏）'}</span>", unsafe_allow_html=True)
-            c1, c2 = st.columns(2)
-            scene = c1.text_area("画面", sec["scene"], key=f"ks_scene{i}", height=110)
-            action = c2.text_area("动作", sec["action"], key=f"ks_act{i}", height=110)
-            secs.append(dict(sec, scene=scene, action=action))
-        c1, c2, _ = st.columns([1, 1.2, 3])
-        if c1.form_submit_button("💾 保存修改", disabled=running):
-            director.save_plan(jobrun.work(job), dict(p, sections=secs), s)
-            st.toast("已保存")
-            st.rerun()
-        if c2.form_submit_button("🔁 重写方案", disabled=running, help="让 Codex 重新设计（当前方案可撤销）"):
-            director.save_plan(jobrun.work(job), dict(p, sections=secs), s)
-            vd = jobrun.work(job) / "versions"
-            vd.mkdir(parents=True, exist_ok=True)
-            from datetime import datetime
-            (vd / f"plan_{datetime.now():%Y%m%d-%H%M%S}.json").write_text(json.dumps(p, ensure_ascii=False, indent=1), encoding="utf-8")
-            job.start(["kid_plan"], force=True)
-            st.rerun()
+    sprite_mode = p.get("mode") == "sprite"
+    if sprite_mode:
+        _sprite_plan_view(job, s, p, running)
+    else:
+        _cast_view(p)
+        _code_plan_form(job, s, p, running)
 
     st.divider()
     QUALITY = {"draft": "草稿（快）", "standard": "标准", "high": "高清（慢）"}
@@ -142,7 +208,11 @@ def editor(job, running: bool) -> None:
                            format_func=QUALITY.get, key="q_kid")
     with c1:
         st.markdown(f"**{job_title(state)[:40]}**")
-        st.caption(f"定稿后逐段生成动画（{len(p['sections'])} 段，每段 Codex 写动画 + 自检，约 3–6 分钟/段，3 段并行）并合成成片。")
+        if sprite_mode:
+            st.caption(f"定稿后先生成定妆图、{len(p['sheets'])} 张动作图和 {len(p['sets'])} 张背景（Codex 生图并自查，约 3–5 分钟），"
+                       f"再逐段合成（{len(p['sections'])} 段并行，约 1–2 分钟）出片。")
+        else:
+            st.caption(f"定稿后逐段生成动画（{len(p['sections'])} 段，每段 Codex 写动画 + 自检，约 3–6 分钟/段，3 段并行）并合成成片。")
         if st.button("✅ 定稿 · 进入制作 →", type="primary", disabled=running, width="stretch", key="kid_final"):
             job.update(quality=quality)
             stages.start_produce(job, quality=quality)
@@ -177,6 +247,8 @@ def produce_view(job, running: bool) -> None:
     if not (s and p):
         st.warning("还没有导演方案：回 03 创作。")
         return
+    if p.get("mode") == "sprite":
+        _assets_view(job, p, running)
     st.subheader("各段动画")
     secs = jobrun.sections(job)
     for i, (sec, r) in enumerate(zip(p["sections"], secs)):
@@ -197,6 +269,7 @@ def produce_view(job, running: bool) -> None:
                 if r["failed"]:
                     st.code(r["failed"][-600:])
                 if st.button("🔁 重做这段", key=f"kid_redo{i}", disabled=running,
-                             help="让 Codex 重新写这段动画（其他段不动），然后重新合成"):
+                             help=("重新合成这段（要换画面请在 03 创作提修改意见，或在素材里重画动作图）" if p.get("mode") == "sprite"
+                                   else "让 Codex 重新写这段动画（其他段不动），然后重新合成")):
                     job.start([f"kid_section:{i}", "kid_compose"], quality=state.get("quality") or "standard")
                     st.rerun()
