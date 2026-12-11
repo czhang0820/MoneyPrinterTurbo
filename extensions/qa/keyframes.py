@@ -11,6 +11,17 @@ from extensions import settings
 
 CHUNK = 8  # 每次 codex 调用最多几张图
 
+EXPLAIN_CHECK = {
+    "knowledge": """6. 讲解（打 explain 分）：遮住大字和小字只看画面，能不能答出“这是什么、它在做什么”；主体是否叫得出日常名字、长得像它本身
+   （一堆点、线、圈、方框或“圆圈加标签”不算）；是不是换给任何文案都成立的装饰配图；“设计”一栏写的东西屏上有没有。
+   文字卡镜头（设计写“不画”或是提问/结论/金句）不按这一条扣分，给 4。
+   讲解问题一般记 minor 并写进 issues（以“讲解：”开头）；只有画面和“设计”完全对不上、而且同一工具改参数就能修好时才判 major + respec。""",
+    "evidence": """6. 证据（打 explain 分）：这是新闻/专业内容，画面应该是证据。原文网页截图且高亮处与口播对应、与事件对得上的真实画面、
+   用口播数字画的对比图表都给 4–5；泛泛的空镜（和口播主体无关的城市、键盘、科技光效）给 2；与口播矛盾给 1。
+   来源卡和文字卡（设计写“不画”或是提问/结论）给 4。不要用“认得的形象”标准要求网页截图。
+   证据问题一般记 minor 并写进 issues（以“证据：”开头）；只有画面和“设计”完全对不上、而且同一工具改参数就能修好时才判 major + respec。""",
+}
+
 
 def _fill(tpl: str, **kw) -> str:
     for k, v in kw.items():
@@ -29,6 +40,15 @@ def shot_sheet(video: str, duration: float, out_png: Path, width: int = 360) -> 
     subprocess.run([settings.ffmpeg(), "-y", "-loglevel", "error", *inputs, "-filter_complex", fc, "-map", "[out]",
                     "-frames:v", "1", str(out_png)], check=True)
     return out_png
+
+
+def _mode(job) -> str:
+    from extensions import catalog
+    from extensions.director.storyboard import explain_mode
+    try:
+        return explain_mode(catalog.playbook(job.state.get("genre") or job.storyboard.get("genre")))
+    except Exception:
+        return "knowledge"
 
 
 def check(job, indexes: list[int] | None = None, log_tag: str = "qa_keyframes") -> list[dict]:
@@ -56,7 +76,8 @@ def check(job, indexes: list[int] | None = None, log_tag: str = "qa_keyframes") 
                          f"口播=「{seg.get('narration', '')}」 设计=「{seg.get('screen', '')}」 visual_spec={json.dumps(seg.get('visual_spec', {}), ensure_ascii=False)[:600]}")
         if not imgs:
             continue
-        prompt = _fill(tpl, style_name=style.get("name", ""), style_id=style["id"], W=W, H=H, shots="\n".join(lines))
+        prompt = _fill(tpl, style_name=style.get("name", ""), style_id=style["id"], W=W, H=H, shots="\n".join(lines),
+                       explain_check=EXPLAIN_CHECK[_mode(job)])
         try:
             res = codex.run_json(prompt, schema, images=imgs, effort="low", log_dir=job.logs, tag=f"{log_tag}_{c0}")
         except Exception as e:
@@ -85,6 +106,8 @@ def run(job, rounds: int = 1) -> dict:
             seg = sb["segments"][i]
             if seg.get("visual_tool") == "machine" and r["fix"] != "fallback":
                 continue  # machine 重建要十几分钟：只记录问题，不自动重做
+            if seg.get("visual_tool") == "webpage" and r["fix"] != "respec" and _mode(job) == "evidence":
+                continue  # 新闻/专业：原文截图是证据，有瑕疵也比换成文字卡强，只接受改参数
             if r["fix"] == "respec" and r.get("visual_spec_json"):
                 try:
                     seg["visual_spec"] = json.loads(r["visual_spec_json"])

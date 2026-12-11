@@ -3,6 +3,7 @@ name: 热点新闻播报
 description: 快讯标题 → 事实要点 → 背景 → 影响；必须联网查证，列出来源和发布时间，结尾来源卡
 classify_hint: 时效性事件、突发、发布会、政策、公司动态、带日期的新闻链接
 needs_research: true
+explain: evidence      # 讲解方式：evidence = 证据画面（原文/现场/数据）；不写 = 知识讲解（找认得的形象）
 duration: {min: 30, max: 75, target: 50}
 speech:
   zh_chars_per_sec: 4.3

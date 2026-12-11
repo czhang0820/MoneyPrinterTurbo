@@ -47,14 +47,23 @@ def build_prompt(topic: str, playbook: dict, style: dict, lang: str = "zh",
         _read("storyboard.md"),
         topic=topic, lang_name=LANG_NAME.get(lang, lang), playbook_yaml=catalog.dump_yaml({k: v for k, v in playbook.items() if k != "duration"}),
         style_id=style["id"], style_brief=style.get("hyperframes_brief", style.get("description", "")),
-        hook_limit=hook_limit, duration_rule=duration_rule(dur, duration), speed_rule=speed, shot_min=pace.get("min", 3),
+        hook_limit=hook_limit, duration_rule=duration_rule(dur, duration, playbook.get("explain")), speed_rule=speed,
+        explain_rules=_read(f"explain_{explain_mode(playbook)}.md").strip(), shot_min=pace.get("min", 3),
         shot_max=pace.get("max", 9), tools=", ".join(tools), research_rule=research_rule,
         genre=playbook["id"], tool_specs=tool_specs(tools), examples=ex, cast_rule=cast_rule(cast, lang) + ("\n" + source if source else ""),
     )
 
 
-def duration_rule(dur: dict, duration: int | None) -> str:
+def explain_mode(playbook: dict) -> str:
+    """讲解方式：evidence（新闻/专业：证据画面）或 knowledge（知识：找认得的形象）。"""
+    return "evidence" if playbook.get("explain") == "evidence" else "knowledge"
+
+
+def duration_rule(dur: dict, duration: int | None, mode: str | None = None) -> str:
     """时长规则：用户定了就照做；否则由大模型按内容判断，没有上限。"""
+    if not duration and mode == "evidence":
+        return (f"由你按查证到的事实判断：把这件事讲清楚为止，事实少就短，不要为了凑时长加没有出处的内容。"
+                f"这类内容常见 {dur.get('min', 30)}–{dur.get('max', 75)} 秒（约 {dur.get('target', 50)} 秒），只是参考，没有上限。")
     if duration:
         return (f"用户指定总口播约 {int(duration)} 秒（允许 ±10%）。内容按这个长度安排：时间长就多举例子、把步骤拆细，"
                 "时间短就只讲最核心的一两件事，不要硬塞。")

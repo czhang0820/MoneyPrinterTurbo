@@ -233,7 +233,14 @@ class Job:
             key = _h([text, seg_voice, seg_rate, lang])
             mp3 = adir / f"{seg['id']}_{key}.mp3"
             meta_f = mp3.with_suffix(".words.json")
-            if mp3.exists() and meta_f.exists():
+            if not text.strip():  # 不配音的镜头（来源卡、纯画面停顿）：按 duration_hint 留静音
+                sil = round(max(2.0, float(seg.get("duration_hint") or 3)), 2)
+                mp3 = adir / f"{seg['id']}_silence_{sil}.wav"
+                if not mp3.exists():
+                    subprocess.run([settings.ffmpeg(), "-y", "-loglevel", "error", "-f", "lavfi", "-i",
+                                    "anullsrc=r=48000:cl=mono", "-t", f"{sil}", str(mp3)], check=True)
+                r = {"audio": str(mp3), "duration": sil, "words": [], "voice": ""}
+            elif mp3.exists() and meta_f.exists():
                 r = _rj(meta_f)
             else:
                 r = edge.synthesize(text, mp3, lang=lang, voice=seg_voice, rate=seg_rate)

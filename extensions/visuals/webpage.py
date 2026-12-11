@@ -52,7 +52,11 @@ FIND_TEXT = """
         const rg = document.createRange(); rg.setStart(node, i); rg.setEnd(node, i + piece.length);
         const r = rg.getBoundingClientRect();
         if (r.width < 8 || r.height < 6) continue;
-        return { len, x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height };
+        // 所在段落的左右范围：推近时整行都要留在画面里
+        const blk = node.parentElement.closest('p, li, blockquote, h1, h2, h3, h4, td, figcaption') || node.parentElement;
+        const pr = blk.getBoundingClientRect();
+        return { len, x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height,
+                 px: Math.min(r.left, pr.left) + scrollX, pw: Math.max(r.right, pr.right) - Math.min(r.left, pr.left) };
       }
       if (len === n.length) break;
     }
@@ -67,7 +71,7 @@ LEAD_PARA = """
   for (const p of document.querySelectorAll('article p, main p, p')) {
     const t = (p.innerText || '').trim();
     const r = p.getBoundingClientRect();
-    if (t.length >= 40 && r.width > 200 && r.top + scrollY > 80) return { len: 0, x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: Math.min(r.height, 360), lead: true };
+    if (t.length >= 40 && r.width > 200 && r.top + scrollY > 80) return { len: 0, x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: Math.min(r.height, 360), px: r.left + scrollX, pw: r.width, lead: true };
   }
   return null;
 }
@@ -161,7 +165,8 @@ def capture(url: str, out_png: Path, highlight: str = "", landscape: bool = Fals
     text_len = len(title or "")
     bbox = None
     if box:
-        bbox = {k: int(v * dpr) for k, v in (("x", box["x"]), ("y", box["y"] - top), ("w", box["w"]), ("h", box["h"]))}
+        bbox = {k: int(v * dpr) for k, v in (("x", box["x"]), ("y", box["y"] - top), ("w", box["w"]), ("h", box["h"]),
+                                              ("px", box.get("px", 0)), ("pw", box.get("pw", vw)))}
     from PIL import Image
     with Image.open(out_png) as im:
         w, h = im.size
@@ -185,7 +190,7 @@ def render(spec: dict, duration: float, style: dict, out_dir: Path, ctx: dict) -
     # 同一任务内同一 url+高亮 复用截图
     cache_dir = settings.STORAGE / (ctx.get("task_id") or "_shared") / "webshots"
     cache_dir.mkdir(parents=True, exist_ok=True)
-    key = hashlib.md5(json.dumps([url, spec.get("highlight", ""), W > H]).encode()).hexdigest()[:10]
+    key = hashlib.md5(json.dumps([url, spec.get("highlight", ""), W > H, 2]).encode()).hexdigest()[:10]  # 2 = 记录段落范围
     png, meta_f = cache_dir / f"{key}.png", cache_dir / f"{key}.json"
     if png.exists() and meta_f.exists():
         meta = json.loads(meta_f.read_text(encoding="utf-8"))
@@ -197,6 +202,8 @@ def render(spec: dict, duration: float, style: dict, out_dir: Path, ctx: dict) -
     img_w, img_h = W, int(meta["height"] * scale)
     b = meta.get("bbox")
     has_box = bool(b)
+    # 段落范围（旧缓存没有：当作整页宽，不放大）
+    px, pw = ((int(b.get("px", 0) * scale), int(b.get("pw", meta["width"]) * scale)) if b else (0, W))
     bx, by, bw, bh = ((int(b["x"] * scale), int(b["y"] * scale), int(b["w"] * scale), int(b["h"] * scale))
                       if b else (0, 0, 0, 0))
     domain = urlparse(url).netloc.replace("www.", "")
@@ -207,7 +214,7 @@ def render(spec: dict, duration: float, style: dict, out_dir: Path, ctx: dict) -
     focus_y = round((top_h + bot_y) / 2 / H, 3)
     page = hf._env.get_template("webpage.html.j2").render(
         W=W, H=H, D=round(duration, 3), FPS=30, s=hf._D(style), img_w=img_w, img_h=img_h,
-        has_box=has_box, bx=bx, by=by, bw=bw, bh=bh, focus_y=focus_y, top_h=top_h, bot_y=bot_y,
+        has_box=has_box, bx=bx, by=by, bw=bw, bh=bh, px=px, pw=pw, focus_y=focus_y, top_h=top_h, bot_y=bot_y,
         tag=spec.get("tag") or "原文", domain=domain, heading=heading)
     (proj / "index.html").write_text(page, encoding="utf-8")
     if not has_box and spec.get("highlight"):

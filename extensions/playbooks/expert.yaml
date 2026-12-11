@@ -3,6 +3,7 @@ name: 专业知识展示
 description: 结论 → 证据和数据 → 方法 → 局限；以图表、代码高亮、页面截图为主，语气克制，必须查证
 classify_hint: 论文/研究结论、行业数据、技术方案对比、代码/工程实践、需要证据支撑的专业判断
 needs_research: true
+explain: evidence      # 讲解方式：evidence = 证据画面（原文/现场/数据）；不写 = 知识讲解（找认得的形象）
 duration: {min: 45, max: 90, target: 65}
 speech:
   zh_chars_per_sec: 3.8

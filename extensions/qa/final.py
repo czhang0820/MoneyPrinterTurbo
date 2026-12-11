@@ -17,8 +17,12 @@ _PUNCT = re.compile(r"[\s\W_]+", re.U)
 _MODEL = {}
 
 
+_NUM = re.compile(r"[0-9０-９零〇一二两三四五六七八九十百千万亿点.%％]+")
+
+
 def _norm(t: str) -> str:
-    return _PUNCT.sub("", t or "").lower()
+    """去标点、转小写；数字串（不论写成 2027 还是 二零二七）统一成一个占位符，只比较“这里有个数”。"""
+    return _NUM.sub("#", _PUNCT.sub("", t or "").lower())
 
 
 def asr_model_name() -> tuple[str, str, str]:
