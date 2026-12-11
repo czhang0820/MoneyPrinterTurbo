@@ -85,12 +85,17 @@ def run(job, step: str, **kw) -> None:
         n = len(p["sections"])
         done = []
         if p.get("mode") == "sprite":
-            sprite.assets(p, w, job.logs, on_progress=lambda f: job.update(progress=round(0.6 * f, 2)))
+            frac = [0.0]
+
+            def prog_a(f):
+                frac[0] = f
+                job.update(progress=round(0.6 * frac[0] + 0.4 * len(done) / n, 2))
 
             def prog(i):
                 done.append(i)
-                job.update(progress=round(0.6 + 0.4 * len(done) / n, 2))
-            sprite.render_all(s, p, w, job.logs, on_done=prog)
+                job.update(progress=round(0.6 * frac[0] + 0.4 * len(done) / n, 2))
+            # 素材和分段边画边合成（sprite.render_all 内部流水线）
+            sprite.render_all(s, p, w, job.logs, on_done=prog, on_asset_progress=prog_a)
         else:
             def prog(i):
                 done.append(i)

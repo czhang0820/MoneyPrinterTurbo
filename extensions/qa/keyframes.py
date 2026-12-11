@@ -128,8 +128,10 @@ def run(job, rounds: int = 1) -> dict:
         if not fixed:
             break
         job.save_storyboard(sb)
-        for i in fixed:
-            job.render_segment(i, force=True)
+        # 要重做的镜头同时渲染（和 render_all 一样最多 4 个并行），不再一个个排队
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=min(4, len(fixed))) as ex:
+            list(ex.map(lambda i: job.render_segment(i, force=True), fixed))
         todo = fixed
     final = {}
     for h in history:  # 每镜取最后一次结果

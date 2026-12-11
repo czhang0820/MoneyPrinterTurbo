@@ -123,7 +123,8 @@ start.bat                                                            # 界面 ht
   本机无 LaTeX（运行 TinyTeX/tlmgr 被权限拦截），manim_kit 用 matplotlib mathtext（STIX）替换 MathTex/Tex，多段可分组上色。
   manim_kit.Scene 每次 play 后检查文字重叠（重叠面积 >4%）/上下两行贴在一起（行距 <10px）/出界，结尾检查主体太小（宽高都 <60%），tear_down 时抛 LAYOUT_CHECK；
   检查变严时 manim_anim.CHECK_V +1（进缓存键）；最后一次只剩布局问题时关检查出片并写 layout_warning.txt。
-  PAL 键不区分大小写。每条视频最多 3 个 math。`settings.latex_dir()`（vendor/TinyTeX 有 latex+dvisvgm+standalone 或 .env LATEX_DIR）存在时自动改用原生 MathTex，提示词换 RULE_LATEX，缓存键含 latex 开关。
+  PAL 键不区分大小写。manim_kit 兼容两种常见小错（路径点写成 Python 列表、interpolate_color 传十六进制字符串），不再白白失败一轮。
+  首次失败大多是 LAYOUT_CHECK（布局），不是报错。每条视频最多 3 个 math。`settings.latex_dir()`（vendor/TinyTeX 有 latex+dvisvgm+standalone 或 .env LATEX_DIR）存在时自动改用原生 MathTex，提示词换 RULE_LATEX，缓存键含 latex 开关。
   Manim 默认白色：manim_kit 用 set_default 把 VMobject/MathTex/Text 等默认色改为 PAL ink（否则原生 MathTex 在浅色卡片上不可见）。
 - webpage 工具用 HyperFrames 缓存的 chrome-headless-shell（`settings.chrome_bin()`），不需要 `playwright install`。
 - stock 对题检查：每个检索词取前 3 条候选，`keyframes.shot_sheet` 抽 3 帧，`codex.run_json` 带图对照 narration/on_screen_text/must_show 选 best；
@@ -133,6 +134,8 @@ start.bat                                                            # 界面 ht
   预检：Playwright 打开项目（page.route 伪造 http://k3.test 以加载 ES module），收集脚本错误 + `__k3.selfCheck` 布局问题（标签出界/重叠/过小、物体过小或出画），
   发回修复共 3 次；只剩布局问题照常出片（layout_warning.txt）。缓存 storage/ext/_three/<hash>/；每条视频最多 2 个，超出改 math。
 - 字幕断行：`hf.caption_groups(..., hard_max)` 按字号算一行物理可容字数（(W-140)/(font_size+2)），一句放不下时按需要的行数均分，避免浏览器折行出孤字。
+- 关键帧自检要重做的镜头并行渲染（最多 4 个）。合成提速试过：去掉没用到的 mix-blend-mode 能开启快速截帧，
+  但 HyperFrames 随之把 workers 降到 3，本机实测反而更慢/波动大（73–188 s），没有采用。
 - codex.run_json：进程失败（非超时）等 10 秒重试一次；Job.render_all / pipeline 默认 4 个镜头并行。
 - publish：两次 Codex 调用并行（各平台文案 effort=low；英文字幕逐行翻译，行数不符重试一次），文案按平台缓存（口播/标题/来源/时长 + 该平台规则）。
   封面：pick_frame 按 COVER_TOOLS 优先级选镜头抽帧 → 裁掉面板标题区（panel_layout）→ `_salient_box` 按深色/高饱和像素裁到内容（注意 int32，int16 会溢出）→
@@ -226,7 +229,7 @@ start.bat                                                            # 界面 ht
   sets（背景，surface water|ground，fg 前景）、sheets（动作图：同一组角色同一构图 4 个姿势，contact water|ground|air）、
   sections.beats（逐行：sheet、mode cycle|alternate|hold|hit、poses、effect bubble|notes|hearts|sparkles|stars|splash）。
   素材（work/sprite/）：先出定妆图（全体角色+道具一字排开、绿幕），所有动作图/背景都以它为参考——不给参考时两张图里的船会不是同一条；
-  动作图 2×2 绿幕 → sprite_img.check_sheet（每格不空、不碰格边）+ Codex 看图自查硬伤，不过关带问题重画一次；生图并发 `KIDSONG_IMAGE_PAR`（默认 4）。
+  动作图 2×2 绿幕 → sprite_img.check_sheet（每格不空、不碰格边）+ Codex 看图自查硬伤，不过关带问题重画一次；生图并发 `KIDSONG_IMAGE_PAR`（默认 6）；方案推理强度 `KIDSONG_PLAN_EFFORT`（默认 medium）。
   抠像按 CbCr 到幕布色距离（kai 的浅绿衣服不会被抠掉），品红幕（前景芦苇）全图去溢色；锚点 = 实心行（>最宽行 8%，排除桨杆）底边带的中心。
   分段合成是子进程（python -m extensions.kidsong.sprite_render spec.json out.mp4，PIL 逐帧 → ffmpeg），并发 `KIDSONG_SPRITE_RENDERS`；
   背景首尾羽化拼接（重叠 25%，不用镜像，避免对称接缝）可无限平移，同一场景各段镜头位置接续、整场行程居中；水上：用同位置不含角色的背景水面按角色轮廓盖住水线以下（吃水、桨入水）；
@@ -234,4 +237,6 @@ start.bat                                                            # 界面 ht
   制作页「素材」可看自查结果、单张重画（步骤 kid_sheet:<id>）。改合成代码影响已出段时 sprite.VERSION +1。
   坑：幕布色只取上面两个角（前景植物长在下角，取四角会把整张前景抠成黑块）；Codex 自查只挑硬伤（挑细节会让 6/7 张重画、素材时间翻倍）；
   分段 mp4 必须 `-bf 0 -g 30`（HyperFrames 合成先逐帧抽取，带 B 帧慢约 3 倍）。实测同一首 51 秒儿歌：方案 95 s + 素材 250 s + 分段 135 s + 合成 116 s ≈ 10 分钟，无返工。
+  素材和分段是流水线（sprite.render_all）：素材按段落顺序排队，某段要的动作图/背景/前景一齐就开始合成这一段；某张失败只影响用到它的段。
+  分段缓存键里动作图按 id 排序（曾按 set 顺序，每个新进程键都变，分段全部白白重渲）。
   导演规则：具体动作词（row/clap/jump）每次同一张图；泛泛的词（merrily/dream）重复时轮换动作图；≥30 秒的歌至少 5 张动作图（实测 8 张，约 11 分钟）。梦泡泡按头顶剩余空间缩放，离上沿 ≥110px。

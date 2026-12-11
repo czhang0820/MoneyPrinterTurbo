@@ -140,6 +140,33 @@ for _cls in (_mm.VMobject, _mm.MathTex, _mm.Tex, _mm.SingleStringMathTex, _mm.Te
         pass
 
 
+# ---------- 容错：Codex 脚本里常见的两种类型小错，直接兼容，不再白白失败一轮 ----------
+import numpy as _np  # noqa: E402
+
+# 1) 路径点写成 Python 列表（add_line_to([1, 2, 0])）：Manim 要 numpy 数组，否则 TypeError
+def _arr_points(fn):
+    def wrap(self, *pts, **kw):
+        return fn(self, *[_np.asarray(p, dtype=float) if isinstance(p, (list, tuple)) else p for p in pts], **kw)
+    wrap.__wrapped__ = fn
+    return wrap
+
+
+for _name in ("add_line_to", "add_cubic_bezier_curve_to", "add_quadratic_bezier_curve_to", "start_new_path",
+              "add_smooth_curve_to"):
+    if hasattr(_mm.VMobject, _name) and not hasattr(getattr(_mm.VMobject, _name), "__wrapped__"):
+        setattr(_mm.VMobject, _name, _arr_points(getattr(_mm.VMobject, _name)))
+
+# 2) interpolate_color 传了十六进制字符串（PAL 里的颜色都是字符串）：先转成 ManimColor
+_orig_interp_color = _mm.interpolate_color
+
+
+def interpolate_color(color1, color2, alpha):  # noqa: F811
+    return _orig_interp_color(_mm.ManimColor(color1), _mm.ManimColor(color2), alpha)
+
+
+_mm.interpolate_color = interpolate_color
+
+
 def Txt(text: str, size: float = 40, color=None, weight: str = "NORMAL", **kw) -> Text:
     """中文/普通文字（微软雅黑）。size 是 Manim font_size。"""
     return Text(text, font=FONT, font_size=size, color=color or INK, weight=weight, **kw)
