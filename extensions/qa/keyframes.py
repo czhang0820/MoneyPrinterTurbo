@@ -53,7 +53,7 @@ def check(job, indexes: list[int] | None = None, log_tag: str = "qa_keyframes") 
             imgs.append(png)
             seg = sb["segments"][i]
             lines.append(f"- 图 {len(imgs)}（index={i}）工具={vis.get('tool')} 大字=「{seg.get('on_screen_text', '')}」 "
-                         f"口播=「{seg.get('narration', '')}」 visual_spec={json.dumps(seg.get('visual_spec', {}), ensure_ascii=False)[:600]}")
+                         f"口播=「{seg.get('narration', '')}」 设计=「{seg.get('screen', '')}」 visual_spec={json.dumps(seg.get('visual_spec', {}), ensure_ascii=False)[:600]}")
         if not imgs:
             continue
         prompt = _fill(tpl, style_name=style.get("name", ""), style_id=style["id"], W=W, H=H, shots="\n".join(lines))
@@ -114,6 +114,8 @@ def run(job, rounds: int = 1) -> dict:
             final[r["index"]] = r
     out = {"rounds": history, "final": [final[k] for k in sorted(final)],
            "major_left": sum(1 for r in final.values() if r["severity"] == "major"),
+           "explain_avg": round(sum(r.get("explain", 3) for r in final.values()) / max(1, len(final)), 2),
+           "explain_low": sorted(k for k, r in final.items() if r.get("explain", 3) <= 2),
            "fixed": sorted({r["index"] for h in history[:-1] for r in h["results"] if r["severity"] == "major"})}
     (job.dir / "qa").mkdir(exist_ok=True)
     (job.dir / "qa" / "keyframes.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")

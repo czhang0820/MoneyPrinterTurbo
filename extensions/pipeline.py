@@ -16,7 +16,7 @@ from extensions.job import Job
 def run(topic: str, playbook_id: str | None = None, style_id: str | None = None, lang: str | None = None,
         storyboard_file: str | None = None, task_id: str | None = None, size=(1080, 1920),
         quality: str = "standard", workers: int = 4, auto_classify: bool = True, qa: bool = True,
-        cast: str | None = None, publish: bool = True) -> dict:
+        cast: str | None = None, publish: bool = True, duration: int | None = None) -> dict:
     t0 = time.time()
     inp = {"kind": "text", "text": topic}
     job = Job(task_id) if task_id and (Job(task_id).dir / "job.json").exists() else Job.create(inp, task_id)
@@ -24,7 +24,7 @@ def run(topic: str, playbook_id: str | None = None, style_id: str | None = None,
     try:
         job.update(size=list(size), **({"genre": playbook_id} if playbook_id else {}),
                    **({"style": style_id} if style_id else {}), **({"lang": lang} if lang else {}),
-                   **({"cast": cast} if cast else {}))
+                   **({"cast": cast} if cast else {}), **({"duration_target": int(duration)} if duration else {}))
         steps = {}
         if storyboard_file:
             sb = json.loads(Path(storyboard_file).read_text(encoding="utf-8"))

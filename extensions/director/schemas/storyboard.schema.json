@@ -9,7 +9,9 @@
     "segments",
     "sources",
     "cover_text",
-    "hashtags"
+    "hashtags",
+    "target_seconds",
+    "duration_reason"
   ],
   "properties": {
     "title": {
@@ -34,6 +36,7 @@
           "id",
           "role",
           "narration",
+          "screen",
           "visual_tool",
           "visual_spec_json",
           "on_screen_text",
@@ -49,6 +52,10 @@
           },
           "narration": {
             "type": "string"
+          },
+          "screen": {
+            "type": "string",
+            "description": "屏上是什么、它在做什么、观众看懂了什么（一句话）；不配新画面时写“不画：…”"
           },
           "visual_tool": {
             "type": "string"
@@ -101,6 +108,14 @@
       "items": {
         "type": "string"
       }
+    },
+    "target_seconds": {
+      "type": "integer",
+      "description": "整条视频的目标总时长（秒）"
+    },
+    "duration_reason": {
+      "type": "string",
+      "description": "一句话说明为什么定这个时长"
     }
   }
 }

@@ -202,7 +202,7 @@ class Job:
         examples = library.pick_examples(st["genre"], k=2)
         sb = sbm.generate(material, st["genre"], st.get("style"), st.get("lang", "zh"), log_dir=self.logs,
                           examples=examples, research=rmod.for_prompt(res) if res else None,
-                          cast=st.get("cast") or None, source=src)
+                          cast=st.get("cast") or None, source=src, duration=st.get("duration_target") or None)
         if res:
             sb = rmod.ensure_source_card(sb, res, st.get("lang", "zh"))
         self.save_storyboard(sb)

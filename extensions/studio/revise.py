@@ -83,11 +83,12 @@ def storyboard(job, feedback: str) -> dict:
     pb = catalog.playbook(st.get("genre") or sb.get("genre") or "knowledge_card")
     sty = catalog.style(st.get("style") or sb.get("style") or pb.get("default_style"))
     lang, cast = st.get("lang", "zh"), st.get("cast") or None
-    prompt = sbm.build_prompt(material, pb, sty, lang, None, rmod.for_prompt(res) if res else None, cast, src)
+    dur = st.get("duration_target") or None
+    prompt = sbm.build_prompt(material, pb, sty, lang, None, rmod.for_prompt(res) if res else None, cast, src, dur)
     prompt += TAIL.format(current=json.dumps(_for_prompt(copy.deepcopy(sb)), ensure_ascii=False, indent=1),
                           feedback=feedback.strip())
     schema = json.loads((settings.SCHEMA_DIR / "storyboard.schema.json").read_text(encoding="utf-8"))
-    new = codex.run_json(prompt, schema, effort="medium", log_dir=job.logs, tag="revise_storyboard")
+    new = sbm.run(prompt, schema, pb, lang, dur, job.logs, "revise_storyboard")
     new["genre"], new["style"], new["lang"] = pb["id"], sty["id"], lang
     if cast:
         new["cast"] = cast

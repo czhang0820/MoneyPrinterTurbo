@@ -124,6 +124,7 @@ def run(job, visual: bool = True) -> dict:
     if kf.exists():
         k = json.loads(kf.read_text(encoding="utf-8"))
         out["keyframes"] = {"major_left": k["major_left"], "fixed": k["fixed"],
+                            "explain_avg": k.get("explain_avg"), "explain_low": k.get("explain_low", []),
                             "issues": [{"index": r["index"], "severity": r["severity"], "issues": r["issues"]}
                                        for r in k["final"] if r["severity"] != "none"]}
     rep = json.loads((job.dir / "report.json").read_text(encoding="utf-8")) if (job.dir / "report.json").exists() else {}
@@ -155,6 +156,9 @@ def to_markdown(q: dict, rep: dict) -> str:
     k = q.get("keyframes")
     if k:
         L.append(f"- 关键帧：自动修复 {len(k['fixed'])} 镜，剩余严重问题 {k['major_left']} 镜")
+        if k.get("explain_avg") is not None:
+            L.append(f"- 讲解分（1–5，遮住字能否看懂画面）：平均 {k['explain_avg']}"
+                     + (f"，偏低的镜头 {', '.join(str(i + 1) for i in k['explain_low'])}" if k.get("explain_low") else ""))
         for r in k["issues"]:
             L.append(f"  - 第 {r['index'] + 1} 镜 [{r['severity']}] " + "；".join(r["issues"]))
     v = q.get("visual") or {}

@@ -2,6 +2,7 @@
 
 tasks.yaml：
   defaults: {playbook: auto, style: auto, lang: auto, quality: standard, qa: true, landscape: false, bgm: random, cast: "", publish: true,
+             duration: auto,                 # 视频时长（秒）；auto = AI 按内容判断
              output: video, carousel_kind: article, carousel_size: "3:4", carousel_video: false}
   # output: video | carousel（图文）| both；carousel_kind: article（长文）| gallery（图集）；carousel_video: 图文再转成视频
   tasks:
@@ -118,6 +119,8 @@ def _run_item(b: dict, it: dict) -> None:
             upd["size"] = [1920, 1080]
         if t.get("cast"):
             upd["cast"] = t["cast"]
+        if t.get("duration") and str(t["duration"]) != "auto":
+            upd["duration_target"] = int(t["duration"])
         if t.get("bgm") and t["bgm"] != "random":
             upd["bgm"] = t["bgm"]
         out = t.get("output") or "video"

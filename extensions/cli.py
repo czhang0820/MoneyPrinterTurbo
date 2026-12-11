@@ -28,6 +28,7 @@ def main(argv=None):
     mk.add_argument("--no-qa", action="store_true", help="跳过关键帧自检和成片质检")
     mk.add_argument("--cast", default=None, help="角色组 id（sisbro = 姐弟对话；sisbro:girl / sisbro:boy = 只有姐姐/弟弟出镜讲解）")
     mk.add_argument("--no-publish", action="store_true", help="不整理各平台发布草稿")
+    mk.add_argument("--duration", type=int, default=None, help="视频时长（秒）；不填由 AI 按内容判断")
     cr = sub.add_parser("carousel", help="一句话出图文（长文分页 / 图集轮播）")
     cr.add_argument("topic")
     cr.add_argument("--kind", default="article", choices=["article", "gallery"])
@@ -68,7 +69,7 @@ def main(argv=None):
     from extensions import pipeline
     rep = pipeline.run(a.topic, a.playbook, a.style, a.lang, a.storyboard, a.task_id,
                        size=(1920, 1080) if a.landscape else (1080, 1920), quality=a.quality,
-                       qa=not a.no_qa, cast=a.cast, publish=not a.no_publish)
+                       qa=not a.no_qa, cast=a.cast, publish=not a.no_publish, duration=a.duration)
     print(json.dumps(rep, ensure_ascii=False, indent=2))
 
 

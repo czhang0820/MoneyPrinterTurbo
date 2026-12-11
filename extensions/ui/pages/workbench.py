@@ -155,6 +155,12 @@ with st.expander("🎬 导演判断与设置（剧本 / 风格 / 语言 / 角色
         cur_b = state.get("bgm") or ""
         bgm = v3.selectbox("背景音乐", bgms, index=bgms.index(cur_b) if cur_b in bgms else 0,
                            format_func=lambda b: "随机" if not b else ("不要背景音乐" if b == "none" else Path(b).name))
+        d1, d2 = st.columns([1, 3])
+        dur_auto = d1.toggle("AI 判断时长", value=not state.get("duration_target"),
+                             help="打开：AI 按内容需要定时长，讲清楚为止，没有上限；关闭：按你设定的秒数写稿")
+        dur_v = d2.number_input("视频时长（秒）", min_value=15, max_value=3600, step=15,
+                                value=int(state.get("duration_target") or 60),
+                                help="关掉左边的“AI 判断时长”才按这个秒数写稿；口播长度偏差超过 25% 时会自动重写一次")
         out_sel, ckind, csize = carousel_panel.output_controls(state, "_meta")
         c1, c2 = st.columns(2)
         save_meta = c1.form_submit_button("保存设置", disabled=running)
@@ -164,6 +170,7 @@ with st.expander("🎬 导演判断与设置（剧本 / 风格 / 语言 / 角色
             rate = f"{rate_v:+d}%"
             job.update(genre=genre, style=style, lang=lang, topic=topic, cast=cast, voice=voice or None,
                        rate=None if rate == pb_rate else rate, bgm=bgm or None,
+                       duration_target=None if dur_auto else int(dur_v),
                        output=out_sel, carousel_kind=ckind, carousel_size=csize)
             if gen_sb:
                 if job.storyboard:

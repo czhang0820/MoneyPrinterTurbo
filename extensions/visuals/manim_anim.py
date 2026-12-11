@@ -28,6 +28,7 @@ from extensions import settings
 from extensions.visuals.base import SkipTool, register
 
 CACHE = settings.STORAGE / "_manim"
+CHECK_V = 3  # manim_kit 布局检查变严时 +1，让旧缓存按新检查重做
 KIT_DOC = (Path(__file__).with_name("manim_kit.py")).read_text(encoding="utf-8").split('"""')[1]
 
 SCHEMA = {
@@ -176,7 +177,7 @@ def build(spec: dict, duration: float, w: int, h: int, palette: dict, lang: str,
     beats = [str(b) for b in (spec.get("beats") or []) if str(b).strip()]
     formulas = [str(f) for f in (spec.get("formulas") or []) if str(f).strip()]
     key = hashlib.md5(json.dumps([goal, beats, formulas, spec.get("heading", ""), round(duration, 1), w, h,
-                                  palette, lang, bool(settings.latex_dir())], ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:12]
+                                  palette, lang, bool(settings.latex_dir()), CHECK_V], ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:12]
     work = CACHE / key
     final = work / "final.mp4"
     if final.exists():

@@ -34,10 +34,11 @@ with tab_new:
     bgm = c3[2].selectbox("背景音乐", ["random", "none"] + bgms,
                           format_func=lambda b: {"random": "随机", "none": "不要"}.get(b, Path(b).name))
     name = c3[3].text_input("批次名", "")
-    c2 = st.columns(3)
+    c2 = st.columns(4)
     qa = c2[0].checkbox("自检（关键帧 + 成片质检）", value=True)
     landscape = c2[1].checkbox("横屏 16:9")
     publish = c2[2].checkbox("整理各平台发布草稿", value=True)
+    dur = c2[3].number_input("视频时长（秒，0 = AI 判断）", 0, 3600, 0, 15)
     c4 = st.columns(4)
     outs = {"video": "🎬 视频", "carousel": "🖼️ 图文", "both": "都要"}
     output = c4[0].selectbox("产出", list(outs), format_func=outs.get)
@@ -67,6 +68,8 @@ with tab_new:
                 t.setdefault("carousel_video", cvideo)
                 if cast:
                     t.setdefault("cast", cast)
+                if dur:
+                    t.setdefault("duration", int(dur))
             b = batch.create(spec, name)
             batch.start(b["id"], int(workers))
             st.success(f"已开始批次 {b['id']}（{len(b['items'])} 条），在「批次列表」查看进度")

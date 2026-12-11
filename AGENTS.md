@@ -121,7 +121,8 @@ start.bat                                                            # 界面 ht
   旋转用 cv2.warpAffine（PIL rotate 慢 20 倍）；头部背景用 cv2.inpaint，下巴渐隐带保留原图避免露补色。依赖 opencv-python-headless。
 - math（Manim 0.22）：codex.run_json 写 `class Shot(Scene)` 脚本，子进程 `python -m manim render`，失败把错误发回修复（共 3 次）。
   本机无 LaTeX（运行 TinyTeX/tlmgr 被权限拦截），manim_kit 用 matplotlib mathtext（STIX）替换 MathTex/Tex，多段可分组上色。
-  manim_kit.Scene 每次 play 后检查文字重叠/出界，tear_down 时抛 LAYOUT_CHECK；最后一次只剩布局问题时关检查出片并写 layout_warning.txt。
+  manim_kit.Scene 每次 play 后检查文字重叠（重叠面积 >4%）/上下两行贴在一起（行距 <10px）/出界，结尾检查主体太小（宽高都 <60%），tear_down 时抛 LAYOUT_CHECK；
+  检查变严时 manim_anim.CHECK_V +1（进缓存键）；最后一次只剩布局问题时关检查出片并写 layout_warning.txt。
   PAL 键不区分大小写。每条视频最多 3 个 math。`settings.latex_dir()`（vendor/TinyTeX 有 latex+dvisvgm+standalone 或 .env LATEX_DIR）存在时自动改用原生 MathTex，提示词换 RULE_LATEX，缓存键含 latex 开关。
   Manim 默认白色：manim_kit 用 set_default 把 VMobject/MathTex/Text 等默认色改为 PAL ink（否则原生 MathTex 在浅色卡片上不可见）。
 - webpage 工具用 HyperFrames 缓存的 chrome-headless-shell（`settings.chrome_bin()`），不需要 `playwright install`。
@@ -175,6 +176,14 @@ start.bat                                                            # 界面 ht
   选题池 `storage/ext/_pool/pool.db`（topics / benchmarks）；雷达条目新状态 pooled（已入池）/ used（已创作）。
   修改意见：原写稿提示词 + 当前稿（visual_spec/spec 转回 *_json）+ 意见 → 完整新稿，旧稿存 versions/ 可撤销。
   页面间跳转用 `common.go(page, task_id)` / `open_task(tid)`（按阶段）；`st.session_state["task_id"]` 在各页共用；`common.kpis()` 缓存 2 秒。
+- 讲解设计（借鉴 vibe-knowledge-film / mg-styles-15）：storyboard.md 有“讲解设计”一节（先找认得的形象、动词真的发生、先例子后道理、
+  提问/定义/结论不硬配图、一个道具撑几镜）；每镜必填 `screen`（屏上是什么/在做什么/观众懂了什么，不画写“不画：…”），分镜页显示。
+  关键帧自检每镜给 `explain` 讲解分 1–5（遮住字能否看懂），讲解问题一般记 minor，只有画面与 screen 完全对不上且可 respec 才 major；
+  keyframes.json / report.md 有 explain_avg、explain_low。
+- 时长：没有上限。job.json `duration_target`（秒，None = AI 判断）；AI 判断时提示词只给剧本 duration 作参考，分镜输出 target_seconds +
+  duration_reason；用户设定时口播估算（estimate_seconds，按剧本语速）偏差 > 25% 自动重写一次。sb 记 duration_auto / estimated_seconds。
+  剧本 structure 的 count 按约 1 分钟计，长视频按比例加中间镜头；normalize 里 math/scene3d/ai_image 上限按每分钟 3/2/4 放大（machine 仍 1 个）；
+  分镜超时按时长放宽（storyboard._timeout）。工作台“AI 判断时长”开关 + 秒数；CLI `--duration`；批量 `duration`（auto 或秒）。
 - 儿歌动画（output="kidsong"，input={kind:kidsong, path, lyrics, title, trim}）：步骤 kid_audio → kid_plan（kid_revise）→ kid_scenes / kid_section:<i> → kid_compose。
   音频：Demucs CPU 版（torch CPU，CUDA 版 >2GB 未装）；整段转写会漏掉轮唱/重叠人声，所以按人声段 ≤12s 分块 + 歌词作 initial_prompt；
   零散常见词（the/a）不算歌词（连续 ≥3 个歌词词才算）；歌词区间允许纯伴奏间奏 ≤20s；歌词行在“上一行末词 → 下一行首词”处切开。

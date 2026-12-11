@@ -41,7 +41,8 @@ def show(job: Job, running: bool, mode: str = "create"):
     total = sum(t.get("duration", 0) for t in tl.values())
     est = sum(float(s.get("duration_hint") or 0) for s in sb["segments"])
     st.caption(f"{len(sb['segments'])} 个镜头 · " + (f"配音总长 {total:.1f}s" if total else f"预计约 {est:.0f}s")
-               + f" · 剧本目标 {PBS.get(sb.get('genre'), {}).get('duration', {})}")
+               + (f" · 目标 {sb['target_seconds']}s（" + ("AI 判断：" + sb.get("duration_reason", "") if sb.get("duration_auto", True)
+                                                      else "你设定的") + "）" if sb.get("target_seconds") else ""))
 
     edits, actions = [], {}
     for i, seg in enumerate(sb["segments"]):
@@ -67,6 +68,8 @@ def show(job: Job, running: bool, mode: str = "create"):
                 if t:
                     head += f" · {t.get('start', 0):.1f}s 起 · {t.get('duration', 0):.1f}s"
                 st.markdown(head)
+                if seg.get("screen"):
+                    st.caption("🎬 " + seg["screen"])
                 speaker = seg.get("speaker", "")
                 if cast_chars:
                     sp_ids = list(cast_chars)

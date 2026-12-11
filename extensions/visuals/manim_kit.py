@@ -201,6 +201,10 @@ class Scene(_m.Scene):
             if _visible(top) and (b[0] < -hw - 0.05 or b[2] > hw + 0.05 or b[1] < -hh - 0.05 or b[3] > hh + 0.05):
                 issues.append(f"{when}: {type(top).__name__} 超出画面（x {b[0]:.2f}~{b[2]:.2f}，y {b[1]:.2f}~{b[3]:.2f}；"
                               f"画面 x ±{hw:.2f}，y ±{hh:.2f}）")
+        # 记录当前所有可见物体的总范围（结束时检查主体是不是缩成一小团）
+        ext = [b for b in (_box(top) for top in self.mobjects if _visible(top)) if b]
+        if ext:
+            self._extent = (min(b[0] for b in ext), min(b[1] for b in ext), max(b[2] for b in ext), max(b[3] for b in ext))
         ts = [t for t in _texts(self) if _visible(t)]
 
         def name(t):
@@ -221,9 +225,15 @@ class Scene(_m.Scene):
                 iy = min(a[3], c[3]) - max(a[1], c[1])
                 if ix > 0 and iy > 0:
                     small = min((a[2] - a[0]) * (a[3] - a[1]), (c[2] - c[0]) * (c[3] - c[1])) or 1e-6
-                    if ix * iy / small > 0.25:
+                    if ix * iy / small > 0.04:
                         issues.append(f"{when}: 文字重叠「{name(ts[i])}」与「{name(ts[j])}」")
                         continue
+                # 上下排（水平方向重合过半）但垂直间距不足：两行字贴在一起
+                w = min(a[2] - a[0], c[2] - c[0])
+                if ix > 0.5 * w and -gap < iy:
+                    issues.append(f"{when}: 文字上下贴在一起「{name(ts[i])}」与「{name(ts[j])}」（行距 < 10 像素，"
+                                  f"把下面一行往下移或缩小字号）")
+                    continue
                 # 同一行（垂直方向重合过半）但水平间距不足：看起来连成一串
                 h = min(a[3] - a[1], c[3] - c[1])
                 if iy > 0.5 * h and -gap < ix <= 0:
@@ -243,5 +253,12 @@ class Scene(_m.Scene):
             if what not in seen:  # 同一个问题只报第一次出现的时刻
                 seen.add(what)
                 issues.append(it)
+        e = getattr(self, "_extent", None)
+        if e:
+            fw, fh = config.frame_width, config.frame_height
+            rw, rh = (e[2] - e[0]) / fw, (e[3] - e[1]) / fh
+            if rw < 0.6 and rh < 0.6:
+                issues.append(f"结尾画面：主体太小（所有内容只占画面宽 {rw:.0%}、高 {rh:.0%}），"
+                              "请整体放大，主体占画面宽度六成以上")
         if issues and _CFG.get("check", True):
             raise RuntimeError("LAYOUT_CHECK 画面布局问题：\n" + "\n".join(issues[:12]))

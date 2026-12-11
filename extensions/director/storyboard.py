@@ -24,7 +24,7 @@ def _fill(tpl: str, **kw) -> str:
 
 def build_prompt(topic: str, playbook: dict, style: dict, lang: str = "zh",
                  examples: list[dict] | None = None, research: dict | None = None, cast: str | None = None,
-                 source: str | None = None) -> str:
+                 source: str | None = None, duration: int | None = None) -> str:
     sp = playbook.get("speech", {})
     pace = playbook.get("pacing", {}).get("shot_seconds", {})
     dur = playbook.get("duration", {})
@@ -45,13 +45,32 @@ def build_prompt(topic: str, playbook: dict, style: dict, lang: str = "zh",
                          "```json\n" + json.dumps(research, ensure_ascii=False)[:6000] + "\n```")
     return _fill(
         _read("storyboard.md"),
-        topic=topic, lang_name=LANG_NAME.get(lang, lang), playbook_yaml=catalog.dump_yaml(playbook),
+        topic=topic, lang_name=LANG_NAME.get(lang, lang), playbook_yaml=catalog.dump_yaml({k: v for k, v in playbook.items() if k != "duration"}),
         style_id=style["id"], style_brief=style.get("hyperframes_brief", style.get("description", "")),
-        hook_limit=hook_limit, dur_min=dur.get("min", 30), dur_max=dur.get("max", 60),
-        dur_target=dur.get("target", 45), speed_rule=speed, shot_min=pace.get("min", 3),
+        hook_limit=hook_limit, duration_rule=duration_rule(dur, duration), speed_rule=speed, shot_min=pace.get("min", 3),
         shot_max=pace.get("max", 9), tools=", ".join(tools), research_rule=research_rule,
         genre=playbook["id"], tool_specs=tool_specs(tools), examples=ex, cast_rule=cast_rule(cast, lang) + ("\n" + source if source else ""),
     )
+
+
+def duration_rule(dur: dict, duration: int | None) -> str:
+    """时长规则：用户定了就照做；否则由大模型按内容判断，没有上限。"""
+    if duration:
+        return (f"用户指定总口播约 {int(duration)} 秒（允许 ±10%）。内容按这个长度安排：时间长就多举例子、把步骤拆细，"
+                "时间短就只讲最核心的一两件事，不要硬塞。")
+    return (f"由你按内容判断，讲清楚为止：不注水，也不要为了短而每句都点到为止。这类内容常见 {dur.get('min', 30)}–{dur.get('max', 60)} 秒"
+            f"（约 {dur.get('target', 45)} 秒），但这只是参考，没有上限——简单的知识点 30–60 秒，"
+            "需要一步步拆解的原理可以 2–5 分钟，内容确实多的可以更长。")
+
+
+def estimate_seconds(sb: dict, playbook: dict, lang: str) -> float:
+    """按剧本语速估算口播总时长（秒）。"""
+    sp = playbook.get("speech", {})
+    if lang == "zh":
+        n = sum(len([c for c in seg.get("narration", "") if c.strip() and c not in "，。！？、；：,.!?;:“”\"'（）()"]) for seg in sb["segments"])
+        return n / float(sp.get("zh_chars_per_sec", 4))
+    n = sum(len(seg.get("narration", "").split()) for seg in sb["segments"])
+    return n / float(sp.get("en_words_per_sec", 2.5))
 
 
 def usable_tools(playbook: dict, cast: str | None = None, source: bool = False) -> list[str]:
@@ -124,6 +143,9 @@ def tool_specs(tools: list[str]) -> str:
 
 def normalize(sb: dict, allowed_tools: list[str]) -> dict:
     """visual_spec_json → visual_spec；修正非法工具；补 id。"""
+    # 慢工具的数量上限随时长放大（按每分钟计）
+    mins = max(1.0, float(sb.get("target_seconds") or sum(float(x.get("duration_hint") or 0) for x in sb["segments"]) or 60) / 60)
+    lim_3d, lim_math, lim_img = round(2 * mins), round(3 * mins), round(4 * mins)
     machine_used = False
     math_used = 0
     three_used = 0
@@ -157,18 +179,18 @@ def normalize(sb: dict, allowed_tools: list[str]) -> dict:
         # scene3d 每镜要几分钟：最多 2 个，超出的改 math（spec 同样是 goal/beats）
         if seg["visual_tool"] == "scene3d":
             three_used += 1
-            if three_used > 2:
+            if three_used > lim_3d:
                 seg["visual_tool"] = "math" if "math" in allowed_tools else "motion"
         # math 每镜要几分钟：最多 3 个，超出的改 diagram/motion
         if seg["visual_tool"] == "math":
             math_used += 1
-            if math_used > 3:
+            if math_used > lim_math:
                 d = seg["visual_spec"].get("diagram")
                 seg["visual_tool"] = "diagram" if d and "diagram" in allowed_tools else "motion"
         # ai_image（生图约 1 分钟、耗额度）：最多 4 个，超出的改文字卡
         if seg["visual_tool"] == "ai_image":
             image_used += 1
-            if image_used > 4:
+            if image_used > lim_img:
                 seg["visual_tool"] = "motion"
         if seg["visual_tool"] == "motion" and not seg["visual_spec"].get("heading") \
                 and not seg["visual_spec"].get("items"):
@@ -179,13 +201,38 @@ def normalize(sb: dict, allowed_tools: list[str]) -> dict:
 
 def generate(topic: str, playbook_id: str, style_id: str | None = None, lang: str = "zh",
              log_dir: Path | None = None, examples: list[dict] | None = None,
-             research: dict | None = None, cast: str | None = None, source: str | None = None) -> dict:
+             research: dict | None = None, cast: str | None = None, source: str | None = None,
+             duration: int | None = None) -> dict:
     pb = catalog.playbook(playbook_id)
     st = catalog.style(style_id or pb.get("default_style"))
-    prompt = build_prompt(topic, pb, st, lang, examples, research, cast, source)
+    prompt = build_prompt(topic, pb, st, lang, examples, research, cast, source, duration)
     schema = json.loads((settings.SCHEMA_DIR / "storyboard.schema.json").read_text(encoding="utf-8"))
-    sb = codex.run_json(prompt, schema, effort="medium", log_dir=log_dir, tag="storyboard")
+    sb = run(prompt, schema, pb, lang, duration, log_dir, "storyboard")
     sb["genre"], sb["style"], sb["lang"] = pb["id"], st["id"], lang
     if cast:
         sb["cast"] = cast
     return normalize(sb, usable_tools(pb, cast, bool(source)))
+
+
+def _timeout(seconds: float) -> int:
+    """长视频分镜输出多：按目标时长放宽超时。"""
+    return int(min(2400, max(600, 600 + 4 * (seconds - 90))))
+
+
+def run(prompt: str, schema: dict, pb: dict, lang: str, duration: int | None, log_dir, tag: str) -> dict:
+    """写分镜；用户定了时长而口播长度偏差 > 25% 时，带上偏差重写一次。"""
+    sb = codex.run_json(prompt, schema, effort="medium", log_dir=log_dir, tag=tag, timeout=_timeout(duration or 90))
+    est = estimate_seconds(sb, pb, lang)
+    if duration and abs(est - duration) > 0.25 * duration:
+        logger.info(f"[storyboard] 口播约 {est:.0f}s，要求 {duration}s，重写一次")
+        fix = (f"\n\n## 上一版的问题\n上一版口播按语速估算约 {est:.0f} 秒，但用户要求约 {duration} 秒。"
+               + ("请增加例子和拆解步骤（多加镜头），把内容讲透。" if est < duration else "请删掉次要内容、合并镜头，只留最核心的。")
+               + "其余要求不变，输出完整的新分镜。")
+        sb2 = codex.run_json(prompt + fix, schema, effort="medium", log_dir=log_dir, tag=tag + "_len", timeout=_timeout(duration))
+        if abs(estimate_seconds(sb2, pb, lang) - duration) < abs(est - duration):
+            sb, est = sb2, estimate_seconds(sb2, pb, lang)
+    if duration:
+        sb["target_seconds"] = int(duration)
+    sb["duration_auto"] = not duration
+    sb["estimated_seconds"] = round(est)
+    return sb
