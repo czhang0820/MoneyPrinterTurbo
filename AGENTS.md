@@ -186,8 +186,12 @@ start.bat                                                            # 界面 ht
   evidence 下关键帧自检不把有瑕疵的 webpage 换成文字卡（只接受 respec）。
 - 没有口播的镜头（来源卡等 narration 为空）：build_audio 按 duration_hint（≥2s）生成静音，不调 TTS。
 - 成片质检字错率：_norm 把数字串（2027 / 二零二七 / 十二月）统一成占位符，避免日期写法不同被算成错字。
-- webpage 推近：FIND_TEXT 同时返回高亮所在段落的左右范围（px/pw），模板按整段宽度限制放大倍数（≤ 94% 画宽），
-  不再固定最少 1.15 倍把行首行尾切掉；截图缓存键加版本 2。
+- webpage 原句定位（FIND_TEXT）：按段落（p/li/blockquote/h1–4/td/figcaption/dd）找，原句和页面文字都去空白、转小写、弯引号/破折号转直，
+  再按位置表映射回原文范围（可跨 <a>/<em> 等标签）；整句找不到时按 80/60/45/30% 长度缩短再找，命中范围扩到整词（不框半个英文单词）。
+  旧版把原句空格全删却在带空格的页面文字里找，英文句子永远找不到、只能命中单词碎片。返回高亮框 + 所在段落左右范围（px/pw），
+  模板按整段宽度限制放大倍数（≤ 94% 画宽），不再固定最少 1.15 倍把行首行尾切掉。截图缓存键版本 3。
+- 来源卡（layout sources）：日期用 U+2060 词连接符夹住连字符、“·”后用不断行空格，日期不会在连字符处折开；
+  motion 卡片文字会被转义，不能往 items 里插 HTML 标签。
 - 时长：没有上限。job.json `duration_target`（秒，None = AI 判断）；AI 判断时提示词只给剧本 duration 作参考，分镜输出 target_seconds +
   duration_reason；用户设定时口播估算（estimate_seconds，按剧本语速）偏差 > 25% 自动重写一次。sb 记 duration_auto / estimated_seconds。
   剧本 structure 的 count 按约 1 分钟计，长视频按比例加中间镜头；normalize 里 math/scene3d/ai_image 上限按每分钟 3/2/4 放大（machine 仍 1 个）；

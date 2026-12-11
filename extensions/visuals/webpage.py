@@ -39,26 +39,46 @@ HIDE_OVERLAYS = """
 """
 FIND_TEXT = """
 (needle) => {
-  const n = (needle || '').replace(/\\s+/g, '');
-  if (n.length < 2) return null;
-  const tries = [...new Set([n.length, 24, 16, 10, 6].map(l => Math.min(l, n.length)))].filter(l => l >= 4 || l === n.length);
+  // 统一写法：去空白、转小写、弯引号/破折号转直的；记住每个字符在原文里的位置
+  const canon = (c) => ({'\u2018':"'", '\u2019':"'", '\u201c':'"', '\u201d':'"', '\u2013':'-', '\u2014':'-', '\u00a0':' '}[c] || c).toLowerCase();
+  const norm = (t) => { let out = '', map = []; for (let i = 0; i < t.length; i++) { const c = canon(t[i]); if (/\\s/.test(c)) continue; out += c; map.push(i); } return { out, map }; };
+  const N = norm(needle || '').out;
+  if (N.length < 2) return null;
+  const isWord = (c) => /[A-Za-z0-9]/.test(c || '');
+  const blocks = [...document.querySelectorAll('p, li, blockquote, h1, h2, h3, h4, td, figcaption, dd')]
+    .filter(b => b.offsetParent && (b.innerText || '').trim().length > 0);
+  const index = blocks.map(b => {
+    const nodes = [], walker = document.createTreeWalker(b, NodeFilter.SHOW_TEXT);
+    let raw = '';
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) { nodes.push([n, raw.length]); raw += n.nodeValue; }
+    return { b, nodes, raw, ...norm(raw) };
+  });
+  const locate = (blk, rawPos) => {   // 原文位置 → (文本节点, 偏移)
+    let k = blk.nodes.length - 1;
+    while (k > 0 && blk.nodes[k][1] > rawPos) k--;
+    return [blk.nodes[k][0], rawPos - blk.nodes[k][1]];
+  };
+  const hit = (blk, at, len) => {
+    let a = blk.map[at], z = blk.map[at + len - 1] + 1;
+    while (a > 0 && isWord(blk.raw[a - 1]) && isWord(blk.raw[a])) a--;           // 扩到整词，不框半个单词
+    while (z < blk.raw.length && isWord(blk.raw[z]) && isWord(blk.raw[z - 1])) z++;
+    const rg = document.createRange();
+    rg.setStart(...locate(blk, a)); rg.setEnd(...locate(blk, z));
+    const r = rg.getBoundingClientRect(), pr = blk.b.getBoundingClientRect();
+    if (r.width < 8 || r.height < 6) return null;
+    return { len, x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height,
+             px: Math.min(r.left, pr.left) + scrollX, pw: Math.max(r.right, pr.right) - Math.min(r.left, pr.left) };
+  };
+  // 先找整句；找不到再逐步缩短（从两头去掉），优先保留开头
+  const tries = [N.length, ...[0.8, 0.6, 0.45, 0.3].map(f => Math.round(N.length * f))].filter((l, i, a) => l >= Math.min(6, N.length) && a.indexOf(l) === i);
   for (const len of tries) {
-    for (let off = 0; off + len <= n.length; off += Math.max(1, Math.floor(len / 2))) {
-      const piece = n.slice(off, off + len);
-      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-        const v = node.nodeValue; const i = v.indexOf(piece);
-        if (i < 0 || !node.parentElement || !node.parentElement.offsetParent) continue;
-        const rg = document.createRange(); rg.setStart(node, i); rg.setEnd(node, i + piece.length);
-        const r = rg.getBoundingClientRect();
-        if (r.width < 8 || r.height < 6) continue;
-        // 所在段落的左右范围：推近时整行都要留在画面里
-        const blk = node.parentElement.closest('p, li, blockquote, h1, h2, h3, h4, td, figcaption') || node.parentElement;
-        const pr = blk.getBoundingClientRect();
-        return { len, x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height,
-                 px: Math.min(r.left, pr.left) + scrollX, pw: Math.max(r.right, pr.right) - Math.min(r.left, pr.left) };
+    for (let off = 0; off + len <= N.length; off += Math.max(1, Math.floor(len / 3))) {
+      const piece = N.slice(off, off + len);
+      for (const blk of index) {
+        const at = blk.out.indexOf(piece);
+        if (at >= 0) { const r = hit(blk, at, len); if (r) return r; }
       }
-      if (len === n.length) break;
+      if (len === N.length) break;
     }
   }
   return null;
@@ -190,7 +210,7 @@ def render(spec: dict, duration: float, style: dict, out_dir: Path, ctx: dict) -
     # 同一任务内同一 url+高亮 复用截图
     cache_dir = settings.STORAGE / (ctx.get("task_id") or "_shared") / "webshots"
     cache_dir.mkdir(parents=True, exist_ok=True)
-    key = hashlib.md5(json.dumps([url, spec.get("highlight", ""), W > H, 2]).encode()).hexdigest()[:10]  # 2 = 记录段落范围
+    key = hashlib.md5(json.dumps([url, spec.get("highlight", ""), W > H, 3]).encode()).hexdigest()[:10]  # 3 = 按整段定位原句
     png, meta_f = cache_dir / f"{key}.png", cache_dir / f"{key}.json"
     if png.exists() and meta_f.exists():
         meta = json.loads(meta_f.read_text(encoding="utf-8"))

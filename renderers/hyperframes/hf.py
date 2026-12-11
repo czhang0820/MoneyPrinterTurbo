@@ -81,7 +81,12 @@ def render_card(spec: dict, style: dict, duration: float, work_dir: Path, out_mp
     spec = _D(spec)
     layout = (spec.get("layout") or "card").lower()
     if layout == "sources":  # 来源卡 = 紧凑列表
-        spec = _D({**spec, "kicker": spec.get("kicker") or "信息来源",
+        # 日期（连同前面的 ·）不许断行，否则 2026-07-01 会在连字符处折开：
+        # 文字会被转义，不能插标签，改用不可见的禁止断行字符（U+2060 词连接符、U+00A0 不断行空格）
+        def _keep(m):
+            return " ·\u00a0" + m.group(2).replace("-", "\u2060-\u2060") if m.group(1) else m.group(2).replace("-", "\u2060-\u2060")
+        items = [re.sub(r"(\s*·\s*)?(\d{4}-\d{2}-\d{2})", _keep, str(it)) for it in (spec.get("items") or [])]
+        spec = _D({**spec, "items": items, "kicker": spec.get("kicker") or "信息来源",
                    "heading": spec.get("heading") or "以上信息来自"})
         layout = "points"
     heading = spec.get("heading") or ""
